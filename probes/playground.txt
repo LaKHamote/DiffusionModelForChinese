@@ -1,0 +1,15 @@
+# relação estrutural
+MASK / < 很 , 多 > END
+MASK / < 主 , 体 > END
+MASK / < 供 , 给 > END
+MASK / < 灵 , 活 > END
+
+# direção
+MH MASK < 很 , 多 > END
+
+# estrutura quase toda escondida
+MASK MASK MASK 很 MASK 多 MASK END
+MASK MASK MASK 主 MASK 体 MASK END
+
+# LEX
+LEX [ MASK / < 善 , 于 > ] END

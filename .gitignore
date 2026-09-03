@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs / cache
+*.log
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Training runs
+runs/
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Local data
+data/raw/
+data/processed/
+
+# Experiment tracking
+wandb/
+
+# Temporary files
+*.tmp
+*.bak

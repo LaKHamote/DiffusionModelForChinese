@@ -1,0 +1,42 @@
+[data]
+train_path = "data/processed/train.jsonl"
+valid_path = "data/processed/valid.jsonl"
+test_path = "data/processed/test.jsonl"
+vocabulary_scope = "corpus"
+
+[model]
+max_len = 30
+d_model = 128
+n_heads = 4
+n_layers = 4
+ff_dim = 512
+dropout = 0.1
+time_scale = 1000.0
+
+[training]
+epochs = 30
+batch_size = 32
+shuffle_seed = 42
+noise_seed = 42
+max_grad_norm = 1.0
+
+[optimizer]
+learning_rate = 0.0003
+weight_decay = 0.01
+
+[diffusion]
+epsilon = 0.0001
+
+[checkpoint]
+generation_interval = 5
+generation_steps = 50
+generation_batch_size = 64
+
+[evaluation]
+times = [0.2, 0.5, 0.8]
+seed = 42
+
+[run]
+directory = "runs/dev-long-001"
+seed = 42
+device = "auto"

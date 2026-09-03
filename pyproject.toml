@@ -1,0 +1,30 @@
+[project]
+name = "swwc-diffusion"
+version = "0.1.0"
+description = "Structural reasoning for Chinese compound words via discrete diffusion"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.2",
+    "torch>=2.13.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-describe>=3.2.0",
+    "pytest-spec>=6.1.0",
+    "taskipy>=1.14.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["src/tests"]
+describe_prefixes = ["describe_", "context_"]
+addopts = "--spec"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning",
+]
+
+[tool.taskipy.tasks]
+test = "pytest"
