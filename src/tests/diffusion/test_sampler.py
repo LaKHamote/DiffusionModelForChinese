@@ -194,6 +194,150 @@ def describe_mask_reverse_sampler() -> None:
                 ),
             )
 
+    def context_infilling() -> None:
+
+        def it_keeps_known_tokens_fixed_even_against_the_model() -> None:
+            sampler = make_sampler()
+
+            # The model "wants" to write B/C everywhere, but positions 0
+            # and 3 are clamped as known -- they must survive unchanged
+            # through every reverse step.
+            model_target = torch.tensor(
+                [
+                    [
+                        B_ID,
+                        B_ID,
+                        C_ID,
+                        C_ID,
+                    ]
+                ],
+                dtype=torch.long,
+            )
+
+            attention_mask = torch.ones(
+                1,
+                4,
+                dtype=torch.bool,
+            )
+
+            known_tokens = torch.tensor(
+                [
+                    [
+                        A_ID,
+                        PAD_ID,
+                        PAD_ID,
+                        END_ID,
+                    ]
+                ],
+                dtype=torch.long,
+            )
+
+            known_mask = torch.tensor(
+                [
+                    [
+                        True,
+                        False,
+                        False,
+                        True,
+                    ]
+                ]
+            )
+
+            generator = torch.Generator()
+            generator.manual_seed(42)
+
+            result = sampler.sample(
+                model=OracleModel(model_target),
+                attention_mask=attention_mask,
+                steps=10,
+                generator=generator,
+                known_tokens=known_tokens,
+                known_mask=known_mask,
+            )
+
+            assert torch.equal(
+                result.x0,
+                torch.tensor(
+                    [
+                        [
+                            A_ID,
+                            B_ID,
+                            C_ID,
+                            END_ID,
+                        ]
+                    ]
+                ),
+            )
+
+        def it_rejects_known_tokens_without_known_mask() -> None:
+            sampler = make_sampler()
+
+            with pytest.raises(
+                ReverseSamplerError
+            ):
+                sampler.sample(
+                    model=OracleModel(
+                        torch.tensor([[A_ID]])
+                    ),
+                    attention_mask=torch.ones(
+                        1,
+                        1,
+                        dtype=torch.bool,
+                    ),
+                    steps=2,
+                    known_tokens=torch.tensor(
+                        [[A_ID]]
+                    ),
+                )
+
+        def it_rejects_known_mask_over_padding() -> None:
+            sampler = make_sampler()
+
+            with pytest.raises(
+                ReverseSamplerError
+            ):
+                sampler.sample(
+                    model=OracleModel(
+                        torch.tensor([[A_ID, PAD_ID]])
+                    ),
+                    attention_mask=torch.tensor(
+                        [[True, False]]
+                    ),
+                    steps=2,
+                    known_tokens=torch.tensor(
+                        [[A_ID, A_ID]]
+                    ),
+                    known_mask=torch.tensor(
+                        [[True, True]]
+                    ),
+                )
+
+        def it_rejects_mask_id_as_a_known_token() -> None:
+            sampler = make_sampler()
+
+            with pytest.raises(
+                ReverseSamplerError
+            ):
+                sampler.sample(
+                    model=OracleModel(
+                        torch.tensor([[A_ID]])
+                    ),
+                    attention_mask=torch.ones(
+                        1,
+                        1,
+                        dtype=torch.bool,
+                    ),
+                    steps=2,
+                    known_tokens=torch.tensor(
+                        [[MASK_ID]]
+                    ),
+                    known_mask=torch.ones(
+                        1,
+                        1,
+                        dtype=torch.bool,
+                    ),
+                )
+
     def context_reveal_schedule() -> None:
 
         def it_has_monotonically_fewer_masks() -> None:

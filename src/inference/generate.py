@@ -3,9 +3,7 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 
-from src.diffusion.sampler import (
-    MaskReverseSampler,
-)
+from src.diffusion.sampler import MaskReverseSampler
 from src.encoding.vocabulary import ModelVocabulary
 from src.evaluation.structure_analysis import (
     analyze_structure,

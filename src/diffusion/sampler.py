@@ -133,6 +133,8 @@ class MaskReverseSampler:
         steps: int,
         generator: torch.Generator | None = None,
         return_trace: bool = False,
+        known_tokens: Tensor | None = None, # adaptacao para processo de infilling
+        known_mask: Tensor | None = None,
     ) -> ReverseSample:
         self._validate_attention_mask(
             attention_mask
@@ -146,6 +148,12 @@ class MaskReverseSampler:
             raise ReverseSamplerError(
                 "steps must be a positive integer"
             )
+
+        self._validate_known(
+            attention_mask=attention_mask,
+            known_tokens=known_tokens,
+            known_mask=known_mask,
+        )
 
         device = attention_mask.device
 
@@ -168,6 +176,18 @@ class MaskReverseSampler:
                 device=device,
             ),
         )
+
+        # adaptacao para infilling: se houver tokens conhecidos,
+        # substitui os tokens mascarados pelos tokens conhecidos
+        if known_mask is not None:
+            x_t = torch.where(
+                known_mask.to(device=device),
+                known_tokens.to(
+                    device=device,
+                    dtype=torch.long,
+                ),
+                x_t,
+            )
 
         times = torch.linspace(
             1.0 - self.sampling_epsilon,
@@ -462,6 +482,78 @@ class MaskReverseSampler:
             )
 
         return token_id
+
+    def _validate_known(
+        self,
+        *,
+        attention_mask: Tensor,
+        known_tokens: Tensor | None,
+        known_mask: Tensor | None,
+    ) -> None:
+        """ adaptacao para infilling: valida known_tokens e known_mask, se fornecidos """
+        if known_tokens is None and known_mask is None:
+            return
+
+        if known_tokens is None or known_mask is None:
+            raise ReverseSamplerError(
+                "known_tokens and known_mask must be "
+                "provided together"
+            )
+
+        if not isinstance(
+            known_tokens,
+            Tensor,
+        ) or not isinstance(
+            known_mask,
+            Tensor,
+        ):
+            raise ReverseSamplerError(
+                "known_tokens and known_mask must be "
+                "torch.Tensor"
+            )
+
+        if known_mask.dtype != torch.bool:
+            raise ReverseSamplerError(
+                "known_mask must be boolean"
+            )
+
+        if (
+            known_mask.shape != attention_mask.shape
+            or known_tokens.shape != attention_mask.shape
+        ):
+            raise ReverseSamplerError(
+                "known_tokens and known_mask must have "
+                "the same shape as attention_mask"
+            )
+
+        if torch.any(
+            known_mask.to(device=attention_mask.device)
+            & ~attention_mask
+        ):
+            raise ReverseSamplerError(
+                "known_mask cannot mark padding "
+                "positions as known"
+            )
+
+        known_values = known_tokens[known_mask]
+
+        if known_values.numel() == 0:
+            return
+
+        allowed = self._candidate_ids.to(
+            device=known_values.device
+        )
+
+        if not torch.all(
+            torch.isin(
+                known_values,
+                allowed,
+            )
+        ):
+            raise ReverseSamplerError(
+                "known_tokens may only use clean "
+                "candidate ids (no MASK/PAD)"
+            )
 
     def _validate_attention_mask(
         self,

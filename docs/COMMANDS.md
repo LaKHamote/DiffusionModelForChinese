@@ -56,6 +56,13 @@ Common options:
 * `--trace`
 * `--trace-every N`
 
+### Infill
+
+```Python
+uv run -m scripts.infer runs/RUN_NAME/checkpoint.pt infill "MH / < 很 , MASK >"
+uv run -m scripts.infer runs/RUN_NAME/checkpoint.pt infill "MH / < 很 , MASK >" --samples 5 --steps 50
+```
+
 ## Help
 
 `uv run -m scripts.train --help`

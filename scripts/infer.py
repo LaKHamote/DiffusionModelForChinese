@@ -19,6 +19,11 @@ from src.inference.generate import (
     GenerationInferenceResult,
     generate_known_length,
 )
+from src.inference.infill import (
+    InfillError,
+    InfillResult,
+    infill_sequence,
+)
 from src.models.absorbing_score import (
     AbsorbingScoreModel,
 )
@@ -130,6 +135,48 @@ def main() -> None:
         default=None,
     )
 
+    # opcoes para infill
+    infill_parser = (
+        subparsers.add_parser(
+            "infill",
+            help=(
+                "Infill the MASK positions of a "
+                "partially known SWWC sequence via "
+                "the full reverse diffusion process."
+            ),
+        )
+    )
+
+    infill_parser.add_argument(
+        "expression",
+        nargs="?",
+        default=None,
+    )
+
+    infill_parser.add_argument(
+        "--file",
+        type=Path,
+        default=None,
+    )
+
+    infill_parser.add_argument(
+        "--samples",
+        type=int,
+        default=1,
+    )
+
+    infill_parser.add_argument(
+        "--steps",
+        type=int,
+        default=None,
+    )
+
+    infill_parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+    )
+
     generate_parser = (
         subparsers.add_parser(
             "generate",
@@ -197,6 +244,31 @@ def main() -> None:
             time_value=args.t,
             top_k=args.top_k,
             strategy=args.strategy,
+            seed=(
+                args.seed
+                if args.seed is not None
+                else runtime.config.evaluation.seed
+            ),
+        )
+
+        return
+
+    # similar ao generate, mas com infill
+    if args.command == "infill":
+        _run_infill(
+            runtime=runtime,
+            expression=args.expression,
+            file=args.file,
+            samples=args.samples,
+            steps=(
+                args.steps
+                if args.steps is not None
+                else (
+                    runtime.config
+                    .checkpoint
+                    .generation_steps
+                )
+            ),
             seed=(
                 args.seed
                 if args.seed is not None
@@ -313,6 +385,60 @@ def _run_complete(
 
         _print_completion(
             result
+        )
+
+
+def _run_infill(
+    *,
+    runtime: Runtime,
+    expression: str | None,
+    file: Path | None,
+    samples: int,
+    steps: int,
+    seed: int,
+) -> None:
+    if (expression is None and file is None):
+        raise SystemExit(
+            "infill requires either "
+            "an expression or --file"
+        )
+
+    if (expression is not None and file is not None):
+        raise SystemExit(
+            "use either an expression "
+            "or --file, not both"
+        )
+
+    if expression is not None:
+        expressions = (expression, )
+    else:
+        expressions = _read_expressions(file)
+
+    for index, text in enumerate(expressions, start=1):
+        tokens = tuple(text.split())
+
+        print(f"\n[{index}]")
+
+        try:
+            result = infill_sequence(
+                model=runtime.model,
+                tokens=tokens,
+                vocabulary=(
+                    runtime.vocabulary
+                ),
+                sampler=runtime.sampler,
+                steps=steps,
+                samples=samples,
+                seed=(seed+index-1),
+            )
+        except (InfillError, ValueError) as error:
+            print(f"error: {error}")
+            continue
+
+        _print_infill(
+            result,
+            steps=steps,
+            seed=(seed+index-1)
         )
 
 
@@ -443,6 +569,32 @@ def _print_completion(
                 f"{candidate.token:<12} "
                 f"{candidate.probability:.4f}"
             )
+
+
+def _print_infill(
+    result: InfillResult,
+    *,
+    steps: int,
+    seed: int,
+) -> None:
+    print(
+        f"masks={result.mask_count} "
+        f"steps={steps} "
+        f"seed={seed}"
+    )
+
+    print("input: " + _format_tokens(result.input_tokens))
+
+    for index, sample in enumerate(result.samples, start=1):
+        print(
+            f"\n[{index}] "
+            f"supported_valid="
+            f"{sample.supported_valid} "
+            f"canonical_valid="
+            f"{sample.canonical_valid}"
+        )
+
+        print(_format_tokens(sample.tokens))
 
 
 def _select_trace(

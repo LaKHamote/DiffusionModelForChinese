@@ -65,6 +65,7 @@ See [Commands](docs/COMMANDS.md) for the complete command reference.
 
 * [Definitions and Design Decisions](docs/DEFINITIONS.md) — representation, diffusion, `t`, `MASK`, model and training flow.
 * [Data](docs/DATA.md) — dataset format, splits, vocabulary and structural coverage.
+* [Pretraining](docs/PRETRAINING.md) — Chinese-text pretraining stage: corpus, streaming dataset, model config, training loop.
 * [Evaluation](docs/EVALUATION.md) — reconstruction, generation and metric definitions.
 * [Architecture](docs/ARCHITECTURE.md) — project modules and responsibility boundaries.
 * [Reproducibility](docs/REPRODUCIBILITY.md) — seeds, checkpoints, resume and experiment state.
