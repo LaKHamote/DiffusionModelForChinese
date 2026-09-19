@@ -141,9 +141,7 @@ def make_components():
     loss_fn = AbsorbingScoreEntropyLoss(
         schedule=schedule,
         vocab_size=len(vocabulary),
-        candidate_ids=clean_candidate_ids(
-            vocabulary
-        ),
+        candidate_ids=clean_candidate_ids(vocabulary),
     )
 
     return (
@@ -193,38 +191,21 @@ def describe_trainer() -> None:
                     batch_size=2,
                     max_len=10,
                 ),
-                evaluation_config=(
-                    EvaluationNoiseConfig()
-                ),
+                evaluation_config=(EvaluationNoiseConfig()),
             )
 
-            assert len(
-                history.epochs
-            ) == 2
+            assert len(history.epochs) == 2
 
-            assert all(
-                math.isfinite(
-                    epoch.train_loss
-                )
-                for epoch in history.epochs
-            )
+            assert all(math.isfinite(epoch.train_loss) for epoch in history.epochs)
 
-            assert all(
-                math.isfinite(
-                    epoch.valid_loss
-                )
-                for epoch in history.epochs
-            )
+            assert all(math.isfinite(epoch.valid_loss) for epoch in history.epochs)
 
             assert history.best_epoch in (
                 1,
                 2,
             )
 
-            assert history.best_valid_loss == min(
-                epoch.valid_loss
-                for epoch in history.epochs
-            )
+            assert history.best_valid_loss == min(epoch.valid_loss for epoch in history.epochs)
 
         def it_reports_each_validation_noise_level() -> None:
             torch.manual_seed(42)
@@ -270,13 +251,7 @@ def describe_trainer() -> None:
                 ),
             )
 
-            assert tuple(
-                time
-                for time, _
-                in history.epochs[
-                    0
-                ].valid_losses_by_time
-            ) == (
+            assert tuple(time for time, _ in history.epochs[0].valid_losses_by_time) == (
                 0.2,
                 0.5,
                 0.8,
@@ -308,18 +283,13 @@ def describe_trainer() -> None:
             )
 
             steps = total_optimizer_steps(
-                example_count=len(
-                    train_examples
-                ),
+                example_count=len(train_examples),
                 config=config,
             )
 
-            scheduler = (
-                torch.optim.lr_scheduler
-                .CosineAnnealingLR(
-                    optimizer,
-                    T_max=steps,
-                )
+            scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+                optimizer,
+                T_max=steps,
             )
 
             history = fit(
@@ -335,27 +305,16 @@ def describe_trainer() -> None:
                 forward_process=forward_process,
                 loss_fn=loss_fn,
                 config=config,
-                evaluation_config=(
-                    EvaluationNoiseConfig()
-                ),
+                evaluation_config=(EvaluationNoiseConfig()),
             )
 
             assert steps == 4
 
-            assert (
-                history.epochs[-1]
-                .learning_rate
-                < history.epochs[0]
-                .learning_rate
-            )
+            assert history.epochs[-1].learning_rate < history.epochs[0].learning_rate
 
-            assert (
-                history.epochs[-1]
-                .learning_rate
-                == pytest.approx(
-                    0.0,
-                    abs=1e-12,
-                )
+            assert history.epochs[-1].learning_rate == pytest.approx(
+                0.0,
+                abs=1e-12,
             )
 
     def context_optimizer_step_count() -> None:
@@ -367,10 +326,13 @@ def describe_trainer() -> None:
                 max_len=10,
             )
 
-            assert total_optimizer_steps(
-                example_count=10,
-                config=config,
-            ) == 9
+            assert (
+                total_optimizer_steps(
+                    example_count=10,
+                    config=config,
+                )
+                == 9
+            )
 
     def context_invalid_dataset() -> None:
 
@@ -388,9 +350,7 @@ def describe_trainer() -> None:
                 model.parameters(),
             )
 
-            with pytest.raises(
-                TrainerError
-            ):
+            with pytest.raises(TrainerError):
                 fit(
                     model=model,
                     vocabulary=vocabulary,
@@ -407,7 +367,5 @@ def describe_trainer() -> None:
                         batch_size=2,
                         max_len=10,
                     ),
-                    evaluation_config=(
-                        EvaluationNoiseConfig()
-                    ),
+                    evaluation_config=(EvaluationNoiseConfig()),
                 )

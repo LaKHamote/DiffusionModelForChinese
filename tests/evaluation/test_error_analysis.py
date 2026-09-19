@@ -128,66 +128,45 @@ def describe_reconstruction_error_breakdown() -> None:
                 ),
             )
 
-            result = (
-                reconstruction_error_breakdown(
-                    references,
-                    predictions,
-                    morphemes=tuple(
-                        MORPHEMES
-                    ),
-                )
+            result = reconstruction_error_breakdown(
+                references,
+                predictions,
+                morphemes=tuple(MORPHEMES),
             )
 
-            assert (
-                result.total_token_errors
-                == 6
-            )
+            assert result.total_token_errors == 6
 
-            assert (
-                result.non_exact_sequences
-                == 2
-            )
+            assert result.non_exact_sequences == 2
 
             counts = {
                 item.category: (
                     item.token_errors,
                     item.affected_sequences,
                 )
-                for item
-                in result.categories
+                for item in result.categories
             }
 
-            assert counts[
-                "operator"
-            ] == (
+            assert counts["operator"] == (
                 2,
                 2,
             )
 
-            assert counts[
-                "direction"
-            ] == (
+            assert counts["direction"] == (
                 1,
                 1,
             )
 
-            assert counts[
-                "delimiter"
-            ] == (
+            assert counts["delimiter"] == (
                 1,
                 1,
             )
 
-            assert counts[
-                "morpheme"
-            ] == (
+            assert counts["morpheme"] == (
                 2,
                 1,
             )
 
-            assert counts[
-                "END"
-            ] == (
+            assert counts["END"] == (
                 0,
                 0,
             )
@@ -195,9 +174,7 @@ def describe_reconstruction_error_breakdown() -> None:
     def context_invalid_pairs() -> None:
 
         def it_rejects_different_sequence_lengths() -> None:
-            with pytest.raises(
-                ErrorAnalysisError
-            ):
+            with pytest.raises(ErrorAnalysisError):
                 reconstruction_error_breakdown(
                     (
                         (
@@ -205,12 +182,6 @@ def describe_reconstruction_error_breakdown() -> None:
                             "END",
                         ),
                     ),
-                    (
-                        (
-                            "朋",
-                        ),
-                    ),
-                    morphemes=tuple(
-                        MORPHEMES
-                    ),
+                    (("朋",),),
+                    morphemes=tuple(MORPHEMES),
                 )

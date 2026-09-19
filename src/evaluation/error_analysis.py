@@ -37,41 +37,23 @@ class ErrorCategoryCount:
 class ReconstructionErrorBreakdown:
     total_token_errors: int
     non_exact_sequences: int
-    categories: tuple[
-        ErrorCategoryCount,
-        ...
-    ]
+    categories: tuple[ErrorCategoryCount, ...]
 
 
 def reconstruction_error_breakdown(
-    references: Sequence[
-        Sequence[str]
-    ],
-    predictions: Sequence[
-        Sequence[str]
-    ],
+    references: Sequence[Sequence[str]],
+    predictions: Sequence[Sequence[str]],
     *,
     morphemes: Sequence[str],
 ) -> ReconstructionErrorBreakdown:
-    if len(references) != len(
-        predictions
-    ):
-        raise ErrorAnalysisError(
-            "references and predictions "
-            "must have the same length"
-        )
+    if len(references) != len(predictions):
+        raise ErrorAnalysisError("references and predictions must have the same length")
 
-    morpheme_set = frozenset(
-        morphemes
-    )
+    morpheme_set = frozenset(morphemes)
 
-    token_counts: Counter[str] = (
-        Counter()
-    )
+    token_counts: Counter[str] = Counter()
 
-    sequence_counts: Counter[str] = (
-        Counter()
-    )
+    sequence_counts: Counter[str] = Counter()
 
     total_token_errors = 0
     non_exact_sequences = 0
@@ -81,21 +63,12 @@ def reconstruction_error_breakdown(
         predictions,
         strict=True,
     ):
-        reference = tuple(
-            reference
-        )
+        reference = tuple(reference)
 
-        prediction = tuple(
-            prediction
-        )
+        prediction = tuple(prediction)
 
-        if len(reference) != len(
-            prediction
-        ):
-            raise ErrorAnalysisError(
-                "paired sequences must "
-                "have equal length"
-            )
+        if len(reference) != len(prediction):
+            raise ErrorAnalysisError("paired sequences must have equal length")
 
         affected = set()
 
@@ -112,13 +85,9 @@ def reconstruction_error_breakdown(
                 morphemes=morpheme_set,
             )
 
-            token_counts[
-                category
-            ] += 1
+            token_counts[category] += 1
 
-            affected.add(
-                category
-            )
+            affected.add(category)
 
             total_token_errors += 1
 
@@ -126,30 +95,16 @@ def reconstruction_error_breakdown(
             non_exact_sequences += 1
 
             for category in affected:
-                sequence_counts[
-                    category
-                ] += 1
+                sequence_counts[category] += 1
 
     return ReconstructionErrorBreakdown(
-        total_token_errors=(
-            total_token_errors
-        ),
-        non_exact_sequences=(
-            non_exact_sequences
-        ),
+        total_token_errors=(total_token_errors),
+        non_exact_sequences=(non_exact_sequences),
         categories=tuple(
             ErrorCategoryCount(
                 category=category,
-                token_errors=(
-                    token_counts[
-                        category
-                    ]
-                ),
-                affected_sequences=(
-                    sequence_counts[
-                        category
-                    ]
-                ),
+                token_errors=(token_counts[category]),
+                affected_sequences=(sequence_counts[category]),
             )
             for category in CATEGORY_ORDER
         ),

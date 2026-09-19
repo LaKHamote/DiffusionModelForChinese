@@ -37,10 +37,7 @@ class TrainStepResult:
 @dataclass(frozen=True)
 class EvalStepResult:
     loss: float
-    losses_by_time: tuple[
-        tuple[float, float],
-        ...
-    ]
+    losses_by_time: tuple[tuple[float, float], ...]
     masked_fraction: float
 
 
@@ -55,10 +52,7 @@ class EvaluationNoiseConfig:
 
     def __post_init__(self) -> None:
         if not self.times:
-            raise TrainingStepError(
-                "evaluation times "
-                "cannot be empty"
-            )
+            raise TrainingStepError("evaluation times cannot be empty")
 
         for t in self.times:
             if (
@@ -70,19 +64,10 @@ class EvaluationNoiseConfig:
                 or not math.isfinite(t)
                 or not 0 < t < 1
             ):
-                raise TrainingStepError(
-                    "evaluation times must "
-                    "satisfy 0 < t < 1"
-                )
+                raise TrainingStepError("evaluation times must satisfy 0 < t < 1")
 
-        if (
-            len(self.times)
-            != len(set(self.times))
-        ):
-            raise TrainingStepError(
-                "evaluation times cannot "
-                "contain duplicates"
-            )
+        if len(self.times) != len(set(self.times)):
+            raise TrainingStepError("evaluation times cannot contain duplicates")
 
         if (
             isinstance(self.seed, bool)
@@ -92,10 +77,7 @@ class EvaluationNoiseConfig:
             )
             or self.seed < 0
         ):
-            raise TrainingStepError(
-                "evaluation seed must be "
-                "a non-negative integer"
-            )
+            raise TrainingStepError("evaluation seed must be a non-negative integer")
 
 
 def train_step(
@@ -119,21 +101,14 @@ def train_step(
                 max_grad_norm,
                 (int, float),
             )
-            or not math.isfinite(
-                max_grad_norm
-            )
+            or not math.isfinite(max_grad_norm)
             or max_grad_norm <= 0
         ):
-            raise TrainingStepError(
-                "max_grad_norm must be "
-                "finite and positive"
-            )
+            raise TrainingStepError("max_grad_norm must be finite and positive")
 
     model.train()
 
-    optimizer.zero_grad(
-        set_to_none=True
-    )
+    optimizer.zero_grad(set_to_none=True)
 
     t = time_sampler.sample(
         batch_size=batch.x0.shape[0],
@@ -166,37 +141,26 @@ def train_step(
     )
 
     if not torch.isfinite(loss):
-        raise TrainingStepError(
-            "training loss is not finite"
-        )
+        raise TrainingStepError("training loss is not finite")
 
     loss.backward()
 
     grad_norm = None
 
     if max_grad_norm is not None:
-        norm = (
-            torch.nn.utils
-            .clip_grad_norm_(
-                model.parameters(),
-                max_norm=max_grad_norm,
-                error_if_nonfinite=True,
-            )
+        norm = torch.nn.utils.clip_grad_norm_(
+            model.parameters(),
+            max_norm=max_grad_norm,
+            error_if_nonfinite=True,
         )
 
-        grad_norm = float(
-            norm.detach().item()
-        )
+        grad_norm = float(norm.detach().item())
 
     optimizer.step()
 
     return TrainStepResult(
-        loss=float(
-            loss.detach().item()
-        ),
-        mean_t=float(
-            t.detach().mean().item()
-        ),
+        loss=float(loss.detach().item()),
+        mean_t=float(t.detach().mean().item()),
         masked_fraction=(
             _masked_fraction(
                 noisy.masked_positions,
@@ -225,25 +189,17 @@ def eval_step(
     active_count = 0
 
     try:
-        for index, time in enumerate(
-            config.times
-        ):
+        for index, time in enumerate(config.times):
             t = torch.full(
-                (
-                    batch.x0.shape[0],
-                ),
+                (batch.x0.shape[0],),
                 float(time),
                 dtype=torch.float32,
                 device=batch.x0.device,
             )
 
-            generator = torch.Generator(
-                device=batch.x0.device
-            )
+            generator = torch.Generator(device=batch.x0.device)
 
-            generator.manual_seed(
-                config.seed + index
-            )
+            generator.manual_seed(config.seed + index)
 
             noisy = forward_process.sample(
                 batch.x0,
@@ -269,56 +225,27 @@ def eval_step(
                 t,
             )
 
-            if not torch.isfinite(
-                loss
-            ):
-                raise TrainingStepError(
-                    "evaluation loss "
-                    "is not finite"
-                )
+            if not torch.isfinite(loss):
+                raise TrainingStepError("evaluation loss is not finite")
 
             losses.append(
                 (
                     float(time),
-                    float(
-                        loss.item()
-                    ),
+                    float(loss.item()),
                 )
             )
 
-            masked_count += int(
-                noisy.masked_positions
-                .sum()
-                .item()
-            )
+            masked_count += int(noisy.masked_positions.sum().item())
 
-            active_count += int(
-                batch.attention_mask
-                .sum()
-                .item()
-            )
+            active_count += int(batch.attention_mask.sum().item())
 
     finally:
-        model.train(
-            was_training
-        )
+        model.train(was_training)
 
     return EvalStepResult(
-        loss=(
-            sum(
-                loss
-                for _, loss
-                in losses
-            )
-            / len(losses)
-        ),
-        losses_by_time=tuple(
-            losses
-        ),
-        masked_fraction=(
-            masked_count
-            / active_count
-        ),
+        loss=(sum(loss for _, loss in losses) / len(losses)),
+        losses_by_time=tuple(losses),
+        masked_fraction=(masked_count / active_count),
     )
 
 
@@ -326,17 +253,9 @@ def _masked_fraction(
     masked_positions: torch.Tensor,
     attention_mask: torch.Tensor,
 ) -> float:
-    active_count = int(
-        attention_mask.sum().item()
-    )
+    active_count = int(attention_mask.sum().item())
 
     if active_count == 0:
-        raise TrainingStepError(
-            "batch contains no "
-            "active positions"
-        )
+        raise TrainingStepError("batch contains no active positions")
 
-    return (
-        masked_positions.sum().item()
-        / active_count
-    )
+    return masked_positions.sum().item() / active_count

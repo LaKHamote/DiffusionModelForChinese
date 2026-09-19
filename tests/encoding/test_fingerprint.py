@@ -24,10 +24,7 @@ def describe_vocabulary_fingerprint() -> None:
                 )
             )
 
-            assert (
-                vocabulary_fingerprint(first)
-                == vocabulary_fingerprint(second)
-            )
+            assert vocabulary_fingerprint(first) == vocabulary_fingerprint(second)
 
     def context_token_order() -> None:
 
@@ -46,24 +43,16 @@ def describe_vocabulary_fingerprint() -> None:
                 )
             )
 
-            assert (
-                vocabulary_fingerprint(first)
-                != vocabulary_fingerprint(second)
-            )
+            assert vocabulary_fingerprint(first) != vocabulary_fingerprint(second)
 
     def context_operator_space() -> None:
 
         def it_changes_when_model_operators_change() -> None:
-            first = ModelVocabulary(
-                morphemes=("计",)
-            )
+            first = ModelVocabulary(morphemes=("计",))
 
             second = ModelVocabulary(
                 morphemes=("计",),
                 operators=CANONICAL_OPERATORS,
             )
 
-            assert (
-                vocabulary_fingerprint(first)
-                != vocabulary_fingerprint(second)
-            )
+            assert vocabulary_fingerprint(first) != vocabulary_fingerprint(second)

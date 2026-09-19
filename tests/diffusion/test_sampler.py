@@ -47,8 +47,8 @@ class OracleModel(nn.Module):
         logits.scatter_(
             dim=-1,
             index=self.target_ids[
-                :x_t.shape[0],
-                :x_t.shape[1],
+                : x_t.shape[0],
+                : x_t.shape[1],
             ].unsqueeze(-1),
             value=0.0,
         )
@@ -105,9 +105,7 @@ def describe_mask_reverse_sampler() -> None:
                 ]
             )
 
-            model = OracleModel(
-                target
-            )
+            model = OracleModel(target)
 
             generator = torch.Generator()
             generator.manual_seed(42)
@@ -148,9 +146,7 @@ def describe_mask_reverse_sampler() -> None:
                 steps=5,
             )
 
-            assert not torch.any(
-                result.x0 == MASK_ID
-            )
+            assert not torch.any(result.x0 == MASK_ID)
 
         def it_never_modifies_padding_positions() -> None:
             sampler = make_sampler()
@@ -299,9 +295,7 @@ def describe_mask_reverse_sampler() -> None:
     def context_candidate_space() -> None:
 
         def it_rejects_mask_as_candidate() -> None:
-            with pytest.raises(
-                ReverseSamplerError
-            ):
+            with pytest.raises(ReverseSamplerError):
                 MaskReverseSampler(
                     schedule=LinearMaskSchedule(),
                     vocab_size=VOCAB_SIZE,
@@ -314,9 +308,7 @@ def describe_mask_reverse_sampler() -> None:
                 )
 
         def it_rejects_pad_as_candidate() -> None:
-            with pytest.raises(
-                ReverseSamplerError
-            ):
+            with pytest.raises(ReverseSamplerError):
                 MaskReverseSampler(
                     schedule=LinearMaskSchedule(),
                     vocab_size=VOCAB_SIZE,
@@ -333,15 +325,9 @@ def describe_mask_reverse_sampler() -> None:
         def it_rejects_non_boolean_attention_mask() -> None:
             sampler = make_sampler()
 
-            with pytest.raises(
-                ReverseSamplerError
-            ):
+            with pytest.raises(ReverseSamplerError):
                 sampler.sample(
-                    model=OracleModel(
-                        torch.tensor(
-                            [[A_ID]]
-                        )
-                    ),
+                    model=OracleModel(torch.tensor([[A_ID]])),
                     attention_mask=torch.ones(
                         1,
                         1,
@@ -352,15 +338,9 @@ def describe_mask_reverse_sampler() -> None:
         def it_rejects_empty_examples() -> None:
             sampler = make_sampler()
 
-            with pytest.raises(
-                ReverseSamplerError
-            ):
+            with pytest.raises(ReverseSamplerError):
                 sampler.sample(
-                    model=OracleModel(
-                        torch.tensor(
-                            [[PAD_ID]]
-                        )
-                    ),
+                    model=OracleModel(torch.tensor([[PAD_ID]])),
                     attention_mask=torch.zeros(
                         1,
                         1,
@@ -372,15 +352,9 @@ def describe_mask_reverse_sampler() -> None:
         def it_rejects_non_positive_step_count() -> None:
             sampler = make_sampler()
 
-            with pytest.raises(
-                ReverseSamplerError
-            ):
+            with pytest.raises(ReverseSamplerError):
                 sampler.sample(
-                    model=OracleModel(
-                        torch.tensor(
-                            [[A_ID]]
-                        )
-                    ),
+                    model=OracleModel(torch.tensor([[A_ID]])),
                     attention_mask=torch.ones(
                         1,
                         1,

@@ -45,9 +45,7 @@ def describe_mask_forward_process() -> None:
                 x0,
             )
 
-            assert not torch.any(
-                sample.masked_positions
-            )
+            assert not torch.any(sample.masked_positions)
 
     def context_fully_noisy_boundary() -> None:
 
@@ -135,9 +133,7 @@ def describe_mask_forward_process() -> None:
                 dtype=torch.long,
             )
 
-            t = torch.tensor(
-                [0.0, 1.0]
-            )
+            t = torch.tensor([0.0, 1.0])
 
             sample = process.sample(
                 x0,
@@ -214,11 +210,7 @@ def describe_mask_forward_process() -> None:
                 generator=generator,
             )
 
-            masked_count = (
-                sample.masked_positions
-                .sum()
-                .item()
-            )
+            masked_count = sample.masked_positions.sum().item()
 
             assert 400 < masked_count < 600
 
@@ -262,15 +254,9 @@ def describe_mask_forward_process() -> None:
                 torch.tensor(0.5),
             )
 
-            assert (
-                sample.masked_positions.shape
-                == x0.shape
-            )
+            assert sample.masked_positions.shape == x0.shape
 
-            assert (
-                sample.masked_positions.dtype
-                == torch.bool
-            )
+            assert sample.masked_positions.dtype == torch.bool
 
     def context_invalid_clean_state() -> None:
 
@@ -284,9 +270,7 @@ def describe_mask_forward_process() -> None:
                 dtype=torch.long,
             )
 
-            with pytest.raises(
-                ForwardProcessError
-            ):
+            with pytest.raises(ForwardProcessError):
                 process.sample(
                     x0,
                     torch.tensor(0.5),
@@ -295,22 +279,16 @@ def describe_mask_forward_process() -> None:
         def it_rejects_non_long_token_ids() -> None:
             process = make_process()
 
-            with pytest.raises(
-                ForwardProcessError
-            ):
+            with pytest.raises(ForwardProcessError):
                 process.sample(
-                    torch.tensor(
-                        [[5.0, 6.0]]
-                    ),
+                    torch.tensor([[5.0, 6.0]]),
                     torch.tensor(0.5),
                 )
 
         def it_rejects_non_batched_input() -> None:
             process = make_process()
 
-            with pytest.raises(
-                ForwardProcessError
-            ):
+            with pytest.raises(ForwardProcessError):
                 process.sample(
                     torch.tensor(
                         [5, 6, 7],
@@ -332,14 +310,10 @@ def describe_mask_forward_process() -> None:
                 dtype=torch.long,
             )
 
-            with pytest.raises(
-                ForwardProcessError
-            ):
+            with pytest.raises(ForwardProcessError):
                 process.sample(
                     x0,
-                    torch.tensor(
-                        [0.2, 0.4, 0.6]
-                    ),
+                    torch.tensor([0.2, 0.4, 0.6]),
                 )
 
         def it_rejects_matrix_shaped_time() -> None:
@@ -353,9 +327,7 @@ def describe_mask_forward_process() -> None:
                 dtype=torch.long,
             )
 
-            with pytest.raises(
-                ForwardProcessError
-            ):
+            with pytest.raises(ForwardProcessError):
                 process.sample(
                     x0,
                     torch.tensor(
@@ -369,9 +341,7 @@ def describe_mask_forward_process() -> None:
     def context_configuration() -> None:
 
         def it_rejects_equal_mask_and_pad_ids() -> None:
-            with pytest.raises(
-                ForwardProcessError
-            ):
+            with pytest.raises(ForwardProcessError):
                 MaskForwardProcess(
                     schedule=LinearMaskSchedule(),
                     mask_id=1,

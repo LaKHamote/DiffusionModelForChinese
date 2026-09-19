@@ -9,15 +9,9 @@ def vocabulary_fingerprint(
 ) -> str:
     payload = {
         "version": 1,
-        "operators": list(
-            vocabulary.operators
-        ),
-        "morphemes": list(
-            vocabulary.morphemes
-        ),
-        "tokens": list(
-            vocabulary.tokens
-        ),
+        "operators": list(vocabulary.operators),
+        "morphemes": list(vocabulary.morphemes),
+        "tokens": list(vocabulary.tokens),
     }
 
     serialized = json.dumps(
@@ -27,6 +21,4 @@ def vocabulary_fingerprint(
         separators=(",", ":"),
     ).encode("utf-8")
 
-    return hashlib.sha256(
-        serialized
-    ).hexdigest()
+    return hashlib.sha256(serialized).hexdigest()

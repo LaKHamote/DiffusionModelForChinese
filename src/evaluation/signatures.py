@@ -25,8 +25,5 @@ def structural_signature(
     return StructuralSignature(
         symbol=expression.symbol,
         direction=expression.direction,
-        children=tuple(
-            structural_signature(child)
-            for child in expression.children
-        ),
+        children=tuple(structural_signature(child) for child in expression.children),
     )

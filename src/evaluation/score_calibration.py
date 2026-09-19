@@ -57,12 +57,8 @@ def evaluate_score_calibration(
                 device=x0.device,
             )
 
-            generator = torch.Generator(
-                device=x0.device
-            )
-            generator.manual_seed(
-                seed + index
-            )
+            generator = torch.Generator(device=x0.device)
+            generator.manual_seed(seed + index)
 
             noisy = forward_process.sample(
                 x0,
@@ -75,70 +71,39 @@ def evaluate_score_calibration(
                 t,
             )
 
-            masked_scores = log_scores[
-                noisy.masked_positions
-            ]
+            masked_scores = log_scores[noisy.masked_positions]
 
             if masked_scores.shape[0] == 0:
                 continue
 
-            candidate_log_scores = (
-                masked_scores.index_select(
-                    dim=-1,
-                    index=candidate_ids,
-                )
+            candidate_log_scores = masked_scores.index_select(
+                dim=-1,
+                index=candidate_ids,
             )
 
-            score_sums = (
-                candidate_log_scores
-                .exp()
-                .sum(dim=-1)
-            )
+            score_sums = candidate_log_scores.exp().sum(dim=-1)
 
-            expected = (
-                (1.0 - time)
-                / time
-            )
+            expected = (1.0 - time) / time
 
             expected_tensor = torch.full_like(
                 score_sums,
                 expected,
             )
 
-            mean_log_error = (
-                (
-                    score_sums.log()
-                    - expected_tensor.log()
-                )
-                .abs()
-                .mean()
-                .item()
-            )
+            mean_log_error = (score_sums.log() - expected_tensor.log()).abs().mean().item()
 
             levels.append(
                 ScoreCalibrationLevel(
                     time=time,
                     expected_score_sum=expected,
-                    mean_score_sum=float(
-                        score_sums.mean().item()
-                    ),
-                    median_score_sum=float(
-                        score_sums.median().item()
-                    ),
-                    mean_log_error=float(
-                        mean_log_error
-                    ),
-                    masked_positions=(
-                        score_sums.numel()
-                    ),
+                    mean_score_sum=float(score_sums.mean().item()),
+                    median_score_sum=float(score_sums.median().item()),
+                    mean_log_error=float(mean_log_error),
+                    masked_positions=(score_sums.numel()),
                 )
             )
 
     finally:
-        model.train(
-            was_training
-        )
+        model.train(was_training)
 
-    return ScoreCalibrationResult(
-        levels=tuple(levels)
-    )
+    return ScoreCalibrationResult(levels=tuple(levels))

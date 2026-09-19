@@ -77,21 +77,16 @@ def make_components():
         dropout=0.0,
     )
 
-    model = ScoreTransformer(
-        model_config
-    )
+    model = ScoreTransformer(model_config)
 
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=1e-3,
     )
 
-    scheduler = (
-        torch.optim.lr_scheduler
-        .CosineAnnealingLR(
-            optimizer,
-            T_max=10,
-        )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=10,
     )
 
     return (
@@ -152,10 +147,7 @@ def describe_checkpoint() -> None:
         def it_restores_model_and_metadata(
             tmp_path,
         ) -> None:
-            path = (
-                tmp_path
-                / "checkpoint.pt"
-            )
+            path = tmp_path / "checkpoint.pt"
 
             (
                 vocabulary,
@@ -164,32 +156,21 @@ def describe_checkpoint() -> None:
                 _,
                 _,
                 _,
-            ) = save_test_checkpoint(
-                path
+            ) = save_test_checkpoint(path)
+
+            new_model = ScoreTransformer(model_config)
+
+            new_optimizer = torch.optim.AdamW(
+                new_model.parameters(),
+                lr=1e-3,
             )
 
-            new_model = ScoreTransformer(
-                model_config
+            new_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+                new_optimizer,
+                T_max=10,
             )
 
-            new_optimizer = (
-                torch.optim.AdamW(
-                    new_model.parameters(),
-                    lr=1e-3,
-                )
-            )
-
-            new_scheduler = (
-                torch.optim.lr_scheduler
-                .CosineAnnealingLR(
-                    new_optimizer,
-                    T_max=10,
-                )
-            )
-
-            noise_generator = (
-                torch.Generator()
-            )
+            noise_generator = torch.Generator()
 
             loaded = load_checkpoint(
                 path,
@@ -201,15 +182,9 @@ def describe_checkpoint() -> None:
             )
 
             assert loaded.epoch == 1
-            assert (
-                loaded.history.best_epoch
-                == 1
-            )
+            assert loaded.history.best_epoch == 1
 
-            assert (
-                loaded.model_config
-                == model_config
-            )
+            assert loaded.model_config == model_config
 
             for (
                 saved_parameter,
@@ -238,29 +213,13 @@ def describe_checkpoint() -> None:
                 _,
                 _,
                 _,
-            ) = save_test_checkpoint(
-                path
-            )
+            ) = save_test_checkpoint(path)
 
-            reconstructed = (
-                checkpoint_vocabulary(
-                    path
-                )
-            )
+            reconstructed = checkpoint_vocabulary(path)
 
-            assert (
-                reconstructed.tokens
-                == vocabulary.tokens
-            )
+            assert reconstructed.tokens == vocabulary.tokens
 
-            assert (
-                vocabulary_fingerprint(
-                    reconstructed
-                )
-                == vocabulary_fingerprint(
-                    vocabulary
-                )
-            )
+            assert vocabulary_fingerprint(reconstructed) == vocabulary_fingerprint(vocabulary)
 
         def it_rejects_a_different_vocabulary(
             tmp_path,
@@ -274,9 +233,7 @@ def describe_checkpoint() -> None:
                 _,
                 _,
                 _,
-            ) = save_test_checkpoint(
-                path
-            )
+            ) = save_test_checkpoint(path)
 
             different = ModelVocabulary(
                 morphemes=(
@@ -285,13 +242,9 @@ def describe_checkpoint() -> None:
                 )
             )
 
-            model = ScoreTransformer(
-                model_config
-            )
+            model = ScoreTransformer(model_config)
 
-            with pytest.raises(
-                CheckpointError
-            ):
+            with pytest.raises(CheckpointError):
                 load_checkpoint(
                     path,
                     model=model,
@@ -316,9 +269,7 @@ def describe_checkpoint() -> None:
                 scheduler,
             ) = make_components()
 
-            noise_generator = (
-                torch.Generator()
-            )
+            noise_generator = torch.Generator()
             noise_generator.manual_seed(456)
 
             save_checkpoint(
@@ -339,9 +290,7 @@ def describe_checkpoint() -> None:
                 noise_generator=noise_generator,
             )
 
-            expected_global = torch.rand(
-                4
-            )
+            expected_global = torch.rand(4)
 
             expected_noise = torch.rand(
                 4,
@@ -364,9 +313,7 @@ def describe_checkpoint() -> None:
                 restore_rng=True,
             )
 
-            actual_global = torch.rand(
-                4
-            )
+            actual_global = torch.rand(4)
 
             actual_noise = torch.rand(
                 4,

@@ -45,11 +45,7 @@ BINARY_OPERATORS = frozenset(
     )
 )
 
-UNARY_OPERATORS = frozenset(
-    (RED_OPERATOR,)
-    + RED_SUBTYPES
-    + (PRA_OPERATOR,)
-)
+UNARY_OPERATORS = frozenset((RED_OPERATOR,) + RED_SUBTYPES + (PRA_OPERATOR,))
 
 NARY_OPERATORS = frozenset(
     (
@@ -58,12 +54,7 @@ NARY_OPERATORS = frozenset(
     )
 )
 
-GRAMMAR_OPERATORS = (
-    BINARY_OPERATORS
-    | UNARY_OPERATORS
-    | NARY_OPERATORS
-    | {LEX_OPERATOR}
-)
+GRAMMAR_OPERATORS = BINARY_OPERATORS | UNARY_OPERATORS | NARY_OPERATORS | {LEX_OPERATOR}
 
 assert GRAMMAR_OPERATORS == frozenset(SUPPORTED_OPERATORS)
 
@@ -89,84 +80,48 @@ def _validate_expression(
     path: str,
 ) -> None:
     if not isinstance(expression, Expression):
-        raise GrammarError(
-            f"{path}: expected Expression"
-        )
+        raise GrammarError(f"{path}: expected Expression")
 
-    if (
-        not isinstance(expression.symbol, str)
-        or not expression.symbol
-    ):
-        raise GrammarError(
-            f"{path}: symbol must be a non-empty string"
-        )
+    if not isinstance(expression.symbol, str) or not expression.symbol:
+        raise GrammarError(f"{path}: symbol must be a non-empty string")
 
     child_count = len(expression.children)
 
     if child_count == 0:
         if expression.direction is not None:
-            raise GrammarError(
-                f"{path}: leaf cannot have a direction"
-            )
+            raise GrammarError(f"{path}: leaf cannot have a direction")
 
         if expression.symbol in SWWC_RESERVED_SYMBOLS:
-            raise GrammarError(
-                f"{path}: {expression.symbol!r} cannot be used as a leaf"
-            )
+            raise GrammarError(f"{path}: {expression.symbol!r} cannot be used as a leaf")
 
         return
 
     if expression.symbol not in SUPPORTED_OPERATORS:
-        raise GrammarError(
-            f"{path}: unknown structural operator "
-            f"{expression.symbol!r}"
-        )
+        raise GrammarError(f"{path}: unknown structural operator {expression.symbol!r}")
 
     if expression.symbol == LEX_OPERATOR:
         if expression.direction is not None:
-            raise GrammarError(
-                f"{path}: LEX cannot have a direction"
-            )
+            raise GrammarError(f"{path}: LEX cannot have a direction")
 
         if child_count != 1:
-            raise GrammarError(
-                f"{path}: LEX expects 1 child, "
-                f"got {child_count}"
-            )
+            raise GrammarError(f"{path}: LEX expects 1 child, got {child_count}")
 
     else:
         if expression.direction not in DIRECTION_MARKERS:
+            raise GrammarError(f"{path}: operator {expression.symbol!r} requires a valid direction")
+
+        if expression.symbol in BINARY_OPERATORS and child_count != 2:
             raise GrammarError(
-                f"{path}: operator {expression.symbol!r} "
-                "requires a valid direction"
+                f"{path}: operator {expression.symbol!r} expects 2 children, got {child_count}"
             )
 
-        if (
-            expression.symbol in BINARY_OPERATORS
-            and child_count != 2
-        ):
+        if expression.symbol in UNARY_OPERATORS and child_count != 1:
             raise GrammarError(
-                f"{path}: operator {expression.symbol!r} "
-                f"expects 2 children, got {child_count}"
+                f"{path}: operator {expression.symbol!r} expects 1 child, got {child_count}"
             )
 
-        if (
-            expression.symbol in UNARY_OPERATORS
-            and child_count != 1
-        ):
-            raise GrammarError(
-                f"{path}: operator {expression.symbol!r} "
-                f"expects 1 child, got {child_count}"
-            )
-
-        if (
-            expression.symbol in NARY_OPERATORS
-            and child_count < 1
-        ):
-            raise GrammarError(
-                f"{path}: operator {expression.symbol!r} "
-                "expects at least 1 child"
-            )
+        if expression.symbol in NARY_OPERATORS and child_count < 1:
+            raise GrammarError(f"{path}: operator {expression.symbol!r} expects at least 1 child")
 
     for index, child in enumerate(expression.children):
         _validate_expression(

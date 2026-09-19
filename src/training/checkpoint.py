@@ -59,9 +59,7 @@ def save_checkpoint(
     path = Path(path)
 
     if not history.epochs:
-        raise CheckpointError(
-            "cannot checkpoint empty training history"
-        )
+        raise CheckpointError("cannot checkpoint empty training history")
 
     if (
         isinstance(time_epsilon, bool)
@@ -72,17 +70,13 @@ def save_checkpoint(
         or not math.isfinite(time_epsilon)
         or not 0 < time_epsilon < 0.5
     ):
-        raise CheckpointError(
-            "time_epsilon must satisfy 0 < epsilon < 0.5"
-        )
+        raise CheckpointError("time_epsilon must satisfy 0 < epsilon < 0.5")
 
     if not isinstance(
         noise_generator,
         torch.Generator,
     ):
-        raise CheckpointError(
-            "noise_generator must be a torch.Generator"
-        )
+        raise CheckpointError("noise_generator must be a torch.Generator")
 
     path.parent.mkdir(
         parents=True,
@@ -94,51 +88,27 @@ def save_checkpoint(
         "epoch": history.epochs[-1].epoch,
         "model_state": model.state_dict(),
         "optimizer_state": optimizer.state_dict(),
-        "scheduler_state": (
-            scheduler.state_dict()
-            if scheduler is not None
-            else None
-        ),
-        "history": _serialize_history(
-            history
-        ),
-        "model_config": asdict(
-            model_config
-        ),
-        "trainer_config": asdict(
-            trainer_config
-        ),
-        "evaluation_config": asdict(
-            evaluation_config
-        ),
-        "time_epsilon": float(
-            time_epsilon
-        ),
+        "scheduler_state": (scheduler.state_dict() if scheduler is not None else None),
+        "history": _serialize_history(history),
+        "model_config": asdict(model_config),
+        "trainer_config": asdict(trainer_config),
+        "evaluation_config": asdict(evaluation_config),
+        "time_epsilon": float(time_epsilon),
         "vocabulary": {
             "operators": vocabulary.operators,
             "morphemes": vocabulary.morphemes,
             "tokens": vocabulary.tokens,
-            "fingerprint": vocabulary_fingerprint(
-                vocabulary
-            ),
+            "fingerprint": vocabulary_fingerprint(vocabulary),
         },
         "rng": {
             "python": random.getstate(),
             "torch": torch.get_rng_state(),
-            "cuda": (
-                torch.cuda.get_rng_state_all()
-                if torch.cuda.is_available()
-                else None
-            ),
-            "noise_generator": (
-                noise_generator.get_state()
-            ),
+            "cuda": (torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None),
+            "noise_generator": (noise_generator.get_state()),
         },
     }
 
-    temporary = path.with_name(
-        f".{path.name}.tmp"
-    )
+    temporary = path.with_name(f".{path.name}.tmp")
 
     torch.save(
         payload,
@@ -162,9 +132,7 @@ def load_checkpoint(
     path = Path(path)
 
     if not path.is_file():
-        raise CheckpointError(
-            f"checkpoint does not exist: {path}"
-        )
+        raise CheckpointError(f"checkpoint does not exist: {path}")
 
     payload = torch.load(
         path,
@@ -173,57 +141,27 @@ def load_checkpoint(
     )
 
     if not isinstance(payload, dict):
-        raise CheckpointError(
-            "invalid checkpoint payload"
-        )
+        raise CheckpointError("invalid checkpoint payload")
 
-    version = payload.get(
-        "checkpoint_version"
-    )
+    version = payload.get("checkpoint_version")
 
     if version != CHECKPOINT_VERSION:
-        raise CheckpointError(
-            f"unsupported checkpoint version {version!r}"
-        )
+        raise CheckpointError(f"unsupported checkpoint version {version!r}")
 
-    vocabulary_data = payload[
-        "vocabulary"
-    ]
+    vocabulary_data = payload["vocabulary"]
 
-    checkpoint_fingerprint = (
-        vocabulary_data["fingerprint"]
-    )
+    checkpoint_fingerprint = vocabulary_data["fingerprint"]
 
     if vocabulary is not None:
-        current_fingerprint = (
-            vocabulary_fingerprint(
-                vocabulary
-            )
-        )
+        current_fingerprint = vocabulary_fingerprint(vocabulary)
 
-        if (
-            current_fingerprint
-            != checkpoint_fingerprint
-        ):
-            raise CheckpointError(
-                "checkpoint vocabulary does not "
-                "match the current vocabulary"
-            )
+        if current_fingerprint != checkpoint_fingerprint:
+            raise CheckpointError("checkpoint vocabulary does not match the current vocabulary")
 
-        if (
-            tuple(vocabulary.tokens)
-            != tuple(
-                vocabulary_data["tokens"]
-            )
-        ):
-            raise CheckpointError(
-                "checkpoint token ordering does not "
-                "match the current vocabulary"
-            )
+        if tuple(vocabulary.tokens) != tuple(vocabulary_data["tokens"]):
+            raise CheckpointError("checkpoint token ordering does not match the current vocabulary")
 
-    model_config = TransformerConfig(
-        **payload["model_config"]
-    )
+    model_config = TransformerConfig(**payload["model_config"])
 
     if hasattr(model, "config"):
         current_config = getattr(
@@ -236,13 +174,9 @@ def load_checkpoint(
                 current_config,
                 TransformerConfig,
             )
-            and current_config
-            != model_config
+            and current_config != model_config
         ):
-            raise CheckpointError(
-                "checkpoint model configuration "
-                "does not match the current model"
-            )
+            raise CheckpointError("checkpoint model configuration does not match the current model")
 
     model.load_state_dict(
         payload["model_state"],
@@ -250,30 +184,18 @@ def load_checkpoint(
     )
 
     if optimizer is not None:
-        optimizer.load_state_dict(
-            payload["optimizer_state"]
-        )
+        optimizer.load_state_dict(payload["optimizer_state"])
 
-    checkpoint_scheduler = payload[
-        "scheduler_state"
-    ]
+    checkpoint_scheduler = payload["scheduler_state"]
 
     if scheduler is not None:
         if checkpoint_scheduler is None:
-            raise CheckpointError(
-                "current run has a scheduler but "
-                "checkpoint does not"
-            )
+            raise CheckpointError("current run has a scheduler but checkpoint does not")
 
-        scheduler.load_state_dict(
-            checkpoint_scheduler
-        )
+        scheduler.load_state_dict(checkpoint_scheduler)
 
     elif checkpoint_scheduler is not None:
-        raise CheckpointError(
-            "checkpoint contains scheduler state "
-            "but no scheduler was provided"
-        )
+        raise CheckpointError("checkpoint contains scheduler state but no scheduler was provided")
 
     if restore_rng:
         _restore_rng(
@@ -281,9 +203,7 @@ def load_checkpoint(
             noise_generator=noise_generator,
         )
 
-    history = _deserialize_history(
-        payload["history"]
-    )
+    history = _deserialize_history(payload["history"])
 
     epoch = payload["epoch"]
 
@@ -293,35 +213,20 @@ def load_checkpoint(
         or not history.epochs
         or history.epochs[-1].epoch != epoch
     ):
-        raise CheckpointError(
-            "checkpoint epoch is inconsistent "
-            "with training history"
-        )
+        raise CheckpointError("checkpoint epoch is inconsistent with training history")
 
-    evaluation_data = dict(
-        payload["evaluation_config"]
-    )
+    evaluation_data = dict(payload["evaluation_config"])
 
-    evaluation_data["times"] = tuple(
-        evaluation_data["times"]
-    )
+    evaluation_data["times"] = tuple(evaluation_data["times"])
 
     return LoadedCheckpoint(
         epoch=epoch,
         history=history,
         model_config=model_config,
-        trainer_config=TrainerConfig(
-            **payload["trainer_config"]
-        ),
-        evaluation_config=EvaluationNoiseConfig(
-            **evaluation_data
-        ),
-        time_epsilon=float(
-            payload["time_epsilon"]
-        ),
-        vocabulary_fingerprint=(
-            checkpoint_fingerprint
-        ),
+        trainer_config=TrainerConfig(**payload["trainer_config"]),
+        evaluation_config=EvaluationNoiseConfig(**evaluation_data),
+        time_epsilon=float(payload["time_epsilon"]),
+        vocabulary_fingerprint=(checkpoint_fingerprint),
     )
 
 
@@ -336,38 +241,18 @@ def checkpoint_vocabulary(
         weights_only=False,
     )
 
-    if (
-        not isinstance(payload, dict)
-        or payload.get(
-            "checkpoint_version"
-        )
-        != CHECKPOINT_VERSION
-    ):
-        raise CheckpointError(
-            "invalid or unsupported checkpoint"
-        )
+    if not isinstance(payload, dict) or payload.get("checkpoint_version") != CHECKPOINT_VERSION:
+        raise CheckpointError("invalid or unsupported checkpoint")
 
     data = payload["vocabulary"]
 
     vocabulary = ModelVocabulary(
-        morphemes=tuple(
-            data["morphemes"]
-        ),
-        operators=tuple(
-            data["operators"]
-        ),
+        morphemes=tuple(data["morphemes"]),
+        operators=tuple(data["operators"]),
     )
 
-    if (
-        vocabulary_fingerprint(
-            vocabulary
-        )
-        != data["fingerprint"]
-    ):
-        raise CheckpointError(
-            "checkpoint vocabulary fingerprint "
-            "is corrupted"
-        )
+    if vocabulary_fingerprint(vocabulary) != data["fingerprint"]:
+        raise CheckpointError("checkpoint vocabulary fingerprint is corrupted")
 
     return vocabulary
 
@@ -376,14 +261,9 @@ def _serialize_history(
     history: TrainingHistory,
 ) -> dict:
     return {
-        "epochs": [
-            asdict(epoch)
-            for epoch in history.epochs
-        ],
+        "epochs": [asdict(epoch) for epoch in history.epochs],
         "best_epoch": history.best_epoch,
-        "best_valid_loss": (
-            history.best_valid_loss
-        ),
+        "best_valid_loss": (history.best_valid_loss),
     }
 
 
@@ -393,39 +273,20 @@ def _deserialize_history(
     epochs = tuple(
         EpochMetrics(
             epoch=item["epoch"],
-            train_loss=item[
-                "train_loss"
-            ],
-            valid_loss=item[
-                "valid_loss"
-            ],
-            train_masked_fraction=item[
-                "train_masked_fraction"
-            ],
-            valid_masked_fraction=item[
-                "valid_masked_fraction"
-            ],
-            valid_losses_by_time=tuple(
-                tuple(pair)
-                for pair in item[
-                    "valid_losses_by_time"
-                ]
-            ),
-            learning_rate=item[
-                "learning_rate"
-            ],
+            train_loss=item["train_loss"],
+            valid_loss=item["valid_loss"],
+            train_masked_fraction=item["train_masked_fraction"],
+            valid_masked_fraction=item["valid_masked_fraction"],
+            valid_losses_by_time=tuple(tuple(pair) for pair in item["valid_losses_by_time"]),
+            learning_rate=item["learning_rate"],
         )
         for item in data["epochs"]
     )
 
     return TrainingHistory(
         epochs=epochs,
-        best_epoch=data[
-            "best_epoch"
-        ],
-        best_valid_loss=data[
-            "best_valid_loss"
-        ],
+        best_epoch=data["best_epoch"],
+        best_valid_loss=data["best_valid_loss"],
     )
 
 
@@ -434,39 +295,20 @@ def _restore_rng(
     *,
     noise_generator: torch.Generator | None,
 ) -> None:
-    random.setstate(
-        data["python"]
-    )
+    random.setstate(data["python"])
 
-    torch.set_rng_state(
-        data["torch"].cpu()
-    )
+    torch.set_rng_state(data["torch"].cpu())
 
     cuda_states = data["cuda"]
 
     if cuda_states is not None:
         if not torch.cuda.is_available():
-            raise CheckpointError(
-                "checkpoint contains CUDA RNG state "
-                "but CUDA is unavailable"
-            )
+            raise CheckpointError("checkpoint contains CUDA RNG state but CUDA is unavailable")
 
-        if (
-            len(cuda_states)
-            != torch.cuda.device_count()
-        ):
-            raise CheckpointError(
-                "CUDA device count differs from checkpoint"
-            )
+        if len(cuda_states) != torch.cuda.device_count():
+            raise CheckpointError("CUDA device count differs from checkpoint")
 
-        torch.cuda.set_rng_state_all(
-            [
-                state.cpu()
-                for state in cuda_states
-            ]
-        )
+        torch.cuda.set_rng_state_all([state.cpu() for state in cuda_states])
 
     if noise_generator is not None:
-        noise_generator.set_state(
-            data["noise_generator"].cpu()
-        )
+        noise_generator.set_state(data["noise_generator"].cpu())

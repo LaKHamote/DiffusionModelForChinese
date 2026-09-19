@@ -126,9 +126,7 @@ def describe_single_training_step() -> None:
                 generator=generator,
             )
 
-            assert torch.any(
-                noisy.masked_positions
-            )
+            assert torch.any(noisy.masked_positions)
 
             model = ScoreTransformer(
                 TransformerConfig(
@@ -151,9 +149,7 @@ def describe_single_training_step() -> None:
             loss_fn = AbsorbingScoreEntropyLoss(
                 schedule=schedule,
                 vocab_size=len(vocabulary),
-                candidate_ids=clean_candidate_ids(
-                    vocabulary
-                ),
+                candidate_ids=clean_candidate_ids(vocabulary),
             )
 
             loss = loss_fn(
@@ -172,22 +168,11 @@ def describe_single_training_step() -> None:
             gradients = [
                 parameter.grad
                 for parameter in model.parameters()
-                if parameter.requires_grad
-                and parameter.grad is not None
+                if parameter.requires_grad and parameter.grad is not None
             ]
 
             assert gradients
 
-            assert all(
-                torch.all(
-                    torch.isfinite(gradient)
-                )
-                for gradient in gradients
-            )
+            assert all(torch.all(torch.isfinite(gradient)) for gradient in gradients)
 
-            assert any(
-                torch.any(
-                    gradient != 0
-                )
-                for gradient in gradients
-            )
+            assert any(torch.any(gradient != 0) for gradient in gradients)

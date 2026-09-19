@@ -28,9 +28,7 @@ class MaskForwardProcess:
         _validate_token_id(pad_id, "pad_id")
 
         if mask_id == pad_id:
-            raise ForwardProcessError(
-                "mask_id and pad_id must be different"
-            )
+            raise ForwardProcessError("mask_id and pad_id must be different")
 
         self.schedule = schedule
         self.mask_id = mask_id
@@ -58,9 +56,7 @@ class MaskForwardProcess:
             generator=generator,
         )
 
-        masked_positions = (
-            random < probability[:, None]
-        ) & eligible
+        masked_positions = (random < probability[:, None]) & eligible
 
         x_t = torch.where(
             masked_positions,
@@ -83,31 +79,21 @@ class MaskForwardProcess:
         t: Tensor,
     ) -> Tensor:
         if not isinstance(t, Tensor):
-            raise ForwardProcessError(
-                "t must be a torch.Tensor"
-            )
+            raise ForwardProcessError("t must be a torch.Tensor")
 
         if t.device != x0.device:
-            raise ForwardProcessError(
-                "t and x0 must be on the same device"
-            )
+            raise ForwardProcessError("t and x0 must be on the same device")
 
         probability = self.schedule.mask_probability(t)
 
         if probability.ndim == 0:
-            return probability.expand(
-                x0.shape[0]
-            )
+            return probability.expand(x0.shape[0])
 
         if probability.ndim != 1:
-            raise ForwardProcessError(
-                "t must be scalar or have shape [batch]"
-            )
+            raise ForwardProcessError("t must be scalar or have shape [batch]")
 
         if probability.shape[0] != x0.shape[0]:
-            raise ForwardProcessError(
-                "batched t must match x0 batch size"
-            )
+            raise ForwardProcessError("batched t must match x0 batch size")
 
         return probability
 
@@ -116,45 +102,27 @@ class MaskForwardProcess:
         x0: Tensor,
     ) -> None:
         if not isinstance(x0, Tensor):
-            raise ForwardProcessError(
-                "x0 must be a torch.Tensor"
-            )
+            raise ForwardProcessError("x0 must be a torch.Tensor")
 
         if x0.dtype != torch.long:
-            raise ForwardProcessError(
-                "x0 must use torch.long token ids"
-            )
+            raise ForwardProcessError("x0 must use torch.long token ids")
 
         if x0.ndim != 2:
-            raise ForwardProcessError(
-                "x0 must have shape [batch, sequence]"
-            )
+            raise ForwardProcessError("x0 must have shape [batch, sequence]")
 
         if x0.shape[0] == 0 or x0.shape[1] == 0:
-            raise ForwardProcessError(
-                "x0 cannot have empty dimensions"
-            )
+            raise ForwardProcessError("x0 cannot have empty dimensions")
 
         if torch.any(x0 < 0):
-            raise ForwardProcessError(
-                "x0 cannot contain negative token ids"
-            )
+            raise ForwardProcessError("x0 cannot contain negative token ids")
 
         if torch.any(x0 == self.mask_id):
-            raise ForwardProcessError(
-                "clean x0 cannot already contain MASK"
-            )
+            raise ForwardProcessError("clean x0 cannot already contain MASK")
 
 
 def _validate_token_id(
     token_id: int,
     name: str,
 ) -> None:
-    if (
-        isinstance(token_id, bool)
-        or not isinstance(token_id, int)
-        or token_id < 0
-    ):
-        raise ForwardProcessError(
-            f"{name} must be a non-negative integer"
-        )
+    if isinstance(token_id, bool) or not isinstance(token_id, int) or token_id < 0:
+        raise ForwardProcessError(f"{name} must be a non-negative integer")

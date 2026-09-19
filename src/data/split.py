@@ -33,17 +33,12 @@ def random_split(
     )
 
     if any(size < 0 for size in sizes):
-        raise SplitError(
-            "split sizes cannot be negative"
-        )
+        raise SplitError("split sizes cannot be negative")
 
     requested = sum(sizes)
 
     if requested > len(items):
-        raise SplitError(
-            f"requested {requested} examples, "
-            f"but only {len(items)} are available"
-        )
+        raise SplitError(f"requested {requested} examples, but only {len(items)} are available")
 
     shuffled = list(items)
     random.Random(seed).shuffle(shuffled)
@@ -53,16 +48,8 @@ def random_split(
     test_end = valid_end + n_test
 
     return SplitResult(
-        train=tuple(
-            shuffled[:train_end]
-        ),
-        valid=tuple(
-            shuffled[train_end:valid_end]
-        ),
-        test=tuple(
-            shuffled[valid_end:test_end]
-        ),
-        unused=tuple(
-            shuffled[test_end:]
-        ),
+        train=tuple(shuffled[:train_end]),
+        valid=tuple(shuffled[train_end:valid_end]),
+        test=tuple(shuffled[valid_end:test_end]),
+        unused=tuple(shuffled[test_end:]),
     )

@@ -81,9 +81,7 @@ def _flatten(
         depth,
     ]
 
-    for index, child in enumerate(
-        expression.children
-    ):
+    for index, child in enumerate(expression.children):
         if index > 0:
             tokens.append(SEPARATOR)
             depths.append(depth)

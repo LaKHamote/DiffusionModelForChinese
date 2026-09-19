@@ -43,18 +43,11 @@ def depths(
     tokens,
     maximum: int,
 ):
-    result = [
-        0
-        for _ in tokens
-    ]
+    result = [0 for _ in tokens]
 
-    result[
-        len(result) // 2
-    ] = maximum
+    result[len(result) // 2] = maximum
 
-    return tuple(
-        result
-    )
+    return tuple(result)
 
 
 def describe_structural_generalization() -> None:
@@ -62,41 +55,35 @@ def describe_structural_generalization() -> None:
     def context_training_profile() -> None:
 
         def it_records_seen_structure() -> None:
-            mh = binary(
-                "MH"
-            )
+            mh = binary("MH")
 
             lex_suf = nested(
                 "LEX",
                 "SUF",
             )
 
-            profile = (
-                build_training_structure_profile(
-                    (
-                        observe_structure(
-                            tokens=mh,
-                            depths=depths(
-                                mh,
-                                1,
-                            ),
+            profile = build_training_structure_profile(
+                (
+                    observe_structure(
+                        tokens=mh,
+                        depths=depths(
+                            mh,
+                            1,
                         ),
-                        observe_structure(
-                            tokens=lex_suf,
-                            depths=depths(
-                                lex_suf,
-                                2,
-                            ),
+                    ),
+                    observe_structure(
+                        tokens=lex_suf,
+                        depths=depths(
+                            lex_suf,
+                            2,
                         ),
-                    )
+                    ),
                 )
             )
 
             assert profile.max_depth == 2
 
-            assert "MH" in (
-                profile.operators
-            )
+            assert "MH" in (profile.operators)
 
             assert (
                 "LEX",
@@ -106,9 +93,7 @@ def describe_structural_generalization() -> None:
     def context_seen_example() -> None:
 
         def it_is_not_structurally_novel() -> None:
-            train = binary(
-                "MH"
-            )
+            train = binary("MH")
 
             observation = observe_structure(
                 tokens=train,
@@ -118,19 +103,11 @@ def describe_structural_generalization() -> None:
                 ),
             )
 
-            profile = (
-                build_training_structure_profile(
-                    (
-                        observation,
-                    )
-                )
-            )
+            profile = build_training_structure_profile((observation,))
 
-            novelty = (
-                classify_structural_novelty(
-                    observation,
-                    profile,
-                )
+            novelty = classify_structural_novelty(
+                observation,
+                profile,
             )
 
             assert not novelty.structurally_novel
@@ -138,9 +115,7 @@ def describe_structural_generalization() -> None:
     def context_novel_depth() -> None:
 
         def it_detects_greater_depth() -> None:
-            tokens = binary(
-                "MH"
-            )
+            tokens = binary("MH")
 
             train = observe_structure(
                 tokens=tokens,
@@ -158,19 +133,11 @@ def describe_structural_generalization() -> None:
                 ),
             )
 
-            profile = (
-                build_training_structure_profile(
-                    (
-                        train,
-                    )
-                )
-            )
+            profile = build_training_structure_profile((train,))
 
-            novelty = (
-                classify_structural_novelty(
-                    evaluation,
-                    profile,
-                )
+            novelty = classify_structural_novelty(
+                evaluation,
+                profile,
             )
 
             assert novelty.novel_depth
@@ -179,44 +146,34 @@ def describe_structural_generalization() -> None:
     def context_unseen_operator() -> None:
 
         def it_detects_operator_novelty() -> None:
-            train_tokens = binary(
-                "MH"
-            )
+            train_tokens = binary("MH")
 
-            eval_tokens = binary(
-                "VC"
-            )
+            eval_tokens = binary("VC")
 
-            profile = (
-                build_training_structure_profile(
-                    (
-                        observe_structure(
-                            tokens=train_tokens,
-                            depths=depths(
-                                train_tokens,
-                                1,
-                            ),
-                        ),
-                    )
-                )
-            )
-
-            novelty = (
-                classify_structural_novelty(
+            profile = build_training_structure_profile(
+                (
                     observe_structure(
-                        tokens=eval_tokens,
+                        tokens=train_tokens,
                         depths=depths(
-                            eval_tokens,
+                            train_tokens,
                             1,
                         ),
                     ),
-                    profile,
                 )
             )
 
-            assert novelty.unseen_operators == (
-                "VC",
+            novelty = classify_structural_novelty(
+                observe_structure(
+                    tokens=eval_tokens,
+                    depths=depths(
+                        eval_tokens,
+                        1,
+                    ),
+                ),
+                profile,
             )
+
+            assert novelty.unseen_operators == ("VC",)
 
             assert novelty.novel_operator
             assert novelty.structurally_novel
@@ -229,62 +186,50 @@ def describe_structural_generalization() -> None:
                 "SUF",
             )
 
-            train_b = binary(
-                "MH"
-            )
+            train_b = binary("MH")
 
             evaluation = nested(
                 "LEX",
                 "MH",
             )
 
-            profile = (
-                build_training_structure_profile(
-                    (
-                        observe_structure(
-                            tokens=train_a,
-                            depths=depths(
-                                train_a,
-                                2,
-                            ),
-                        ),
-                        observe_structure(
-                            tokens=train_b,
-                            depths=depths(
-                                train_b,
-                                1,
-                            ),
-                        ),
-                    )
-                )
-            )
-
-            novelty = (
-                classify_structural_novelty(
+            profile = build_training_structure_profile(
+                (
                     observe_structure(
-                        tokens=evaluation,
+                        tokens=train_a,
                         depths=depths(
-                            evaluation,
+                            train_a,
                             2,
                         ),
                     ),
-                    profile,
-                )
-            )
-
-            assert (
-                novelty.unseen_operators
-                == ()
-            )
-
-            assert (
-                novelty.unseen_operator_edges
-                == (
-                    (
-                        "LEX",
-                        "MH",
+                    observe_structure(
+                        tokens=train_b,
+                        depths=depths(
+                            train_b,
+                            1,
+                        ),
                     ),
                 )
+            )
+
+            novelty = classify_structural_novelty(
+                observe_structure(
+                    tokens=evaluation,
+                    depths=depths(
+                        evaluation,
+                        2,
+                    ),
+                ),
+                profile,
+            )
+
+            assert novelty.unseen_operators == ()
+
+            assert novelty.unseen_operator_edges == (
+                (
+                    "LEX",
+                    "MH",
+                ),
             )
 
             assert novelty.novel_composition

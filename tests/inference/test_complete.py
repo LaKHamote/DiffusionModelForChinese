@@ -19,24 +19,14 @@ class FixedModel(nn.Module):
     ) -> None:
         super().__init__()
 
-        self.anchor = nn.Parameter(
-            torch.zeros(())
-        )
+        self.anchor = nn.Parameter(torch.zeros(()))
 
         self.config = SimpleNamespace(
-            vocab_size=len(
-                vocabulary
-            ),
+            vocab_size=len(vocabulary),
             max_len=30,
         )
 
-        self.preferred_id = (
-            vocabulary.encode(
-                (
-                    preferred_token,
-                )
-            )[0]
-        )
+        self.preferred_id = vocabulary.encode((preferred_token,))[0]
 
     def forward(
         self,
@@ -52,10 +42,7 @@ class FixedModel(nn.Module):
             device=x_t.device,
         )
 
-        scores[
-            ...,
-            self.preferred_id
-        ] = 20.0
+        scores[..., self.preferred_id] = 20.0
 
         return scores
 
@@ -95,47 +82,28 @@ def describe_complete_sequence() -> None:
 
             assert result.time == 0.125
 
-            assert (
-                result.predicted_tokens
-                == (
-                    "MH",
-                    "/",
-                    "<",
-                    "很",
-                    ",",
-                    "多",
-                    ">",
-                    "END",
-                )
+            assert result.predicted_tokens == (
+                "MH",
+                "/",
+                "<",
+                "很",
+                ",",
+                "多",
+                ">",
+                "END",
             )
 
             assert result.supported_valid
             assert result.canonical_valid
 
-            assert (
-                result.predictions[
-                    0
-                ].position
-                == 0
-            )
+            assert result.predictions[0].position == 0
 
-            assert (
-                result.predictions[
-                    0
-                ].candidates[
-                    0
-                ].token
-                == "MH"
-            )
+            assert result.predictions[0].candidates[0].token == "MH"
 
     def context_all_mask() -> None:
 
         def it_requires_generate_instead() -> None:
-            vocabulary = ModelVocabulary(
-                morphemes=(
-                    "很",
-                )
-            )
+            vocabulary = ModelVocabulary(morphemes=("很",))
 
             model = FixedModel(
                 vocabulary=vocabulary,
@@ -154,6 +122,4 @@ def describe_complete_sequence() -> None:
             except CompletionError:
                 pass
             else:
-                raise AssertionError(
-                    "expected CompletionError"
-                )
+                raise AssertionError("expected CompletionError")

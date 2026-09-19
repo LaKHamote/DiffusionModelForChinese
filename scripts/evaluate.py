@@ -92,10 +92,7 @@ class PairedLevelResult:
     supported_valid_rate: float
     canonical_valid_rate: float
     error_breakdown: ReconstructionErrorBreakdown
-    error_examples: tuple[
-        ReconstructionExample,
-        ...
-    ]
+    error_examples: tuple[ReconstructionExample, ...]
 
 
 @dataclass(frozen=True)
@@ -103,20 +100,13 @@ class GenerationResult:
     svr: ProtocolRate
     supported_valid: ProtocolRate
     supported_only: int
-    operator_counts: tuple[
-        tuple[str, int],
-        ...
-    ]
+    operator_counts: tuple[tuple[str, int], ...]
     clipped_reveal_probabilities: int
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=(
-            "Evaluate SWWC-Diffusion with "
-            "Stage 9 metrics and separate "
-            "diagnostics."
-        )
+        description=("Evaluate SWWC-Diffusion with Stage 9 metrics and separate diagnostics.")
     )
 
     parser.add_argument(
@@ -157,11 +147,7 @@ def main() -> None:
         dest="example_count",
         type=int,
         default=0,
-        help=(
-            "Show this many reconstruction "
-            "error and known-length generation "
-            "examples."
-        ),
+        help=("Show this many reconstruction error and known-length generation examples."),
     )
 
     parser.add_argument(
@@ -177,79 +163,45 @@ def main() -> None:
     args = parser.parse_args()
 
     if not args.checkpoint.is_file():
-        raise FileNotFoundError(
-            args.checkpoint
-        )
+        raise FileNotFoundError(args.checkpoint)
 
     if args.example_count < 0:
-        raise ValueError(
-            "--examples cannot be negative"
-        )
+        raise ValueError("--examples cannot be negative")
 
     config_path = (
-        args.config
-        if args.config is not None
-        else (
-            args.checkpoint.parent
-            / "config.toml"
-        )
+        args.config if args.config is not None else (args.checkpoint.parent / "config.toml")
     )
 
     if not config_path.is_file():
-        raise FileNotFoundError(
-            "could not find run config: "
-            f"{config_path}"
-        )
+        raise FileNotFoundError(f"could not find run config: {config_path}")
 
-    config = load_experiment_config(
-        config_path
-    )
+    config = load_experiment_config(config_path)
 
-    device = _resolve_device(
-        args.device
-        if args.device is not None
-        else config.run.device
-    )
+    device = _resolve_device(args.device if args.device is not None else config.run.device)
 
     batch_size = (
         args.batch_size
         if args.batch_size is not None
-        else (
-            config.checkpoint
-            .generation_batch_size
-        )
+        else (config.checkpoint.generation_batch_size)
     )
 
     generation_steps = (
         args.generation_steps
         if args.generation_steps is not None
-        else (
-            config.checkpoint
-            .generation_steps
-        )
+        else (config.checkpoint.generation_steps)
     )
 
     if batch_size <= 0:
-        raise ValueError(
-            "--batch-size must be positive"
-        )
+        raise ValueError("--batch-size must be positive")
 
     if generation_steps <= 0:
-        raise ValueError(
-            "--generation-steps must be positive"
-        )
+        raise ValueError("--generation-steps must be positive")
 
-    vocabulary = checkpoint_vocabulary(
-        args.checkpoint
-    )
+    vocabulary = checkpoint_vocabulary(args.checkpoint)
 
-    candidate_ids = clean_candidate_ids(
-        vocabulary
-    )
+    candidate_ids = clean_candidate_ids(vocabulary)
 
-    schedule = LinearMaskSchedule(
-        epsilon=config.time_epsilon
-    )
+    schedule = LinearMaskSchedule(epsilon=config.time_epsilon)
 
     model_config = config.model.build(
         vocab_size=len(vocabulary),
@@ -257,50 +209,29 @@ def main() -> None:
     )
 
     model = AbsorbingScoreModel(
-        backbone=ScoreTransformer(
-            model_config
-        ),
+        backbone=ScoreTransformer(model_config),
         candidate_ids=candidate_ids,
         schedule=schedule,
     ).to(device)
 
-    train_examples = load_gold_dataset(
-        config.data.train_path
-    )
+    train_examples = load_gold_dataset(config.data.train_path)
 
-    training_profile = (
-        _build_training_profile(
-            train_examples
-        )
-    )
+    training_profile = _build_training_profile(train_examples)
 
     optimizer = torch.optim.AdamW(
         model.parameters(),
-        lr=(
-            config.optimizer
-            .learning_rate
-        ),
-        weight_decay=(
-            config.optimizer
-            .weight_decay
-        ),
+        lr=(config.optimizer.learning_rate),
+        weight_decay=(config.optimizer.weight_decay),
     )
 
-    optimizer_steps = (
-        total_optimizer_steps(
-            example_count=len(
-                train_examples
-            ),
-            config=config.trainer,
-        )
+    optimizer_steps = total_optimizer_steps(
+        example_count=len(train_examples),
+        config=config.trainer,
     )
 
-    scheduler = (
-        torch.optim.lr_scheduler
-        .CosineAnnealingLR(
-            optimizer,
-            T_max=optimizer_steps,
-        )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=optimizer_steps,
     )
 
     loaded = load_checkpoint(
@@ -327,19 +258,12 @@ def main() -> None:
         candidate_ids=candidate_ids,
         mask_id=vocabulary.mask_id,
         pad_id=vocabulary.pad_id,
-        sampling_epsilon=(
-            config.time_epsilon
-        ),
+        sampling_epsilon=(config.time_epsilon),
     )
 
-    print(
-        "SWWC-DIFFUSION — "
-        "STAGE 9 EVALUATION"
-    )
+    print("SWWC-DIFFUSION — STAGE 9 EVALUATION")
 
-    print(
-        f"checkpoint={args.checkpoint}"
-    )
+    print(f"checkpoint={args.checkpoint}")
 
     print(
         f"epoch={loaded.epoch} "
@@ -349,24 +273,11 @@ def main() -> None:
         f"{loaded.history.best_valid_loss:.4f}"
     )
 
-    print(
-        f"device={device} "
-        f"vocab={len(vocabulary)} "
-        f"morphemes="
-        f"{len(vocabulary.morphemes)}"
-    )
+    print(f"device={device} vocab={len(vocabulary)} morphemes={len(vocabulary.morphemes)}")
 
-    print(
-        f"parameters="
-        f"{count_trainable_parameters(model):,}"
-    )
+    print(f"parameters={count_trainable_parameters(model):,}")
 
-    print(
-        f"train_examples="
-        f"{len(train_examples)} "
-        f"train_max_depth="
-        f"{training_profile.max_depth}"
-    )
+    print(f"train_examples={len(train_examples)} train_max_depth={training_profile.max_depth}")
 
     splits = []
 
@@ -377,9 +288,7 @@ def main() -> None:
         splits.append(
             (
                 "VALID",
-                load_gold_dataset(
-                    config.data.valid_path
-                ),
+                load_gold_dataset(config.data.valid_path),
             )
         )
 
@@ -390,9 +299,7 @@ def main() -> None:
         splits.append(
             (
                 "TEST",
-                load_gold_dataset(
-                    config.data.test_path
-                ),
+                load_gold_dataset(config.data.test_path),
             )
         )
 
@@ -400,23 +307,15 @@ def main() -> None:
         _evaluate_split(
             name=name,
             examples=examples,
-            training_profile=(
-                training_profile
-            ),
+            training_profile=(training_profile),
             model=model,
             vocabulary=vocabulary,
-            forward_process=(
-                forward_process
-            ),
+            forward_process=(forward_process),
             sampler=sampler,
             config=config,
             batch_size=batch_size,
-            generation_steps=(
-                generation_steps
-            ),
-            example_count=(
-                args.example_count
-            ),
+            generation_steps=(generation_steps),
+            example_count=(args.example_count),
             device=device,
         )
 
@@ -427,16 +326,8 @@ def _build_training_profile(
     return build_training_structure_profile(
         tuple(
             observe_structure(
-                tokens=(
-                    example
-                    .sequence
-                    .tokens
-                ),
-                depths=(
-                    example
-                    .sequence
-                    .depths
-                ),
+                tokens=(example.sequence.tokens),
+                depths=(example.sequence.depths),
             )
             for example in examples
         )
@@ -458,53 +349,33 @@ def _evaluate_split(
     example_count: int,
     device: torch.device,
 ) -> None:
-    print(
-        f"\n{name} examples={len(examples)}"
-    )
+    print(f"\n{name} examples={len(examples)}")
 
     novelty = _novel_flags(
         examples,
         training_profile,
     )
 
-    sg_candidates = sum(
-        novelty
-    )
+    sg_candidates = sum(novelty)
 
     paired_results = []
 
-    for index, time in enumerate(
-        config.evaluation.times
-    ):
-        result = (
-            _evaluate_paired_level(
-                examples=examples,
-                is_novel=novelty,
-                model=model,
-                vocabulary=vocabulary,
-                forward_process=(
-                    forward_process
-                ),
-                time=float(time),
-                seed=(
-                    config.evaluation.seed
-                    + index
-                ),
-                batch_size=batch_size,
-                max_len=(
-                    config.trainer
-                    .max_len
-                ),
-                example_count=(
-                    example_count
-                ),
-                device=device,
-            )
+    for index, time in enumerate(config.evaluation.times):
+        result = _evaluate_paired_level(
+            examples=examples,
+            is_novel=novelty,
+            model=model,
+            vocabulary=vocabulary,
+            forward_process=(forward_process),
+            time=float(time),
+            seed=(config.evaluation.seed + index),
+            batch_size=batch_size,
+            max_len=(config.trainer.max_len),
+            example_count=(example_count),
+            device=device,
         )
 
-        paired_results.append(
-            result
-        )
+        paired_results.append(result)
 
     generation = _evaluate_generation(
         examples=examples,
@@ -518,25 +389,13 @@ def _evaluate_split(
         device=device,
     )
 
-    print(
-        "\nOFFICIAL STAGE 9"
-    )
+    print("\nOFFICIAL STAGE 9")
 
-    print(
-        "\nSA — Structural Accuracy"
-    )
+    print("\nSA — Structural Accuracy")
 
-    print(
-        "definition="
-        "exact token-sequence match "
-        "against paired gold"
-    )
+    print("definition=exact token-sequence match against paired gold")
 
-    print(
-        "operationalization="
-        "paired reconstruction at configured "
-        "corruption levels"
-    )
+    print("operationalization=paired reconstruction at configured corruption levels")
 
     print(
         "protocol_target=>0.80 "
@@ -546,28 +405,13 @@ def _evaluate_split(
     )
 
     for result in paired_results:
-        print(
-            f"SA@{result.time:.1f}="
-            f"{result.sa.rate:.3f} "
-            f"({result.sa.correct}/"
-            f"{result.sa.total})"
-        )
+        print(f"SA@{result.time:.1f}={result.sa.rate:.3f} ({result.sa.correct}/{result.sa.total})")
 
-    print(
-        "\nSG — Structural Generalization"
-    )
+    print("\nSG — Structural Generalization")
 
-    print(
-        "definition="
-        "exact match restricted to unseen "
-        "depth or structural composition"
-    )
+    print("definition=exact match restricted to unseen depth or structural composition")
 
-    print(
-        "operationalization="
-        "paired reconstruction on eligible "
-        "generalization examples"
-    )
+    print("operationalization=paired reconstruction on eligible generalization examples")
 
     print(
         "protocol_target=>0.60 "
@@ -576,34 +420,20 @@ def _evaluate_split(
         "a unique reconstruction level"
     )
 
-    print(
-        f"candidates={sg_candidates}"
-    )
+    print(f"candidates={sg_candidates}")
 
     if sg_candidates == 1:
-        print(
-            "inference_note="
-            "only one eligible example; "
-            "estimate is not stable"
-        )
+        print("inference_note=only one eligible example; estimate is not stable")
 
     for result in paired_results:
         if result.sg is None:
-            print(
-                f"SG@{result.time:.1f}=N/A "
-                "reason=no eligible examples"
-            )
+            print(f"SG@{result.time:.1f}=N/A reason=no eligible examples")
         else:
             print(
-                f"SG@{result.time:.1f}="
-                f"{result.sg.rate:.3f} "
-                f"({result.sg.correct}/"
-                f"{result.sg.total})"
+                f"SG@{result.time:.1f}={result.sg.rate:.3f} ({result.sg.correct}/{result.sg.total})"
             )
 
-    print(
-        "\nSVR — Structural Validity Rate"
-    )
+    print("\nSVR — Structural Validity Rate")
 
     print(
         f"SVR="
@@ -621,19 +451,11 @@ def _evaluate_split(
         "known target length"
     )
 
-    print(
-        "\nTDR — Trap Detection Rate"
-    )
+    print("\nTDR — Trap Detection Rate")
 
-    print(
-        "TDR=N/A "
-        "reason=official Stage-7 trap "
-        "annotations are unavailable"
-    )
+    print("TDR=N/A reason=official Stage-7 trap annotations are unavailable")
 
-    print(
-        "\nSemantic Similarity"
-    )
+    print("\nSemantic Similarity")
 
     print(
         "SemanticSimilarity=N/A "
@@ -642,13 +464,9 @@ def _evaluate_split(
         "separate LLM evaluation workstream"
     )
 
-    print(
-        "\nDIAGNOSTICS"
-    )
+    print("\nDIAGNOSTICS")
 
-    _print_reconstruction_diagnostics(
-        paired_results
-    )
+    _print_reconstruction_diagnostics(paired_results)
 
     _print_generation_diagnostics(
         generation=generation,
@@ -656,9 +474,7 @@ def _evaluate_split(
     )
 
     if example_count > 0:
-        _print_reconstruction_examples(
-            paired_results
-        )
+        _print_reconstruction_examples(paired_results)
 
         selected_examples = _select_examples(
             examples,
@@ -666,26 +482,17 @@ def _evaluate_split(
             seed=config.evaluation.seed,
         )
 
-        generation_examples = (
-            inspect_generation_examples(
-                model=model,
-                examples=selected_examples,
-                vocabulary=vocabulary,
-                sampler=sampler,
-                max_len=(
-                    config.trainer.max_len
-                ),
-                steps=generation_steps,
-                seed=(
-                    config.evaluation.seed
-                    + 30_000
-                ),
-            )
+        generation_examples = inspect_generation_examples(
+            model=model,
+            examples=selected_examples,
+            vocabulary=vocabulary,
+            sampler=sampler,
+            max_len=(config.trainer.max_len),
+            steps=generation_steps,
+            seed=(config.evaluation.seed + 30_000),
         )
 
-        _print_generation_examples(
-            generation_examples
-        )
+        _print_generation_examples(generation_examples)
 
 
 def _select_examples(
@@ -699,30 +506,21 @@ def _select_examples(
         len(examples),
     )
 
-    indices = random.Random(
-        seed
-    ).sample(
+    indices = random.Random(seed).sample(
         range(len(examples)),
         count,
     )
 
-    return tuple(
-        examples[index]
-        for index in indices
-    )
+    return tuple(examples[index] for index in indices)
 
 
 def _print_generation_examples(
     examples: Sequence[GenerationExample],
 ) -> None:
-    print(
-        "\nKNOWN-LENGTH GENERATION EXAMPLES"
-    )
+    print("\nKNOWN-LENGTH GENERATION EXAMPLES")
 
     if not examples:
-        print(
-            "none"
-        )
+        print("none")
         return
 
     for index, example in enumerate(
@@ -738,36 +536,21 @@ def _print_generation_examples(
             f"{example.canonical_valid}"
         )
 
-        print(
-            "pred : "
-            + " ".join(
-                example.predicted_tokens
-            )
-        )
+        print("pred : " + " ".join(example.predicted_tokens))
 
 
 def _print_reconstruction_diagnostics(
     results: Sequence[PairedLevelResult],
 ) -> None:
-    print(
-        "\nRECONSTRUCTION"
-    )
+    print("\nRECONSTRUCTION")
 
-    print(
-        "time  masked   token   exact   "
-        "struct   supported   canonical"
-    )
+    print("time  masked   token   exact   struct   supported   canonical")
 
     for result in results:
         token = (
             float("nan")
-            if (
-                result.masked_token_accuracy
-                is None
-            )
-            else (
-                result.masked_token_accuracy
-            )
+            if (result.masked_token_accuracy is None)
+            else (result.masked_token_accuracy)
         )
 
         print(
@@ -780,40 +563,18 @@ def _print_reconstruction_diagnostics(
             f"{result.canonical_valid_rate:>9.3f}"
         )
 
-    print(
-        "\nRECONSTRUCTION ERROR BREAKDOWN"
-    )
+    print("\nRECONSTRUCTION ERROR BREAKDOWN")
 
     for result in results:
-        breakdown = (
-            result.error_breakdown
-        )
+        breakdown = result.error_breakdown
 
         total = result.sa.total
 
-        structural_failures = (
-            total
-            - round(
-                result.structural_match_rate
-                * total
-            )
-        )
+        structural_failures = total - round(result.structural_match_rate * total)
 
-        supported_invalid = (
-            total
-            - round(
-                result.supported_valid_rate
-                * total
-            )
-        )
+        supported_invalid = total - round(result.supported_valid_rate * total)
 
-        canonical_invalid = (
-            total
-            - round(
-                result.canonical_valid_rate
-                * total
-            )
-        )
+        canonical_invalid = total - round(result.canonical_valid_rate * total)
 
         print(
             f"\nt={result.time:.1f} "
@@ -829,24 +590,17 @@ def _print_reconstruction_diagnostics(
             f"{canonical_invalid}"
         )
 
-        print(
-            "category      token_errors  "
-            "share   affected_examples"
-        )
+        print("category      token_errors  share   affected_examples")
 
-        for item in (
-            breakdown.categories
-        ):
+        for item in breakdown.categories:
             share = (
-                item.token_errors
-                / breakdown.total_token_errors
+                item.token_errors / breakdown.total_token_errors
                 if breakdown.total_token_errors
                 else 0.0
             )
 
             affected_share = (
-                item.affected_sequences
-                / breakdown.non_exact_sequences
+                item.affected_sequences / breakdown.non_exact_sequences
                 if breakdown.non_exact_sequences
                 else 0.0
             )
@@ -866,19 +620,11 @@ def _print_generation_diagnostics(
     generation: GenerationResult,
     steps: int,
 ) -> None:
-    parse_invalid = (
-        generation.svr.total
-        - generation.supported_valid.correct
-    )
+    parse_invalid = generation.svr.total - generation.supported_valid.correct
 
-    canonical_failures = (
-        generation.svr.total
-        - generation.svr.correct
-    )
+    canonical_failures = generation.svr.total - generation.svr.correct
 
-    print(
-        "\nKNOWN-LENGTH GENERATION"
-    )
+    print("\nKNOWN-LENGTH GENERATION")
 
     print(
         f"steps={steps} "
@@ -906,81 +652,41 @@ def _print_generation_diagnostics(
         f"{generation.supported_only}"
     )
 
-    operator_nodes = sum(
-        count
-        for _, count
-        in generation.operator_counts
-    )
+    operator_nodes = sum(count for _, count in generation.operator_counts)
 
     if operator_nodes == 0:
-        print(
-            "\nOPERATORS IN "
-            "SUPPORTED-VALID GENERATIONS"
-        )
+        print("\nOPERATORS IN SUPPORTED-VALID GENERATIONS")
 
-        print(
-            "none"
-        )
+        print("none")
 
         return
 
-    print(
-        "\nOPERATORS IN "
-        "SUPPORTED-VALID GENERATIONS"
-    )
+    print("\nOPERATORS IN SUPPORTED-VALID GENERATIONS")
 
-    print(
-        "operator       count    share"
-    )
+    print("operator       count    share")
 
-    for operator, count in (
-        generation.operator_counts
-    ):
-        print(
-            f"{operator:<13} "
-            f"{count:>6} "
-            f"{count / operator_nodes:>9.3f}"
-        )
+    for operator, count in generation.operator_counts:
+        print(f"{operator:<13} {count:>6} {count / operator_nodes:>9.3f}")
 
     noncanonical = tuple(
         (
             operator,
             count,
         )
-        for operator, count
-        in generation.operator_counts
-        if operator
-        not in CANONICAL_OPERATORS
+        for operator, count in generation.operator_counts
+        if operator not in CANONICAL_OPERATORS
     )
 
-    noncanonical_nodes = sum(
-        count
-        for _, count
-        in noncanonical
-    )
+    noncanonical_nodes = sum(count for _, count in noncanonical)
 
-    print(
-        f"operator_nodes="
-        f"{operator_nodes} "
-        f"noncanonical_nodes="
-        f"{noncanonical_nodes}"
-    )
+    print(f"operator_nodes={operator_nodes} noncanonical_nodes={noncanonical_nodes}")
 
     if noncanonical:
-        description = ",".join(
-            f"{operator}={count}"
-            for operator, count
-            in noncanonical
-        )
+        description = ",".join(f"{operator}={count}" for operator, count in noncanonical)
 
-        print(
-            f"noncanonical="
-            f"{description}"
-        )
+        print(f"noncanonical={description}")
     else:
-        print(
-            "noncanonical=none"
-        )
+        print("noncanonical=none")
 
 
 def _print_reconstruction_examples(
@@ -991,27 +697,17 @@ def _print_reconstruction_examples(
 
     target = min(
         results,
-        key=lambda result: abs(
-            result.time - 0.5
-        ),
+        key=lambda result: abs(result.time - 0.5),
     )
 
     if not target.error_examples:
-        print(
-            "\nRECONSTRUCTION ERROR EXAMPLES "
-            f"t={target.time:.1f}"
-        )
+        print(f"\nRECONSTRUCTION ERROR EXAMPLES t={target.time:.1f}")
 
-        print(
-            "none"
-        )
+        print("none")
 
         return
 
-    print(
-        "\nRECONSTRUCTION ERROR EXAMPLES "
-        f"t={target.time:.1f}"
-    )
+    print(f"\nRECONSTRUCTION ERROR EXAMPLES t={target.time:.1f}")
 
     for index, example in enumerate(
         target.error_examples,
@@ -1029,26 +725,11 @@ def _print_reconstruction_examples(
             f"{example.canonical_valid}"
         )
 
-        print(
-            "gold : "
-            + " ".join(
-                example.gold
-            )
-        )
+        print("gold : " + " ".join(example.gold))
 
-        print(
-            "noisy: "
-            + " ".join(
-                example.noisy
-            )
-        )
+        print("noisy: " + " ".join(example.noisy))
 
-        print(
-            "pred : "
-            + " ".join(
-                example.prediction
-            )
-        )
+        print("pred : " + " ".join(example.prediction))
 
 
 @torch.no_grad()
@@ -1067,20 +748,14 @@ def _evaluate_paired_level(
     device: torch.device,
 ) -> PairedLevelResult:
     candidate_ids = torch.tensor(
-        clean_candidate_ids(
-            vocabulary
-        ),
+        clean_candidate_ids(vocabulary),
         dtype=torch.long,
         device=device,
     )
 
-    generator = torch.Generator(
-        device=device
-    )
+    generator = torch.Generator(device=device)
 
-    generator.manual_seed(
-        seed
-    )
+    generator.manual_seed(seed)
 
     predictions = []
     references = []
@@ -1100,10 +775,7 @@ def _evaluate_paired_level(
         len(examples),
         batch_size,
     ):
-        chunk = examples[
-            start:
-            start + batch_size
-        ]
+        chunk = examples[start : start + batch_size]
 
         batch = build_training_batch(
             chunk,
@@ -1113,9 +785,7 @@ def _evaluate_paired_level(
         )
 
         t = torch.full(
-            (
-                batch.x0.shape[0],
-            ),
+            (batch.x0.shape[0],),
             time,
             dtype=torch.float32,
             device=device,
@@ -1138,24 +808,14 @@ def _evaluate_paired_level(
             depth_ids,
         )
 
-        candidate_scores = (
-            log_scores.index_select(
-                dim=-1,
-                index=candidate_ids,
-            )
+        candidate_scores = log_scores.index_select(
+            dim=-1,
+            index=candidate_ids,
         )
 
-        predicted_candidates = (
-            candidate_scores.argmax(
-                dim=-1
-            )
-        )
+        predicted_candidates = candidate_scores.argmax(dim=-1)
 
-        predicted_ids = (
-            candidate_ids[
-                predicted_candidates
-            ]
-        )
+        predicted_ids = candidate_ids[predicted_candidates]
 
         reconstructed = torch.where(
             noisy.masked_positions,
@@ -1163,131 +823,54 @@ def _evaluate_paired_level(
             batch.x0,
         )
 
-        masked_count += int(
-            noisy.masked_positions
-            .sum()
-            .item()
-        )
+        masked_count += int(noisy.masked_positions.sum().item())
 
-        active_count += int(
-            batch.attention_mask
-            .sum()
-            .item()
-        )
+        active_count += int(batch.attention_mask.sum().item())
 
-        masked_correct += int(
-            (
-                noisy.masked_positions
-                & (
-                    reconstructed
-                    == batch.x0
-                )
-            )
-            .sum()
-            .item()
-        )
+        masked_correct += int((noisy.masked_positions & (reconstructed == batch.x0)).sum().item())
 
-        for row in range(
-            batch.x0.shape[0]
-        ):
-            active = (
-                batch.attention_mask[
-                    row
-                ]
-            )
+        for row in range(batch.x0.shape[0]):
+            active = batch.attention_mask[row]
 
-            gold = tuple(
-                vocabulary.decode(
-                    batch.x0[
-                        row
-                    ][active]
-                    .tolist()
-                )
-            )
+            gold = tuple(vocabulary.decode(batch.x0[row][active].tolist()))
 
-            noisy_tokens = tuple(
-                vocabulary.decode(
-                    noisy.x_t[
-                        row
-                    ][active]
-                    .tolist()
-                )
-            )
+            noisy_tokens = tuple(vocabulary.decode(noisy.x_t[row][active].tolist()))
 
-            prediction = tuple(
-                vocabulary.decode(
-                    reconstructed[
-                        row
-                    ][active]
-                    .tolist()
-                )
-            )
+            prediction = tuple(vocabulary.decode(reconstructed[row][active].tolist()))
 
-            references.append(
-                gold
-            )
+            references.append(gold)
 
-            predictions.append(
-                prediction
-            )
+            predictions.append(prediction)
 
             exact = sequence_exact_match(
                 gold,
                 prediction,
             )
 
-            structure_matches = (
-                structural_match(
-                    gold,
-                    prediction,
-                )
+            structure_matches = structural_match(
+                gold,
+                prediction,
             )
 
-            analysis = analyze_structure(
-                prediction
-            )
+            analysis = analyze_structure(prediction)
 
-            structural_correct += int(
-                structure_matches
-            )
+            structural_correct += int(structure_matches)
 
-            supported_valid_count += int(
-                analysis.supported_valid
-            )
+            supported_valid_count += int(analysis.supported_valid)
 
-            canonical_valid_count += int(
-                analysis.canonical_valid
-            )
+            canonical_valid_count += int(analysis.canonical_valid)
 
-            if (
-                not exact
-                and len(error_examples)
-                < example_count
-            ):
+            if not exact and len(error_examples) < example_count:
                 error_examples.append(
                     ReconstructionExample(
-                        word=(
-                            chunk[
-                                row
-                            ].word
-                        ),
+                        word=(chunk[row].word),
                         gold=gold,
                         noisy=noisy_tokens,
-                        prediction=(
-                            prediction
-                        ),
+                        prediction=(prediction),
                         exact=exact,
-                        structural_match=(
-                            structure_matches
-                        ),
-                        supported_valid=(
-                            analysis
-                            .supported_valid
-                        ),
-                        canonical_valid=(
-                            analysis
-                            .canonical_valid
-                        ),
+                        structural_match=(structure_matches),
+                        supported_valid=(analysis.supported_valid),
+                        canonical_valid=(analysis.canonical_valid),
                     )
                 )
 
@@ -1305,53 +888,26 @@ def _evaluate_paired_level(
             is_novel,
         )
 
-    total = len(
-        references
-    )
+    total = len(references)
 
-    breakdown = (
-        reconstruction_error_breakdown(
-            references,
-            predictions,
-            morphemes=(
-                vocabulary.morphemes
-            ),
-        )
+    breakdown = reconstruction_error_breakdown(
+        references,
+        predictions,
+        morphemes=(vocabulary.morphemes),
     )
 
     return PairedLevelResult(
         time=time,
         sa=sa,
         sg=sg,
-        sg_candidates=sum(
-            is_novel
-        ),
-        masked_fraction=(
-            masked_count
-            / active_count
-        ),
-        masked_token_accuracy=(
-            masked_correct
-            / masked_count
-            if masked_count
-            else None
-        ),
-        structural_match_rate=(
-            structural_correct
-            / total
-        ),
-        supported_valid_rate=(
-            supported_valid_count
-            / total
-        ),
-        canonical_valid_rate=(
-            canonical_valid_count
-            / total
-        ),
+        sg_candidates=sum(is_novel),
+        masked_fraction=(masked_count / active_count),
+        masked_token_accuracy=(masked_correct / masked_count if masked_count else None),
+        structural_match_rate=(structural_correct / total),
+        supported_valid_rate=(supported_valid_count / total),
+        canonical_valid_rate=(canonical_valid_count / total),
         error_breakdown=breakdown,
-        error_examples=tuple(
-            error_examples
-        ),
+        error_examples=tuple(error_examples),
     )
 
 
@@ -1363,31 +919,18 @@ def _novel_flags(
 
     for example in examples:
         observation = observe_structure(
-            tokens=(
-                example.sequence.tokens
-            ),
-            depths=(
-                example.sequence.depths
-            ),
+            tokens=(example.sequence.tokens),
+            depths=(example.sequence.depths),
         )
 
-        novelty = (
-            classify_structural_novelty(
-                observation,
-                profile,
-            )
+        novelty = classify_structural_novelty(
+            observation,
+            profile,
         )
 
-        flags.append(
-            (
-                novelty.novel_depth
-                or novelty.novel_composition
-            )
-        )
+        flags.append((novelty.novel_depth or novelty.novel_composition))
 
-    return tuple(
-        flags
-    )
+    return tuple(flags)
 
 
 @torch.no_grad()
@@ -1408,9 +951,7 @@ def _evaluate_generation(
     total = 0
     clipped = 0
 
-    operator_counts: Counter[str] = (
-        Counter()
-    )
+    operator_counts: Counter[str] = Counter()
 
     batch_index = 0
 
@@ -1419,10 +960,7 @@ def _evaluate_generation(
         len(examples),
         batch_size,
     ):
-        chunk = examples[
-            start:
-            start + batch_size
-        ]
+        chunk = examples[start : start + batch_size]
 
         batch = build_training_batch(
             chunk,
@@ -1431,48 +969,28 @@ def _evaluate_generation(
             device=device,
         )
 
-        result = (
-            evaluate_known_length_generation(
-                model=model,
-                attention_mask=(
-                    batch.attention_mask
-                ),
-                vocabulary=vocabulary,
-                sampler=sampler,
-                config=(
-                    KnownLengthGenerationConfig(
-                        steps=steps,
-                        seed=(
-                            seed
-                            + batch_index
-                        ),
-                    )
-                ),
-            )
+        result = evaluate_known_length_generation(
+            model=model,
+            attention_mask=(batch.attention_mask),
+            vocabulary=vocabulary,
+            sampler=sampler,
+            config=(
+                KnownLengthGenerationConfig(
+                    steps=steps,
+                    seed=(seed + batch_index),
+                )
+            ),
         )
 
-        supported_valid += (
-            result.valid_count
-        )
+        supported_valid += result.valid_count
 
-        canonical_valid += (
-            result.canonical_valid_count
-        )
+        canonical_valid += result.canonical_valid_count
 
-        total += (
-            result.sample_count
-        )
+        total += result.sample_count
 
-        clipped += (
-            result
-            .clipped_reveal_probabilities
-        )
+        clipped += result.clipped_reveal_probabilities
 
-        operator_counts.update(
-            dict(
-                result.operator_counts
-            )
-        )
+        operator_counts.update(dict(result.operator_counts))
 
         batch_index += 1
 
@@ -1495,16 +1013,9 @@ def _evaluate_generation(
             correct=supported_valid,
             total=total,
         ),
-        supported_only=(
-            supported_valid
-            - canonical_valid
-        ),
-        operator_counts=(
-            sorted_operator_counts
-        ),
-        clipped_reveal_probabilities=(
-            clipped
-        ),
+        supported_only=(supported_valid - canonical_valid),
+        operator_counts=(sorted_operator_counts),
+        clipped_reveal_probabilities=(clipped),
     )
 
 
@@ -1512,35 +1023,19 @@ def _status(
     value: float,
     target: float,
 ) -> str:
-    return (
-        "PASS"
-        if value > target
-        else "FAIL"
-    )
+    return "PASS" if value > target else "FAIL"
 
 
 def _resolve_device(
     requested: str,
 ) -> torch.device:
     if requested == "auto":
-        return torch.device(
-            "cuda"
-            if torch.cuda.is_available()
-            else "cpu"
-        )
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    if (
-        requested == "cuda"
-        and not torch.cuda.is_available()
-    ):
-        raise RuntimeError(
-            "CUDA was requested "
-            "but is unavailable"
-        )
+    if requested == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is unavailable")
 
-    return torch.device(
-        requested
-    )
+    return torch.device(requested)
 
 
 if __name__ == "__main__":

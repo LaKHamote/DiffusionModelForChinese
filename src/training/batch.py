@@ -40,24 +40,12 @@ def build_training_batch(
     device: torch.device | str | None = None,
 ) -> TrainingBatch:
     if not examples:
-        raise TrainingBatchError(
-            "examples cannot be empty"
-        )
+        raise TrainingBatchError("examples cannot be empty")
 
-    if (
-        isinstance(max_len, bool)
-        or not isinstance(max_len, int)
-        or max_len <= 0
-    ):
-        raise TrainingBatchError(
-            "max_len must be a positive integer"
-        )
+    if isinstance(max_len, bool) or not isinstance(max_len, int) or max_len <= 0:
+        raise TrainingBatchError("max_len must be a positive integer")
 
-    candidate_ids = frozenset(
-        clean_candidate_ids(
-            vocabulary
-        )
-    )
+    candidate_ids = frozenset(clean_candidate_ids(vocabulary))
 
     encoded_rows = []
     depth_rows = []
@@ -78,10 +66,7 @@ def build_training_batch(
             SequenceError,
             VocabularyError,
         ) as error:
-            raise TrainingBatchError(
-                f"cannot encode "
-                f"{example.word!r}: {error}"
-            ) from error
+            raise TrainingBatchError(f"cannot encode {example.word!r}: {error}") from error
 
         for position, (
             token_id,
@@ -95,11 +80,7 @@ def build_training_batch(
                 strict=True,
             )
         ):
-            if (
-                active
-                and token_id
-                not in candidate_ids
-            ):
+            if active and token_id not in candidate_ids:
                 raise TrainingBatchError(
                     f"{example.word!r} contains "
                     f"non-clean token "
@@ -107,11 +88,7 @@ def build_training_batch(
                     f"at position {position}"
                 )
 
-            if (
-                active
-                and depth
-                > PROTOCOL_MAX_STRUCTURAL_DEPTH
-            ):
+            if active and depth > PROTOCOL_MAX_STRUCTURAL_DEPTH:
                 raise TrainingBatchError(
                     f"{example.word!r} has "
                     f"depth {depth} at position "
@@ -120,17 +97,11 @@ def build_training_batch(
                     f"{PROTOCOL_MAX_STRUCTURAL_DEPTH}"
                 )
 
-        encoded_rows.append(
-            token_ids
-        )
+        encoded_rows.append(token_ids)
 
-        depth_rows.append(
-            padded.depths
-        )
+        depth_rows.append(padded.depths)
 
-        attention_rows.append(
-            padded.attention_mask
-        )
+        attention_rows.append(padded.attention_mask)
 
     return TrainingBatch(
         x0=torch.tensor(

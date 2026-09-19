@@ -95,16 +95,14 @@ def describe_structural_generalization() -> None:
                 ),
             )
 
-            result = (
-                structural_generalization(
-                    predictions,
-                    references,
-                    (
-                        False,
-                        True,
-                        True,
-                    ),
-                )
+            result = structural_generalization(
+                predictions,
+                references,
+                (
+                    False,
+                    True,
+                    True,
+                ),
             )
 
             assert result.correct == 2
@@ -114,9 +112,7 @@ def describe_structural_generalization() -> None:
     def context_without_novel_examples() -> None:
 
         def it_is_undefined() -> None:
-            with pytest.raises(
-                ProtocolMetricError
-            ):
+            with pytest.raises(ProtocolMetricError):
                 structural_generalization(
                     (
                         (
@@ -130,9 +126,7 @@ def describe_structural_generalization() -> None:
                             "END",
                         ),
                     ),
-                    (
-                        False,
-                    ),
+                    (False,),
                 )
 
 
@@ -182,11 +176,7 @@ def describe_structural_validity_rate() -> None:
                 ),
             )
 
-            result = (
-                structural_validity_rate(
-                    predictions
-                )
-            )
+            result = structural_validity_rate(predictions)
 
             assert result.correct == 1
             assert result.total == 2
@@ -230,16 +220,12 @@ def describe_semantic_similarity() -> None:
             )
 
             assert result.total == 2
-            assert result.mean_cosine == pytest.approx(
-                0.5
-            )
+            assert result.mean_cosine == pytest.approx(0.5)
 
     def context_zero_vectors() -> None:
 
         def it_rejects_undefined_cosine() -> None:
-            with pytest.raises(
-                ProtocolMetricError
-            ):
+            with pytest.raises(ProtocolMetricError):
                 semantic_similarity(
                     torch.zeros(
                         (

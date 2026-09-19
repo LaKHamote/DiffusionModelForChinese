@@ -20,9 +20,7 @@ class FixedModel(nn.Module):
     ) -> None:
         super().__init__()
 
-        self.anchor = nn.Parameter(
-            torch.zeros(())
-        )
+        self.anchor = nn.Parameter(torch.zeros(()))
 
         self.register_buffer(
             "target",
@@ -95,36 +93,22 @@ def describe_inspection() -> None:
             )
 
             encoded = torch.tensor(
-                [
-                    vocabulary.encode(
-                        example.sequence.tokens
-                    )
-                ],
+                [vocabulary.encode(example.sequence.tokens)],
                 dtype=torch.long,
             )
 
             result = inspect_reconstruction_examples(
                 model=FixedModel(
                     target=encoded,
-                    vocab_size=len(
-                        vocabulary
-                    ),
+                    vocab_size=len(vocabulary),
                 ),
-                examples=(
-                    example,
-                ),
+                examples=(example,),
                 vocabulary=vocabulary,
                 forward_process=(
                     MaskForwardProcess(
-                        schedule=(
-                            LinearMaskSchedule()
-                        ),
-                        mask_id=(
-                            vocabulary.mask_id
-                        ),
-                        pad_id=(
-                            vocabulary.pad_id
-                        ),
+                        schedule=(LinearMaskSchedule()),
+                        mask_id=(vocabulary.mask_id),
+                        pad_id=(vocabulary.pad_id),
                     )
                 ),
                 max_len=8,

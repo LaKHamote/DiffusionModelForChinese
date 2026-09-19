@@ -42,12 +42,7 @@ def describe_random_split() -> None:
                 seed=42,
             )
 
-            combined = (
-                split.train
-                + split.valid
-                + split.test
-                + split.unused
-            )
+            combined = split.train + split.valid + split.test + split.unused
 
             assert sorted(combined) == list(items)
 

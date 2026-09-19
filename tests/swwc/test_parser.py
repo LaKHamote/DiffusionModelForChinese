@@ -9,9 +9,7 @@ def describe_swwc_parser() -> None:
     def context_leaf() -> None:
 
         def it_parses_composite_leaf_without_splitting_it() -> None:
-            assert parse(("计算",)) == Expression(
-                "计算"
-            )
+            assert parse(("计算",)) == Expression("计算")
 
     def context_binary_expression() -> None:
 
@@ -86,12 +84,7 @@ def describe_swwc_parser() -> None:
 
             assert expression.symbol == "PRA"
             assert expression.children[0].symbol == "REP"
-            assert (
-                expression.children[0]
-                .children[1]
-                .symbol
-                == "CO"
-            )
+            assert expression.children[0].children[1].symbol == "CO"
 
     def context_invalid_input() -> None:
 

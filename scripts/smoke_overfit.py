@@ -45,10 +45,7 @@ from src.training.trainer import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=(
-            "Overfit a small deterministic subset "
-            "to validate the training pipeline."
-        )
+        description=("Overfit a small deterministic subset to validate the training pipeline.")
     )
 
     parser.add_argument(
@@ -67,47 +64,26 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.examples <= 0:
-        raise ValueError(
-            "--examples must be positive"
-        )
+        raise ValueError("--examples must be positive")
 
-    config = load_experiment_config(
-        args.config
-    )
+    config = load_experiment_config(args.config)
 
-    device = _resolve_device(
-        config.run.device
-    )
+    device = _resolve_device(config.run.device)
 
-    random.seed(
-        config.run.seed
-    )
-    torch.manual_seed(
-        config.run.seed
-    )
+    random.seed(config.run.seed)
+    torch.manual_seed(config.run.seed)
 
     if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(
-            config.run.seed
-        )
+        torch.cuda.manual_seed_all(config.run.seed)
 
-    train = load_gold_dataset(
-        config.data.train_path
-    )
+    train = load_gold_dataset(config.data.train_path)
 
-    valid = load_gold_dataset(
-        config.data.valid_path
-    )
+    valid = load_gold_dataset(config.data.valid_path)
 
-    test = load_gold_dataset(
-        config.data.test_path
-    )
+    test = load_gold_dataset(config.data.test_path)
 
     if args.examples > len(train):
-        raise ValueError(
-            f"requested {args.examples} examples "
-            f"but train contains only {len(train)}"
-        )
+        raise ValueError(f"requested {args.examples} examples but train contains only {len(train)}")
 
     morphemes = build_morpheme_inventory(
         (
@@ -117,14 +93,10 @@ def main() -> None:
         )
     )
 
-    vocabulary = ModelVocabulary(
-        morphemes=morphemes
-    )
+    vocabulary = ModelVocabulary(morphemes=morphemes)
 
     subset = tuple(
-        random.Random(
-            config.run.seed
-        ).sample(
+        random.Random(config.run.seed).sample(
             train,
             args.examples,
         )
@@ -135,17 +107,11 @@ def main() -> None:
         pad_id=vocabulary.pad_id,
     )
 
-    candidate_ids = clean_candidate_ids(
-        vocabulary
-    )
+    candidate_ids = clean_candidate_ids(vocabulary)
 
-    schedule = LinearMaskSchedule(
-        epsilon=config.time_epsilon
-    )
+    schedule = LinearMaskSchedule(epsilon=config.time_epsilon)
 
-    backbone = ScoreTransformer(
-        model_config
-    )
+    backbone = ScoreTransformer(model_config)
 
     model = AbsorbingScoreModel(
         backbone=backbone,
@@ -181,20 +147,16 @@ def main() -> None:
         candidate_ids=candidate_ids,
     ).to(device)
 
-    reconstruction_batch = (
-        build_training_batch(
-            subset,
-            vocabulary=vocabulary,
-            max_len=config.trainer.max_len,
-            device=device,
-        )
+    reconstruction_batch = build_training_batch(
+        subset,
+        vocabulary=vocabulary,
+        max_len=config.trainer.max_len,
+        device=device,
     )
 
-    reconstruction_config = (
-        ReconstructionConfig(
-            times=config.evaluation.times,
-            seed=config.evaluation.seed,
-        )
+    reconstruction_config = ReconstructionConfig(
+        times=config.evaluation.times,
+        seed=config.evaluation.seed,
     )
 
     print("\nBEFORE")
@@ -202,65 +164,42 @@ def main() -> None:
     before = evaluate_reconstruction(
         model=model,
         x0=reconstruction_batch.x0,
-        attention_mask=(
-            reconstruction_batch
-            .attention_mask
-        ),
+        attention_mask=(reconstruction_batch.attention_mask),
         vocabulary=vocabulary,
         forward_process=forward_process,
         config=reconstruction_config,
     )
 
-    _print_reconstruction(
-        before
-    )
+    _print_reconstruction(before)
 
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=config.optimizer.learning_rate,
-        weight_decay=(
-            config.optimizer.weight_decay
-        ),
+        weight_decay=(config.optimizer.weight_decay),
     )
 
-    optimizer_steps = (
-        total_optimizer_steps(
-            example_count=len(subset),
-            config=config.trainer,
-        )
+    optimizer_steps = total_optimizer_steps(
+        example_count=len(subset),
+        config=config.trainer,
     )
 
-    scheduler = (
-        torch.optim.lr_scheduler
-        .CosineAnnealingLR(
-            optimizer,
-            T_max=optimizer_steps,
-        )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=optimizer_steps,
     )
 
-    noise_generator = torch.Generator(
-        device=device
-    )
+    noise_generator = torch.Generator(device=device)
 
-    noise_generator.manual_seed(
-        config.trainer.noise_seed
-    )
+    noise_generator.manual_seed(config.trainer.noise_seed)
 
-    time_sampler = UniformTimeSampler(
-        epsilon=config.time_epsilon
-    )
+    time_sampler = UniformTimeSampler(epsilon=config.time_epsilon)
 
     def on_epoch_end(
         history: TrainingHistory,
     ) -> None:
         current = history.epochs[-1]
 
-        if (
-            current.epoch == 1
-            or current.epoch % 10 == 0
-            or current.epoch
-            == config.trainer.epochs
-        ):
+        if current.epoch == 1 or current.epoch % 10 == 0 or current.epoch == config.trainer.epochs:
             print(
                 f"epoch={current.epoch:03d} "
                 f"train={current.train_loss:.4f} "
@@ -279,9 +218,7 @@ def main() -> None:
         forward_process=forward_process,
         loss_fn=loss_fn,
         config=config.trainer,
-        evaluation_config=(
-            config.evaluation
-        ),
+        evaluation_config=(config.evaluation),
         noise_generator=noise_generator,
         on_epoch_end=on_epoch_end,
     )
@@ -291,18 +228,13 @@ def main() -> None:
     after = evaluate_reconstruction(
         model=model,
         x0=reconstruction_batch.x0,
-        attention_mask=(
-            reconstruction_batch
-            .attention_mask
-        ),
+        attention_mask=(reconstruction_batch.attention_mask),
         vocabulary=vocabulary,
         forward_process=forward_process,
         config=reconstruction_config,
     )
 
-    _print_reconstruction(
-        after
-    )
+    _print_reconstruction(after)
 
     print("\nSCORE CALIBRATION")
 
@@ -323,9 +255,7 @@ def main() -> None:
         seed=config.evaluation.seed,
     )
 
-    print(
-        "time   expected      mean        median      log-error"
-    )
+    print("time   expected      mean        median      log-error")
 
     for level in calibration.levels:
         print(
@@ -336,17 +266,11 @@ def main() -> None:
             f"{level.mean_log_error:9.3f}"
         )
 
-    print(
-        "\nREVERSE FROM ALL MASK "
-        "(KNOWN LENGTH, 50 STEPS)"
-    )
+    print("\nREVERSE FROM ALL MASK (KNOWN LENGTH, 50 STEPS)")
 
     reverse = evaluate_known_length_generation(
         model=model,
-        attention_mask=(
-            reconstruction_batch
-            .attention_mask
-        ),
+        attention_mask=(reconstruction_batch.attention_mask),
         vocabulary=vocabulary,
         sampler=reverse_sampler,
         config=KnownLengthGenerationConfig(
@@ -355,10 +279,7 @@ def main() -> None:
         ),
     )
 
-    print(
-        f"valid={reverse.structural_validity:.3f} "
-        f"clipped={reverse.clipped_reveal_probabilities}"
-    )
+    print(f"valid={reverse.structural_validity:.3f} clipped={reverse.clipped_reveal_probabilities}")
 
     print("\nDELTA")
 
@@ -367,15 +288,9 @@ def main() -> None:
         after.levels,
         strict=True,
     ):
-        token_before = (
-            before_level.masked_token_accuracy
-            or 0.0
-        )
+        token_before = before_level.masked_token_accuracy or 0.0
 
-        token_after = (
-            after_level.masked_token_accuracy
-            or 0.0
-        )
+        token_after = after_level.masked_token_accuracy or 0.0
 
         print(
             f"t={after_level.time:.1f} "
@@ -389,31 +304,18 @@ def main() -> None:
             f"{after_level.structural_validity - before_level.structural_validity:+.3f}"
         )
 
-    print(
-        "\n"
-        f"best_epoch={history.best_epoch} "
-        f"best_valid_loss="
-        f"{history.best_valid_loss:.4f}"
-    )
+    print(f"\nbest_epoch={history.best_epoch} best_valid_loss={history.best_valid_loss:.4f}")
 
 
 def _print_reconstruction(
     result: ReconstructionResult,
 ) -> None:
-    print(
-        "time  masked   token    exact    struct   valid"
-    )
+    print("time  masked   token    exact    struct   valid")
 
     for level in result.levels:
-        token = (
-            level.masked_token_accuracy
-        )
+        token = level.masked_token_accuracy
 
-        token_text = (
-            f"{token:7.3f}"
-            if token is not None
-            else "    n/a"
-        )
+        token_text = f"{token:7.3f}" if token is not None else "    n/a"
 
         print(
             f"{level.time:>4.1f}  "
@@ -429,23 +331,12 @@ def _resolve_device(
     requested: str,
 ) -> torch.device:
     if requested == "auto":
-        return torch.device(
-            "cuda"
-            if torch.cuda.is_available()
-            else "cpu"
-        )
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    if (
-        requested == "cuda"
-        and not torch.cuda.is_available()
-    ):
-        raise RuntimeError(
-            "CUDA was requested but is unavailable"
-        )
+    if requested == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is unavailable")
 
-    return torch.device(
-        requested
-    )
+    return torch.device(requested)
 
 
 if __name__ == "__main__":

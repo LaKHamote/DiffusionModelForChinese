@@ -65,9 +65,7 @@ def describe_morpheme_inventory() -> None:
                 ),
             )
 
-            assert build_morpheme_inventory(
-                examples
-            ) == (
+            assert build_morpheme_inventory(examples) == (
                 "a",
                 "b",
                 "c",
@@ -106,6 +104,4 @@ def describe_morpheme_inventory() -> None:
             assert build_morpheme_inventory(
                 (example,),
                 max_size=1,
-            ) == (
-                "a",
-            )
+            ) == ("a",)

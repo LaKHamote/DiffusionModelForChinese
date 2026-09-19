@@ -40,27 +40,15 @@ class TrainerConfig:
             ("batch_size", self.batch_size),
             ("max_len", self.max_len),
         ):
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, int)
-                or value <= 0
-            ):
-                raise TrainerError(
-                    f"{name} must be a positive integer"
-                )
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise TrainerError(f"{name} must be a positive integer")
 
         for name, value in (
             ("shuffle_seed", self.shuffle_seed),
             ("noise_seed", self.noise_seed),
         ):
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, int)
-                or value < 0
-            ):
-                raise TrainerError(
-                    f"{name} must be a non-negative integer"
-                )
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise TrainerError(f"{name} must be a non-negative integer")
 
         if self.max_grad_norm is not None:
             if (
@@ -69,14 +57,10 @@ class TrainerConfig:
                     self.max_grad_norm,
                     (int, float),
                 )
-                or not math.isfinite(
-                    self.max_grad_norm
-                )
+                or not math.isfinite(self.max_grad_norm)
                 or self.max_grad_norm <= 0
             ):
-                raise TrainerError(
-                    "max_grad_norm must be finite and positive"
-                )
+                raise TrainerError("max_grad_norm must be finite and positive")
 
 
 @dataclass(frozen=True)
@@ -86,10 +70,7 @@ class EpochMetrics:
     valid_loss: float
     train_masked_fraction: float
     valid_masked_fraction: float
-    valid_losses_by_time: tuple[
-        tuple[float, float],
-        ...
-    ]
+    valid_losses_by_time: tuple[tuple[float, float], ...]
     learning_rate: float
 
 
@@ -124,24 +105,16 @@ def fit(
     on_epoch_end: EpochEndCallback | None = None,
 ) -> TrainingHistory:
     if not train_examples:
-        raise TrainerError(
-            "train_examples cannot be empty"
-        )
+        raise TrainerError("train_examples cannot be empty")
 
     if not valid_examples:
-        raise TrainerError(
-            "valid_examples cannot be empty"
-        )
+        raise TrainerError("valid_examples cannot be empty")
 
     device = _model_device(model)
 
     if noise_generator is None:
-        noise_generator = torch.Generator(
-            device=device
-        )
-        noise_generator.manual_seed(
-            config.noise_seed
-        )
+        noise_generator = torch.Generator(device=device)
+        noise_generator.manual_seed(config.noise_seed)
     else:
         _validate_generator_device(
             noise_generator,
@@ -171,11 +144,7 @@ def fit(
     ):
         shuffled_train = _shuffle_examples(
             train_examples,
-            seed=(
-                config.shuffle_seed
-                + epoch
-                - 1
-            ),
+            seed=(config.shuffle_seed + epoch - 1),
         )
 
         train_loss_sum = 0.0
@@ -207,27 +176,15 @@ def fit(
 
             batch_size = len(examples)
 
-            active_tokens = int(
-                batch.attention_mask
-                .sum()
-                .item()
-            )
+            active_tokens = int(batch.attention_mask.sum().item())
 
-            train_loss_sum += (
-                result.loss
-                * batch_size
-            )
+            train_loss_sum += result.loss * batch_size
 
             train_examples_seen += batch_size
 
-            train_masked_sum += (
-                result.masked_fraction
-                * active_tokens
-            )
+            train_masked_sum += result.masked_fraction * active_tokens
 
-            train_active_tokens += (
-                active_tokens
-            )
+            train_active_tokens += active_tokens
 
             if scheduler is not None:
                 scheduler.step()
@@ -249,29 +206,15 @@ def fit(
 
         metrics = EpochMetrics(
             epoch=epoch,
-            train_loss=(
-                train_loss_sum
-                / train_examples_seen
-            ),
+            train_loss=(train_loss_sum / train_examples_seen),
             valid_loss=valid_loss,
-            train_masked_fraction=(
-                train_masked_sum
-                / train_active_tokens
-            ),
-            valid_masked_fraction=(
-                valid_masked_fraction
-            ),
-            valid_losses_by_time=(
-                valid_losses_by_time
-            ),
-            learning_rate=_learning_rate(
-                optimizer
-            ),
+            train_masked_fraction=(train_masked_sum / train_active_tokens),
+            valid_masked_fraction=(valid_masked_fraction),
+            valid_losses_by_time=(valid_losses_by_time),
+            learning_rate=_learning_rate(optimizer),
         )
 
-        epoch_metrics.append(
-            metrics
-        )
+        epoch_metrics.append(metrics)
 
         if valid_loss < best_valid_loss:
             best_valid_loss = valid_loss
@@ -298,22 +241,10 @@ def total_optimizer_steps(
     example_count: int,
     config: TrainerConfig,
 ) -> int:
-    if (
-        isinstance(example_count, bool)
-        or not isinstance(example_count, int)
-        or example_count <= 0
-    ):
-        raise TrainerError(
-            "example_count must be a positive integer"
-        )
+    if isinstance(example_count, bool) or not isinstance(example_count, int) or example_count <= 0:
+        raise TrainerError("example_count must be a positive integer")
 
-    return (
-        math.ceil(
-            example_count
-            / config.batch_size
-        )
-        * config.epochs
-    )
+    return math.ceil(example_count / config.batch_size) * config.epochs
 
 
 def _resume_state(
@@ -334,21 +265,13 @@ def _resume_state(
             1,
         )
 
-    _validate_history(
-        initial_history
-    )
+    _validate_history(initial_history)
 
-    last_epoch = (
-        initial_history
-        .epochs[-1]
-        .epoch
-    )
+    last_epoch = initial_history.epochs[-1].epoch
 
     if last_epoch > target_epochs:
         raise TrainerError(
-            f"checkpoint is already at epoch "
-            f"{last_epoch}, but target epochs "
-            f"is {target_epochs}"
+            f"checkpoint is already at epoch {last_epoch}, but target epochs is {target_epochs}"
         )
 
     return (
@@ -363,14 +286,9 @@ def _validate_history(
     history: TrainingHistory,
 ) -> None:
     if not history.epochs:
-        raise TrainerError(
-            "initial_history cannot be empty"
-        )
+        raise TrainerError("initial_history cannot be empty")
 
-    observed_epochs = tuple(
-        metrics.epoch
-        for metrics in history.epochs
-    )
+    observed_epochs = tuple(metrics.epoch for metrics in history.epochs)
 
     expected_epochs = tuple(
         range(
@@ -380,10 +298,7 @@ def _validate_history(
     )
 
     if observed_epochs != expected_epochs:
-        raise TrainerError(
-            "initial_history epochs must be "
-            "contiguous and start at 1"
-        )
+        raise TrainerError("initial_history epochs must be contiguous and start at 1")
 
     best = min(
         history.epochs,
@@ -394,9 +309,7 @@ def _validate_history(
     )
 
     if history.best_epoch != best.epoch:
-        raise TrainerError(
-            "initial_history best_epoch is inconsistent"
-        )
+        raise TrainerError("initial_history best_epoch is inconsistent")
 
     if not math.isclose(
         history.best_valid_loss,
@@ -404,10 +317,7 @@ def _validate_history(
         rel_tol=1e-12,
         abs_tol=1e-12,
     ):
-        raise TrainerError(
-            "initial_history best_valid_loss "
-            "is inconsistent"
-        )
+        raise TrainerError("initial_history best_valid_loss is inconsistent")
 
 
 def _evaluate_epoch(
@@ -430,10 +340,7 @@ def _evaluate_epoch(
     masked_sum = 0.0
     active_tokens = 0
 
-    losses_by_time = {
-        time: 0.0
-        for time in evaluation_config.times
-    }
+    losses_by_time = {time: 0.0 for time in evaluation_config.times}
 
     for batch_index, batch_examples in enumerate(
         _batches(
@@ -450,13 +357,7 @@ def _evaluate_epoch(
 
         batch_config = EvaluationNoiseConfig(
             times=evaluation_config.times,
-            seed=(
-                evaluation_config.seed
-                + batch_index
-                * len(
-                    evaluation_config.times
-                )
-            ),
+            seed=(evaluation_config.seed + batch_index * len(evaluation_config.times)),
         )
 
         result = eval_step(
@@ -467,39 +368,20 @@ def _evaluate_epoch(
             config=batch_config,
         )
 
-        batch_size = len(
-            batch_examples
-        )
+        batch_size = len(batch_examples)
 
-        current_active_tokens = int(
-            batch.attention_mask
-            .sum()
-            .item()
-        )
+        current_active_tokens = int(batch.attention_mask.sum().item())
 
-        loss_sum += (
-            result.loss
-            * batch_size
-        )
+        loss_sum += result.loss * batch_size
 
         examples_seen += batch_size
 
-        masked_sum += (
-            result.masked_fraction
-            * current_active_tokens
-        )
+        masked_sum += result.masked_fraction * current_active_tokens
 
-        active_tokens += (
-            current_active_tokens
-        )
+        active_tokens += current_active_tokens
 
-        for time, loss in (
-            result.losses_by_time
-        ):
-            losses_by_time[time] += (
-                loss
-                * batch_size
-            )
+        for time, loss in result.losses_by_time:
+            losses_by_time[time] += loss * batch_size
 
     return (
         loss_sum / examples_seen,
@@ -507,8 +389,7 @@ def _evaluate_epoch(
         tuple(
             (
                 time,
-                losses_by_time[time]
-                / examples_seen,
+                losses_by_time[time] / examples_seen,
             )
             for time in evaluation_config.times
         ),
@@ -522,9 +403,7 @@ def _shuffle_examples(
 ) -> tuple[GoldExample, ...]:
     shuffled = list(examples)
 
-    random.Random(seed).shuffle(
-        shuffled
-    )
+    random.Random(seed).shuffle(shuffled)
 
     return tuple(shuffled)
 
@@ -538,25 +417,16 @@ def _batches(
         len(examples),
         batch_size,
     ):
-        yield tuple(
-            examples[
-                start:
-                start + batch_size
-            ]
-        )
+        yield tuple(examples[start : start + batch_size])
 
 
 def _model_device(
     model: nn.Module,
 ) -> torch.device:
     try:
-        parameter = next(
-            model.parameters()
-        )
+        parameter = next(model.parameters())
     except StopIteration as error:
-        raise TrainerError(
-            "model has no parameters"
-        ) from error
+        raise TrainerError("model has no parameters") from error
 
     return parameter.device
 
@@ -566,19 +436,12 @@ def _validate_generator_device(
     *,
     device: torch.device,
 ) -> None:
-    generator_device = torch.device(
-        generator.device
-    )
+    generator_device = torch.device(generator.device)
 
-    model_device = torch.device(
-        device
-    )
+    model_device = torch.device(device)
 
     if generator_device.type != model_device.type:
-        raise TrainerError(
-            "noise generator must use "
-            "the same device type as the model"
-        )
+        raise TrainerError("noise generator must use the same device type as the model")
 
     if model_device.type != "cuda":
         return
@@ -590,25 +453,17 @@ def _validate_generator_device(
     )
 
     model_index = (
-        model_device.index
-        if model_device.index is not None
-        else torch.cuda.current_device()
+        model_device.index if model_device.index is not None else torch.cuda.current_device()
     )
 
     if generator_index != model_index:
-        raise TrainerError(
-            "noise generator must use "
-            "the same CUDA device as the model"
-        )
+        raise TrainerError("noise generator must use the same CUDA device as the model")
+
 
 def _learning_rate(
     optimizer: Optimizer,
 ) -> float:
     if not optimizer.param_groups:
-        raise TrainerError(
-            "optimizer has no parameter groups"
-        )
+        raise TrainerError("optimizer has no parameter groups")
 
-    return float(
-        optimizer.param_groups[0]["lr"]
-    )
+    return float(optimizer.param_groups[0]["lr"])

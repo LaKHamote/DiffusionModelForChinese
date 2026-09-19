@@ -23,9 +23,7 @@ def describe_structure_analysis() -> None:
 
             assert result.supported_valid
             assert result.canonical_valid
-            assert result.operators == (
-                "MH",
-            )
+            assert result.operators == ("MH",)
 
     def context_legacy_expression() -> None:
 
@@ -45,9 +43,7 @@ def describe_structure_analysis() -> None:
 
             assert result.supported_valid
             assert not result.canonical_valid
-            assert result.operators == (
-                "VC",
-            )
+            assert result.operators == ("VC",)
 
     def context_nested_expression() -> None:
 

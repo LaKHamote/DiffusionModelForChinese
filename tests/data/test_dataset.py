@@ -51,9 +51,7 @@ def describe_gold_dataset() -> None:
                 encoding="utf-8",
             )
 
-            examples = load_gold_dataset(
-                path
-            )
+            examples = load_gold_dataset(path)
 
             assert len(examples) == 1
             assert examples[0].word == "计算机"

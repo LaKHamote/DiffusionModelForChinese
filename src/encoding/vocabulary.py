@@ -18,14 +18,9 @@ from src.swwc.symbols import (
 
 DEFAULT_MODEL_OPERATORS = SUPPORTED_OPERATORS
 
-NON_MORPHEME_TOKENS = (
-    MODEL_SPECIAL_TOKENS
-    + SWWC_RESERVED_SYMBOLS
-)
+NON_MORPHEME_TOKENS = MODEL_SPECIAL_TOKENS + SWWC_RESERVED_SYMBOLS
 
-assert len(NON_MORPHEME_TOKENS) == len(
-    set(NON_MORPHEME_TOKENS)
-)
+assert len(NON_MORPHEME_TOKENS) == len(set(NON_MORPHEME_TOKENS))
 
 
 class VocabularyError(ValueError):
@@ -46,21 +41,12 @@ class ModelVocabulary:
         self._validate_morphemes()
 
         self.reserved_tokens = (
-            MODEL_SPECIAL_TOKENS
-            + self.operators
-            + DIRECTION_MARKERS
-            + DELIMITERS
+            MODEL_SPECIAL_TOKENS + self.operators + DIRECTION_MARKERS + DELIMITERS
         )
 
-        self.tokens = (
-            self.reserved_tokens
-            + self.morphemes
-        )
+        self.tokens = self.reserved_tokens + self.morphemes
 
-        self.token_to_id = {
-            token: index
-            for index, token in enumerate(self.tokens)
-        }
+        self.token_to_id = {token: index for index, token in enumerate(self.tokens)}
 
         self.id_to_token = self.tokens
 
@@ -70,30 +56,15 @@ class ModelVocabulary:
         self.subst_id = self.token_to_id[SUBST_TOKEN]
         self.unk_id = self.token_to_id[UNK_TOKEN]
 
-        self.special_ids = frozenset(
-            self.token_to_id[token]
-            for token in MODEL_SPECIAL_TOKENS
-        )
+        self.special_ids = frozenset(self.token_to_id[token] for token in MODEL_SPECIAL_TOKENS)
 
-        self.operator_ids = frozenset(
-            self.token_to_id[token]
-            for token in self.operators
-        )
+        self.operator_ids = frozenset(self.token_to_id[token] for token in self.operators)
 
-        self.direction_ids = frozenset(
-            self.token_to_id[token]
-            for token in DIRECTION_MARKERS
-        )
+        self.direction_ids = frozenset(self.token_to_id[token] for token in DIRECTION_MARKERS)
 
-        self.delimiter_ids = frozenset(
-            self.token_to_id[token]
-            for token in DELIMITERS
-        )
+        self.delimiter_ids = frozenset(self.token_to_id[token] for token in DELIMITERS)
 
-        self.morpheme_ids = frozenset(
-            self.token_to_id[token]
-            for token in self.morphemes
-        )
+        self.morpheme_ids = frozenset(self.token_to_id[token] for token in self.morphemes)
 
     def __len__(self) -> int:
         return len(self.tokens)
@@ -117,10 +88,7 @@ class ModelVocabulary:
 
             if token_id is None:
                 if strict:
-                    raise VocabularyError(
-                        f"unknown token {token!r} "
-                        f"at position {position}"
-                    )
+                    raise VocabularyError(f"unknown token {token!r} at position {position}")
 
                 token_id = self.unk_id
 
@@ -141,51 +109,28 @@ class ModelVocabulary:
                 or token_id < 0
                 or token_id >= len(self.tokens)
             ):
-                raise VocabularyError(
-                    f"invalid token id {token_id!r} "
-                    f"at position {position}"
-                )
+                raise VocabularyError(f"invalid token id {token_id!r} at position {position}")
 
-            decoded.append(
-                self.id_to_token[token_id]
-            )
+            decoded.append(self.id_to_token[token_id])
 
         return tuple(decoded)
 
     def _validate_operators(self) -> None:
         if len(self.operators) != len(set(self.operators)):
-            raise VocabularyError(
-                "model operator list contains duplicates"
-            )
+            raise VocabularyError("model operator list contains duplicates")
 
-        unsupported = (
-            set(self.operators)
-            - set(SUPPORTED_OPERATORS)
-        )
+        unsupported = set(self.operators) - set(SUPPORTED_OPERATORS)
 
         if unsupported:
-            raise VocabularyError(
-                "unsupported model operators: "
-                f"{sorted(unsupported)!r}"
-            )
+            raise VocabularyError(f"unsupported model operators: {sorted(unsupported)!r}")
 
     def _validate_morphemes(self) -> None:
         if len(self.morphemes) != len(set(self.morphemes)):
-            raise VocabularyError(
-                "morpheme vocabulary contains duplicates"
-            )
+            raise VocabularyError("morpheme vocabulary contains duplicates")
 
         for morpheme in self.morphemes:
-            if (
-                not isinstance(morpheme, str)
-                or not morpheme
-            ):
-                raise VocabularyError(
-                    "morphemes must be non-empty strings"
-                )
+            if not isinstance(morpheme, str) or not morpheme:
+                raise VocabularyError("morphemes must be non-empty strings")
 
             if morpheme in NON_MORPHEME_TOKENS:
-                raise VocabularyError(
-                    f"morpheme {morpheme!r} collides "
-                    "with a reserved token"
-                )
+                raise VocabularyError(f"morpheme {morpheme!r} collides with a reserved token")

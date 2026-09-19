@@ -121,19 +121,14 @@ def make_batch():
         )
     )
 
-    rows = (
-        [first] * 16
-        + [second] * 16
-    )
+    rows = [first] * 16 + [second] * 16
 
     x0 = torch.tensor(
         rows,
         dtype=torch.long,
     )
 
-    attention_mask = (
-        x0 != vocabulary.pad_id
-    )
+    attention_mask = x0 != vocabulary.pad_id
 
     schedule = LinearMaskSchedule()
 
@@ -187,22 +182,10 @@ def describe_reconstruction_evaluation() -> None:
             assert len(result.levels) == 3
 
             for level in result.levels:
-                assert (
-                    level.masked_token_accuracy
-                    == 1.0
-                )
-                assert (
-                    level.exact_sequence_accuracy
-                    == 1.0
-                )
-                assert (
-                    level.structural_accuracy
-                    == 1.0
-                )
-                assert (
-                    level.structural_validity
-                    == 1.0
-                )
+                assert level.masked_token_accuracy == 1.0
+                assert level.exact_sequence_accuracy == 1.0
+                assert level.structural_accuracy == 1.0
+                assert level.structural_validity == 1.0
 
     def context_determinism() -> None:
 
@@ -219,9 +202,7 @@ def describe_reconstruction_evaluation() -> None:
                 vocab_size=len(vocabulary),
             )
 
-            config = ReconstructionConfig(
-                seed=123
-            )
+            config = ReconstructionConfig(seed=123)
 
             first = evaluate_reconstruction(
                 model=model,
@@ -270,11 +251,7 @@ def describe_reconstruction_evaluation() -> None:
                 ),
             )
 
-            assert (
-                result.levels[0]
-                .structural_validity
-                < 1.0
-            )
+            assert result.levels[0].structural_validity < 1.0
 
     def context_model_mode() -> None:
 

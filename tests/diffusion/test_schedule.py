@@ -12,9 +12,7 @@ def describe_linear_mask_schedule() -> None:
     def context_protocol_probability() -> None:
 
         def it_implements_one_minus_epsilon_times_t() -> None:
-            schedule = LinearMaskSchedule(
-                epsilon=1e-4
-            )
+            schedule = LinearMaskSchedule(epsilon=1e-4)
 
             t = torch.tensor(
                 [
@@ -46,32 +44,21 @@ def describe_linear_mask_schedule() -> None:
             )
 
         def it_preserves_epsilon_at_t1() -> None:
-            schedule = LinearMaskSchedule(
-                epsilon=1e-4
-            )
+            schedule = LinearMaskSchedule(epsilon=1e-4)
 
-            result = (
-                schedule.keep_probability(
-                    torch.tensor(
-                        1.0,
-                        dtype=torch.float64,
-                    )
+            result = schedule.keep_probability(
+                torch.tensor(
+                    1.0,
+                    dtype=torch.float64,
                 )
             )
 
-            assert (
-                result.item()
-                == pytest.approx(
-                    1e-4
-                )
-            )
+            assert result.item() == pytest.approx(1e-4)
 
     def context_hazard_rate() -> None:
 
         def it_matches_the_protocol_sigma_derivative() -> None:
-            schedule = LinearMaskSchedule(
-                epsilon=1e-4
-            )
+            schedule = LinearMaskSchedule(epsilon=1e-4)
 
             t = torch.tensor(
                 [
@@ -84,13 +71,7 @@ def describe_linear_mask_schedule() -> None:
 
             rate = 0.9999
 
-            expected = (
-                rate
-                / (
-                    1.0
-                    - rate * t
-                )
-            )
+            expected = rate / (1.0 - rate * t)
 
             torch.testing.assert_close(
                 schedule.hazard_rate(t),
@@ -98,25 +79,16 @@ def describe_linear_mask_schedule() -> None:
             )
 
         def it_is_finite_at_t1() -> None:
-            schedule = LinearMaskSchedule(
-                epsilon=1e-4
-            )
+            schedule = LinearMaskSchedule(epsilon=1e-4)
 
-            result = (
-                schedule.hazard_rate(
-                    torch.tensor(
-                        1.0,
-                        dtype=torch.float64,
-                    )
+            result = schedule.hazard_rate(
+                torch.tensor(
+                    1.0,
+                    dtype=torch.float64,
                 )
             )
 
-            assert (
-                result.item()
-                == pytest.approx(
-                    9999.0
-                )
-            )
+            assert result.item() == pytest.approx(9999.0)
 
     def context_reveal_probability() -> None:
 
@@ -133,40 +105,24 @@ def describe_linear_mask_schedule() -> None:
                 dtype=torch.float64,
             )
 
-            result = (
-                schedule.reveal_probability(
-                    current_t=current,
-                    earlier_t=earlier,
-                )
+            result = schedule.reveal_probability(
+                current_t=current,
+                earlier_t=earlier,
             )
 
-            assert (
-                result.item()
-                == pytest.approx(
-                    0.375
-                )
-            )
+            assert result.item() == pytest.approx(0.375)
 
         def it_is_zero_without_time_change() -> None:
             schedule = LinearMaskSchedule()
 
-            t = torch.tensor(
-                0.5
+            t = torch.tensor(0.5)
+
+            result = schedule.reveal_probability(
+                current_t=t,
+                earlier_t=t,
             )
 
-            result = (
-                schedule.reveal_probability(
-                    current_t=t,
-                    earlier_t=t,
-                )
-            )
-
-            assert (
-                result.item()
-                == pytest.approx(
-                    0.0
-                )
-            )
+            assert result.item() == pytest.approx(0.0)
 
     def context_reverse_score_scale() -> None:
 
@@ -185,31 +141,14 @@ def describe_linear_mask_schedule() -> None:
 
             rate = 0.9999
 
-            expected = (
-                rate
-                * (
-                    0.8
-                    - 0.5
-                )
-                / (
-                    1.0
-                    - rate * 0.8
-                )
+            expected = rate * (0.8 - 0.5) / (1.0 - rate * 0.8)
+
+            result = schedule.reverse_score_scale(
+                current_t=current,
+                earlier_t=earlier,
             )
 
-            result = (
-                schedule.reverse_score_scale(
-                    current_t=current,
-                    earlier_t=earlier,
-                )
-            )
-
-            assert (
-                result.item()
-                == pytest.approx(
-                    expected
-                )
-            )
+            assert result.item() == pytest.approx(expected)
 
         def it_recovers_the_reveal_probability() -> None:
             schedule = LinearMaskSchedule()
@@ -224,32 +163,18 @@ def describe_linear_mask_schedule() -> None:
                 dtype=torch.float64,
             )
 
-            scale = (
-                schedule.reverse_score_scale(
-                    current_t=current,
-                    earlier_t=earlier,
-                )
+            scale = schedule.reverse_score_scale(
+                current_t=current,
+                earlier_t=earlier,
             )
 
-            true_score_sum = (
-                schedule.keep_probability(
-                    current
-                )
-                / schedule.mask_probability(
-                    current
-                )
-            )
+            true_score_sum = schedule.keep_probability(current) / schedule.mask_probability(current)
 
-            analytic = (
-                scale
-                * true_score_sum
-            )
+            analytic = scale * true_score_sum
 
-            expected = (
-                schedule.reveal_probability(
-                    current_t=current,
-                    earlier_t=earlier,
-                )
+            expected = schedule.reveal_probability(
+                current_t=current,
+                earlier_t=earlier,
             )
 
             torch.testing.assert_close(
@@ -262,16 +187,10 @@ def describe_linear_mask_schedule() -> None:
         def it_rejects_earlier_time_above_current() -> None:
             schedule = LinearMaskSchedule()
 
-            with pytest.raises(
-                ScheduleError
-            ):
+            with pytest.raises(ScheduleError):
                 schedule.reveal_probability(
-                    current_t=torch.tensor(
-                        0.4
-                    ),
-                    earlier_t=torch.tensor(
-                        0.5
-                    ),
+                    current_t=torch.tensor(0.4),
+                    earlier_t=torch.tensor(0.5),
                 )
 
     def context_invalid_time() -> None:
@@ -288,26 +207,14 @@ def describe_linear_mask_schedule() -> None:
         ) -> None:
             schedule = LinearMaskSchedule()
 
-            with pytest.raises(
-                ScheduleError
-            ):
-                schedule.mask_probability(
-                    torch.tensor(
-                        time
-                    )
-                )
+            with pytest.raises(ScheduleError):
+                schedule.mask_probability(torch.tensor(time))
 
         def it_rejects_integer_time() -> None:
             schedule = LinearMaskSchedule()
 
-            with pytest.raises(
-                ScheduleError
-            ):
-                schedule.mask_probability(
-                    torch.tensor(
-                        1
-                    )
-                )
+            with pytest.raises(ScheduleError):
+                schedule.mask_probability(torch.tensor(1))
 
     def context_invalid_epsilon() -> None:
 
@@ -325,9 +232,5 @@ def describe_linear_mask_schedule() -> None:
         def it_rejects_invalid_values(
             epsilon,
         ) -> None:
-            with pytest.raises(
-                ScheduleError
-            ):
-                LinearMaskSchedule(
-                    epsilon=epsilon
-                )
+            with pytest.raises(ScheduleError):
+                LinearMaskSchedule(epsilon=epsilon)

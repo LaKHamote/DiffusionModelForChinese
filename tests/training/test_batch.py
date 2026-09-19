@@ -80,24 +80,20 @@ def describe_training_batch() -> None:
                 ]
             ]
 
-            assert (
-                batch.attention_mask
-                .tolist()
-                == [
-                    [
-                        True,
-                        True,
-                        True,
-                        True,
-                        True,
-                        True,
-                        True,
-                        True,
-                        False,
-                        False,
-                    ]
+            assert batch.attention_mask.tolist() == [
+                [
+                    True,
+                    True,
+                    True,
+                    True,
+                    True,
+                    True,
+                    True,
+                    True,
+                    False,
+                    False,
                 ]
-            )
+            ]
 
             assert (
                 batch.x0[
@@ -110,15 +106,9 @@ def describe_training_batch() -> None:
     def context_unknown_morpheme() -> None:
 
         def it_rejects_tokens_outside_the_vocabulary() -> None:
-            vocabulary = ModelVocabulary(
-                morphemes=(
-                    "计",
-                )
-            )
+            vocabulary = ModelVocabulary(morphemes=("计",))
 
-            with pytest.raises(
-                TrainingBatchError
-            ):
+            with pytest.raises(TrainingBatchError):
                 build_training_batch(
                     (make_example(),),
                     vocabulary=vocabulary,
@@ -145,9 +135,7 @@ def describe_training_batch() -> None:
 
             vocabulary = ModelVocabulary()
 
-            with pytest.raises(
-                TrainingBatchError
-            ):
+            with pytest.raises(TrainingBatchError):
                 build_training_batch(
                     (example,),
                     vocabulary=vocabulary,

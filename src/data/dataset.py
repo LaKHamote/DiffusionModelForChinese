@@ -51,9 +51,7 @@ def load_gold_dataset(
                 ParseError,
                 SequenceError,
             ) as error:
-                raise DatasetError(
-                    f"{path}:{line_number}: {error}"
-                ) from error
+                raise DatasetError(f"{path}:{line_number}: {error}") from error
 
             examples.append(example)
 
@@ -66,9 +64,7 @@ def _build_example(
     validate_structure: bool,
 ) -> GoldExample:
     if not isinstance(data, Mapping):
-        raise DatasetError(
-            "dataset row must be a JSON object"
-        )
+        raise DatasetError("dataset row must be a JSON object")
 
     word = data["word"]
     freq = data["freq"]
@@ -76,9 +72,7 @@ def _build_example(
     raw_depths = data["depths"]
 
     if not isinstance(word, str) or not word:
-        raise DatasetError(
-            "word must be a non-empty string"
-        )
+        raise DatasetError("word must be a non-empty string")
 
     if (
         isinstance(freq, bool)
@@ -86,27 +80,16 @@ def _build_example(
         or not math.isfinite(freq)
         or freq < 0
     ):
-        raise DatasetError(
-            "freq must be a finite non-negative number"
-        )
+        raise DatasetError("freq must be a finite non-negative number")
 
     if not isinstance(raw_tokens, (list, tuple)):
-        raise DatasetError(
-            "tokens must be a sequence"
-        )
+        raise DatasetError("tokens must be a sequence")
 
-    if not all(
-        isinstance(token, str) and token
-        for token in raw_tokens
-    ):
-        raise DatasetError(
-            "tokens must contain non-empty strings"
-        )
+    if not all(isinstance(token, str) and token for token in raw_tokens):
+        raise DatasetError("tokens must contain non-empty strings")
 
     if not isinstance(raw_depths, (list, tuple)):
-        raise DatasetError(
-            "depths must be a sequence"
-        )
+        raise DatasetError("depths must be a sequence")
 
     sequence = ModelSequence(
         tokens=tuple(raw_tokens),
@@ -132,9 +115,7 @@ def _validate_structure(
     word: str,
     sequence: ModelSequence,
 ) -> None:
-    expression = parse(
-        structural_tokens(sequence)
-    )
+    expression = parse(structural_tokens(sequence))
 
     serialized = flatten(expression)
 
@@ -142,11 +123,7 @@ def _validate_structure(
     expected_depths = sequence.depths[:-1]
 
     if serialized.tokens != expected_tokens:
-        raise DatasetError(
-            f"token round-trip mismatch for {word!r}"
-        )
+        raise DatasetError(f"token round-trip mismatch for {word!r}")
 
     if serialized.depths != expected_depths:
-        raise DatasetError(
-            f"depth round-trip mismatch for {word!r}"
-        )
+        raise DatasetError(f"depth round-trip mismatch for {word!r}")

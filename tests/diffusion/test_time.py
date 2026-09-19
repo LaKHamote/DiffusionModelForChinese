@@ -33,13 +33,9 @@ def describe_uniform_time_sampler() -> None:
                 batch_size=10_000,
             )
 
-            assert torch.all(
-                t >= epsilon
-            )
+            assert torch.all(t >= epsilon)
 
-            assert torch.all(
-                t < 1.0 - epsilon
-            )
+            assert torch.all(t < 1.0 - epsilon)
 
         def it_uses_the_requested_dtype() -> None:
             sampler = UniformTimeSampler(
@@ -113,9 +109,7 @@ def describe_uniform_time_sampler() -> None:
         def it_rejects_invalid_values(
             epsilon,
         ) -> None:
-            with pytest.raises(
-                TimeSamplingError
-            ):
+            with pytest.raises(TimeSamplingError):
                 UniformTimeSampler(
                     epsilon=epsilon,
                 )
@@ -137,9 +131,7 @@ def describe_uniform_time_sampler() -> None:
                 epsilon=1e-4,
             )
 
-            with pytest.raises(
-                TimeSamplingError
-            ):
+            with pytest.raises(TimeSamplingError):
                 sampler.sample(
                     batch_size=batch_size,
                 )
@@ -151,9 +143,7 @@ def describe_uniform_time_sampler() -> None:
                 epsilon=1e-4,
             )
 
-            with pytest.raises(
-                TimeSamplingError
-            ):
+            with pytest.raises(TimeSamplingError):
                 sampler.sample(
                     batch_size=4,
                     dtype=torch.long,

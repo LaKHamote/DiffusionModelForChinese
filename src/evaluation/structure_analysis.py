@@ -19,9 +19,7 @@ def analyze_structure(
     tokens: tuple[str, ...],
 ) -> StructureAnalysis:
     try:
-        signature = sequence_signature(
-            tokens
-        )
+        signature = sequence_signature(tokens)
     except MetricError:
         return StructureAnalysis(
             supported_valid=False,
@@ -29,14 +27,9 @@ def analyze_structure(
             operators=(),
         )
 
-    operators = _collect_operators(
-        signature
-    )
+    operators = _collect_operators(signature)
 
-    canonical_valid = all(
-        operator in CANONICAL_OPERATORS
-        for operator in operators
-    )
+    canonical_valid = all(operator in CANONICAL_OPERATORS for operator in operators)
 
     return StructureAnalysis(
         supported_valid=True,
@@ -51,17 +44,9 @@ def _collect_operators(
     if not signature.children:
         return ()
 
-    operators = [
-        signature.symbol
-    ]
+    operators = [signature.symbol]
 
     for child in signature.children:
-        operators.extend(
-            _collect_operators(
-                child
-            )
-        )
+        operators.extend(_collect_operators(child))
 
-    return tuple(
-        operators
-    )
+    return tuple(operators)

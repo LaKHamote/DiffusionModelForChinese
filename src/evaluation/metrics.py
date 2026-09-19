@@ -28,48 +28,27 @@ def sequence_signature(
     tokens = tuple(tokens)
 
     if not tokens:
-        raise MetricError(
-            "sequence cannot be empty"
-        )
+        raise MetricError("sequence cannot be empty")
 
     if tokens[-1] != END_TOKEN:
-        raise MetricError(
-            "sequence must end with END"
-        )
+        raise MetricError("sequence must end with END")
 
     if END_TOKEN in tokens[:-1]:
-        raise MetricError(
-            "END cannot appear inside the structure"
-        )
+        raise MetricError("END cannot appear inside the structure")
 
-    forbidden = (
-        set(MODEL_SPECIAL_TOKENS)
-        - {END_TOKEN}
-    )
+    forbidden = set(MODEL_SPECIAL_TOKENS) - {END_TOKEN}
 
-    invalid = (
-        set(tokens[:-1])
-        & forbidden
-    )
+    invalid = set(tokens[:-1]) & forbidden
 
     if invalid:
-        raise MetricError(
-            f"sequence contains model specials: "
-            f"{sorted(invalid)!r}"
-        )
+        raise MetricError(f"sequence contains model specials: {sorted(invalid)!r}")
 
     try:
-        expression = parse(
-            tokens[:-1]
-        )
+        expression = parse(tokens[:-1])
     except ParseError as error:
-        raise MetricError(
-            str(error)
-        ) from error
+        raise MetricError(str(error)) from error
 
-    return structural_signature(
-        expression
-    )
+    return structural_signature(expression)
 
 
 def structural_match(
@@ -77,25 +56,16 @@ def structural_match(
     prediction: Sequence[str],
 ) -> bool:
     try:
-        reference_signature = sequence_signature(
-            reference
-        )
+        reference_signature = sequence_signature(reference)
     except MetricError as error:
-        raise MetricError(
-            f"invalid reference sequence: {error}"
-        ) from error
+        raise MetricError(f"invalid reference sequence: {error}") from error
 
     try:
-        prediction_signature = sequence_signature(
-            prediction
-        )
+        prediction_signature = sequence_signature(prediction)
     except MetricError:
         return False
 
-    return (
-        reference_signature
-        == prediction_signature
-    )
+    return reference_signature == prediction_signature
 
 
 def structurally_valid(

@@ -49,9 +49,7 @@ def export_dataset(
                 TypeError,
                 ValueError,
             ) as error:
-                raise ExportError(
-                    f"{input_path}:{line_number}: {error}"
-                ) from error
+                raise ExportError(f"{input_path}:{line_number}: {error}") from error
 
             output.write(
                 json.dumps(
@@ -96,15 +94,10 @@ def _read_jsonl(
             try:
                 record = json.loads(line)
             except json.JSONDecodeError as error:
-                raise ExportError(
-                    f"{path}:{line_number}: invalid JSON"
-                ) from error
+                raise ExportError(f"{path}:{line_number}: invalid JSON") from error
 
             if not isinstance(record, Mapping):
-                raise ExportError(
-                    f"{path}:{line_number}: "
-                    "record must be a JSON object"
-                )
+                raise ExportError(f"{path}:{line_number}: record must be a JSON object")
 
             yield line_number, record
 
@@ -120,9 +113,7 @@ def _build_processed_record(
     raw_tree = record["swwc_expression"]
 
     if not isinstance(word, str) or not word:
-        raise ExportError(
-            "word_text must be a non-empty string"
-        )
+        raise ExportError("word_text must be a non-empty string")
 
     if (
         isinstance(freq, bool)
@@ -130,14 +121,10 @@ def _build_processed_record(
         or not math.isfinite(freq)
         or freq < 0
     ):
-        raise ExportError(
-            "freq must be a finite non-negative number"
-        )
+        raise ExportError("freq must be a finite non-negative number")
 
     if not isinstance(raw_tree, Mapping):
-        raise ExportError(
-            "swwc_expression must be a JSON object"
-        )
+        raise ExportError("swwc_expression must be a JSON object")
 
     expression = from_dict(
         raw_tree,
@@ -158,10 +145,7 @@ def _build_processed_record(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=(
-            "Convert raw SWWC database records into "
-            "validated model-facing JSONL."
-        )
+        description=("Convert raw SWWC database records into validated model-facing JSONL.")
     )
 
     parser.add_argument(
@@ -180,10 +164,7 @@ def main() -> None:
         "--default-direction",
         choices=DIRECTION_MARKERS,
         default=None,
-        help=(
-            "Direction used only when a raw structural "
-            "node has no delim value."
-        ),
+        help=("Direction used only when a raw structural node has no delim value."),
     )
 
     parser.add_argument(

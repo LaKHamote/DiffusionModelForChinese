@@ -20,26 +20,16 @@ class AbsorbingScoreEntropyLoss(nn.Module):
     ) -> None:
         super().__init__()
 
-        if (
-            isinstance(vocab_size, bool)
-            or not isinstance(vocab_size, int)
-            or vocab_size <= 0
-        ):
-            raise ScoreEntropyError(
-                "vocab_size must be a positive integer"
-            )
+        if isinstance(vocab_size, bool) or not isinstance(vocab_size, int) or vocab_size <= 0:
+            raise ScoreEntropyError("vocab_size must be a positive integer")
 
         candidate_ids = tuple(candidate_ids)
 
         if not candidate_ids:
-            raise ScoreEntropyError(
-                "candidate_ids cannot be empty"
-            )
+            raise ScoreEntropyError("candidate_ids cannot be empty")
 
         if len(candidate_ids) != len(set(candidate_ids)):
-            raise ScoreEntropyError(
-                "candidate_ids contain duplicates"
-            )
+            raise ScoreEntropyError("candidate_ids contain duplicates")
 
         for token_id in candidate_ids:
             if (
@@ -48,9 +38,7 @@ class AbsorbingScoreEntropyLoss(nn.Module):
                 or token_id < 0
                 or token_id >= vocab_size
             ):
-                raise ScoreEntropyError(
-                    f"invalid candidate id {token_id!r}"
-                )
+                raise ScoreEntropyError(f"invalid candidate id {token_id!r}")
 
         candidate_mask = torch.zeros(
             vocab_size,
@@ -93,41 +81,23 @@ class AbsorbingScoreEntropyLoss(nn.Module):
             batch_size=x0.shape[0],
         )
 
-        mask_probability = (
-            self.schedule.mask_probability(t)
-        )
+        mask_probability = self.schedule.mask_probability(t)
 
-        if torch.any(
-            (mask_probability <= 0)
-            | (mask_probability >= 1)
-        ):
-            raise ScoreEntropyError(
-                "score entropy training requires 0 < t < 1"
-            )
+        if torch.any((mask_probability <= 0) | (mask_probability >= 1)):
+            raise ScoreEntropyError("score entropy training requires 0 < t < 1")
 
-        keep_probability = (
-            1.0 - mask_probability
-        )
+        keep_probability = 1.0 - mask_probability
 
-        ratio = (
-            keep_probability
-            / mask_probability
-        )
+        ratio = keep_probability / mask_probability
 
-        hazard = self.schedule.hazard_rate(
-            t
-        )
+        hazard = self.schedule.hazard_rate(t)
 
         candidate_log_scores = log_scores[
             ...,
             self.candidate_mask,
         ]
 
-        positive_term = (
-            candidate_log_scores
-            .exp()
-            .sum(dim=-1)
-        )
+        positive_term = candidate_log_scores.exp().sum(dim=-1)
 
         target_log_score = torch.gather(
             log_scores,
@@ -135,24 +105,11 @@ class AbsorbingScoreEntropyLoss(nn.Module):
             index=x0.unsqueeze(-1),
         ).squeeze(-1)
 
-        constant_term = (
-            ratio
-            * (
-                ratio.log()
-                - 1.0
-            )
-        )
+        constant_term = ratio * (ratio.log() - 1.0)
 
-        per_position = (
-            positive_term
-            - ratio[:, None] * target_log_score
-            + constant_term[:, None]
-        )
+        per_position = positive_term - ratio[:, None] * target_log_score + constant_term[:, None]
 
-        per_position = (
-            hazard[:, None]
-            * per_position
-        )
+        per_position = hazard[:, None] * per_position
 
         per_position = torch.where(
             masked_positions,
@@ -163,9 +120,7 @@ class AbsorbingScoreEntropyLoss(nn.Module):
         if reduction == "none":
             return per_position
 
-        per_example = per_position.sum(
-            dim=-1
-        )
+        per_example = per_position.sum(dim=-1)
 
         if reduction == "sum":
             return per_example.sum()
@@ -173,9 +128,7 @@ class AbsorbingScoreEntropyLoss(nn.Module):
         if reduction == "mean":
             return per_example.mean()
 
-        raise ScoreEntropyError(
-            f"unknown reduction {reduction!r}"
-        )
+        raise ScoreEntropyError(f"unknown reduction {reduction!r}")
 
     def _batch_time(
         self,
@@ -186,13 +139,8 @@ class AbsorbingScoreEntropyLoss(nn.Module):
         if t.ndim == 0:
             return t.expand(batch_size)
 
-        if (
-            t.ndim != 1
-            or t.shape[0] != batch_size
-        ):
-            raise ScoreEntropyError(
-                "t must be scalar or have shape [batch]"
-            )
+        if t.ndim != 1 or t.shape[0] != batch_size:
+            raise ScoreEntropyError("t must be scalar or have shape [batch]")
 
         return t
 
@@ -205,65 +153,34 @@ class AbsorbingScoreEntropyLoss(nn.Module):
         t: Tensor,
     ) -> None:
         if not isinstance(log_scores, Tensor):
-            raise ScoreEntropyError(
-                "log_scores must be a torch.Tensor"
-            )
+            raise ScoreEntropyError("log_scores must be a torch.Tensor")
 
         if not log_scores.is_floating_point():
-            raise ScoreEntropyError(
-                "log_scores must use a floating dtype"
-            )
+            raise ScoreEntropyError("log_scores must use a floating dtype")
 
         if log_scores.ndim != 3:
-            raise ScoreEntropyError(
-                "log_scores must have shape "
-                "[batch, sequence, vocabulary]"
-            )
+            raise ScoreEntropyError("log_scores must have shape [batch, sequence, vocabulary]")
 
         if log_scores.shape[-1] != self.vocab_size:
-            raise ScoreEntropyError(
-                "log_scores vocabulary dimension "
-                "does not match vocab_size"
-            )
+            raise ScoreEntropyError("log_scores vocabulary dimension does not match vocab_size")
 
         if x0.dtype != torch.long:
-            raise ScoreEntropyError(
-                "x0 must use torch.long"
-            )
+            raise ScoreEntropyError("x0 must use torch.long")
 
         if x0.ndim != 2:
-            raise ScoreEntropyError(
-                "x0 must have shape [batch, sequence]"
-            )
+            raise ScoreEntropyError("x0 must have shape [batch, sequence]")
 
-        if (
-            log_scores.shape[:2]
-            != x0.shape
-        ):
-            raise ScoreEntropyError(
-                "log_scores and x0 shapes are incompatible"
-            )
+        if log_scores.shape[:2] != x0.shape:
+            raise ScoreEntropyError("log_scores and x0 shapes are incompatible")
 
-        if (
-            masked_positions.dtype
-            != torch.bool
-            or masked_positions.shape
-            != x0.shape
-        ):
-            raise ScoreEntropyError(
-                "masked_positions must be boolean "
-                "with the same shape as x0"
-            )
+        if masked_positions.dtype != torch.bool or masked_positions.shape != x0.shape:
+            raise ScoreEntropyError("masked_positions must be boolean with the same shape as x0")
 
         if not isinstance(t, Tensor):
-            raise ScoreEntropyError(
-                "t must be a torch.Tensor"
-            )
+            raise ScoreEntropyError("t must be a torch.Tensor")
 
         if not t.is_floating_point():
-            raise ScoreEntropyError(
-                "t must use a floating dtype"
-            )
+            raise ScoreEntropyError("t must use a floating dtype")
 
         if (
             log_scores.device != x0.device
@@ -271,26 +188,12 @@ class AbsorbingScoreEntropyLoss(nn.Module):
             or t.device != x0.device
             or self.candidate_mask.device != x0.device
         ):
-            raise ScoreEntropyError(
-                "all tensors must be on the same device"
-            )
+            raise ScoreEntropyError("all tensors must be on the same device")
 
-        if torch.any(
-            (x0 < 0)
-            | (x0 >= self.vocab_size)
-        ):
-            raise ScoreEntropyError(
-                "x0 contains invalid token ids"
-            )
+        if torch.any((x0 < 0) | (x0 >= self.vocab_size)):
+            raise ScoreEntropyError("x0 contains invalid token ids")
 
-        valid_targets = self.candidate_mask[
-            x0
-        ]
+        valid_targets = self.candidate_mask[x0]
 
-        if torch.any(
-            masked_positions
-            & ~valid_targets
-        ):
-            raise ScoreEntropyError(
-                "a masked target is not a clean candidate"
-            )
+        if torch.any(masked_positions & ~valid_targets):
+            raise ScoreEntropyError("a masked target is not a clean candidate")
