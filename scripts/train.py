@@ -121,6 +121,10 @@ def main() -> None:
         vocabulary
     )
 
+    schedule = LinearMaskSchedule(
+        epsilon=config.time_epsilon
+    )
+
     model_config = config.model.build(
         vocab_size=len(vocabulary),
         pad_id=vocabulary.pad_id,
@@ -133,6 +137,7 @@ def main() -> None:
     model = AbsorbingScoreModel(
         backbone=backbone,
         candidate_ids=candidate_ids,
+        schedule=schedule,
     ).to(device)
 
     parameter_count = (
@@ -183,8 +188,6 @@ def main() -> None:
             T_max=optimizer_steps,
         )
     )
-
-    schedule = LinearMaskSchedule()
 
     time_sampler = UniformTimeSampler(
         epsilon=config.time_epsilon

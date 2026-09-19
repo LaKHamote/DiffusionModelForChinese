@@ -5,8 +5,16 @@ import torch
 from torch import Tensor
 
 from src.data.records import GoldExample
-from src.encoding.candidates import clean_candidate_ids
-from src.encoding.sequence import SequenceError, pad
+from src.encoding.candidates import (
+    clean_candidate_ids,
+)
+from src.encoding.depths import (
+    PROTOCOL_MAX_STRUCTURAL_DEPTH,
+)
+from src.encoding.sequence import (
+    SequenceError,
+    pad,
+)
 from src.encoding.vocabulary import (
     ModelVocabulary,
     VocabularyError,
@@ -16,6 +24,7 @@ from src.encoding.vocabulary import (
 @dataclass(frozen=True)
 class TrainingBatch:
     x0: Tensor
+    depths: Tensor
     attention_mask: Tensor
 
 
@@ -45,10 +54,13 @@ def build_training_batch(
         )
 
     candidate_ids = frozenset(
-        clean_candidate_ids(vocabulary)
+        clean_candidate_ids(
+            vocabulary
+        )
     )
 
     encoded_rows = []
+    depth_rows = []
     attention_rows = []
 
     for example in examples:
@@ -67,22 +79,26 @@ def build_training_batch(
             VocabularyError,
         ) as error:
             raise TrainingBatchError(
-                f"cannot encode {example.word!r}: {error}"
+                f"cannot encode "
+                f"{example.word!r}: {error}"
             ) from error
 
         for position, (
             token_id,
             active,
+            depth,
         ) in enumerate(
             zip(
                 token_ids,
                 padded.attention_mask,
+                padded.depths,
                 strict=True,
             )
         ):
             if (
                 active
-                and token_id not in candidate_ids
+                and token_id
+                not in candidate_ids
             ):
                 raise TrainingBatchError(
                     f"{example.word!r} contains "
@@ -91,8 +107,25 @@ def build_training_batch(
                     f"at position {position}"
                 )
 
+            if (
+                active
+                and depth
+                > PROTOCOL_MAX_STRUCTURAL_DEPTH
+            ):
+                raise TrainingBatchError(
+                    f"{example.word!r} has "
+                    f"depth {depth} at position "
+                    f"{position}, exceeding "
+                    "protocol maximum "
+                    f"{PROTOCOL_MAX_STRUCTURAL_DEPTH}"
+                )
+
         encoded_rows.append(
             token_ids
+        )
+
+        depth_rows.append(
+            padded.depths
         )
 
         attention_rows.append(
@@ -102,6 +135,11 @@ def build_training_batch(
     return TrainingBatch(
         x0=torch.tensor(
             encoded_rows,
+            dtype=torch.long,
+            device=device,
+        ),
+        depths=torch.tensor(
+            depth_rows,
             dtype=torch.long,
             device=device,
         ),

@@ -59,8 +59,46 @@ def describe_absorbing_score_entropy_loss() -> None:
                 torch.tensor(0.5),
             )
 
+            rate = 1.0 - 1e-4
+
+            mask_probability = (
+                rate * 0.5
+            )
+
+            keep_probability = (
+                1.0
+                - mask_probability
+            )
+
+            ratio = (
+                keep_probability
+                / mask_probability
+            )
+
+            hazard = (
+                rate
+                / keep_probability
+            )
+
+            expected = (
+                hazard
+                * (
+                    4.0
+                    + ratio
+                    * (
+                        torch.log(
+                            torch.tensor(
+                                ratio
+                            )
+                        ).item()
+                        - 1.0
+                    )
+                )
+            )
+
             assert loss.item() == pytest.approx(
-                6.0
+                expected,
+                rel=1e-6,
             )
 
         def it_approaches_zero_at_the_optimum() -> None:
@@ -156,17 +194,40 @@ def describe_absorbing_score_entropy_loss() -> None:
                 torch.tensor(0.25),
             )
 
-            ratio = 3.0
-            hazard = 1.0 / 0.75
+            rate = 1.0 - 1e-4
 
-            expected = hazard * (
-                4.0
-                + ratio
+            mask_probability = (
+                rate * 0.25
+            )
+
+            keep_probability = (
+                1.0
+                - mask_probability
+            )
+
+            ratio = (
+                keep_probability
+                / mask_probability
+            )
+
+            hazard = (
+                rate
+                / keep_probability
+            )
+
+            expected = (
+                hazard
                 * (
-                    torch.log(
-                        torch.tensor(ratio)
-                    ).item()
-                    - 1.0
+                    4.0
+                    + ratio
+                    * (
+                        torch.log(
+                            torch.tensor(
+                                ratio
+                            )
+                        ).item()
+                        - 1.0
+                    )
                 )
             )
 
@@ -358,16 +419,7 @@ def describe_absorbing_score_entropy_loss() -> None:
 
     def context_invalid_time() -> None:
 
-        @pytest.mark.parametrize(
-            "time",
-            (
-                0.0,
-                1.0,
-            ),
-        )
-        def it_rejects_diffusion_boundaries(
-            time,
-        ) -> None:
+        def it_rejects_diffusion_boundaries() -> None:
             loss_fn = make_loss()
 
             with pytest.raises(
@@ -386,5 +438,5 @@ def describe_absorbing_score_entropy_loss() -> None:
                     torch.tensor(
                         [[True]]
                     ),
-                    torch.tensor(time),
+                    torch.tensor(0.0),
                 )

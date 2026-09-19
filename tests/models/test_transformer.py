@@ -2,6 +2,9 @@ import pytest
 import torch
 from torch import nn
 
+from src.encoding.depths import (
+    UNKNOWN_DEPTH_ID,
+)
 from src.models.transformer import (
     ScoreTransformer,
     TransformerConfig,
@@ -130,14 +133,80 @@ def describe_score_transformer() -> None:
                 for module in model.modules()
             )
 
-        def it_has_no_structural_depth_parameters() -> None:
+        def it_has_structural_depth_parameters() -> None:
             model = ScoreTransformer(
                 make_config()
             )
 
-            assert not any(
-                "depth" in name.lower()
-                for name, _ in model.named_parameters()
+            assert any(
+                "depth_embedding"
+                in name
+                for name, _
+                in model.named_parameters()
+            )
+
+        def it_defaults_to_unknown_depth() -> None:
+            model = ScoreTransformer(
+                make_config()
+            )
+
+            model.eval()
+
+            x_t = torch.tensor(
+                [
+                    [5, 6, 2],
+                ],
+                dtype=torch.long,
+            )
+
+            implicit = model(
+                x_t,
+                torch.tensor(0.5),
+            )
+
+            explicit = model(
+                x_t,
+                torch.tensor(0.5),
+                torch.full_like(
+                    x_t,
+                    UNKNOWN_DEPTH_ID,
+                ),
+            )
+
+            torch.testing.assert_close(
+                implicit,
+                explicit,
+            )
+
+        def it_accepts_known_depths() -> None:
+            model = ScoreTransformer(
+                make_config()
+            )
+
+            x_t = torch.tensor(
+                [
+                    [5, 6, 2],
+                ],
+                dtype=torch.long,
+            )
+
+            depths = torch.tensor(
+                [
+                    [0, 1, 0],
+                ],
+                dtype=torch.long,
+            )
+
+            output = model(
+                x_t,
+                torch.tensor(0.5),
+                depths,
+            )
+
+            assert output.shape == (
+                1,
+                3,
+                20,
             )
 
     def context_parameter_count() -> None:

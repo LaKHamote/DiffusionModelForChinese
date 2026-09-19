@@ -4,6 +4,10 @@ from collections.abc import Sequence
 import torch
 from torch import Tensor, nn
 
+from src.diffusion.schedule import (
+    LinearMaskSchedule,
+)
+
 
 class ScoreParameterizationError(ValueError):
     pass
@@ -15,6 +19,7 @@ class AbsorbingScoreModel(nn.Module):
         *,
         backbone: nn.Module,
         candidate_ids: Sequence[int],
+        schedule: LinearMaskSchedule | None = None,
     ) -> None:
         super().__init__()
 
@@ -54,8 +59,9 @@ class AbsorbingScoreModel(nn.Module):
                 "candidate_ids cannot be empty"
             )
 
-        if len(candidate_ids) != len(
-            set(candidate_ids)
+        if (
+            len(candidate_ids)
+            != len(set(candidate_ids))
         ):
             raise ScoreParameterizationError(
                 "candidate_ids contain duplicates"
@@ -73,7 +79,20 @@ class AbsorbingScoreModel(nn.Module):
                     "an invalid vocabulary id"
                 )
 
+        if schedule is None:
+            schedule = LinearMaskSchedule()
+
+        if not isinstance(
+            schedule,
+            LinearMaskSchedule,
+        ):
+            raise ScoreParameterizationError(
+                "schedule must be a "
+                "LinearMaskSchedule"
+            )
+
         self.backbone = backbone
+        self.schedule = schedule
         self.candidate_count = len(
             candidate_ids
         )
@@ -92,7 +111,9 @@ class AbsorbingScoreModel(nn.Module):
         return self.backbone.config
 
     @property
-    def candidate_ids(self) -> tuple[int, ...]:
+    def candidate_ids(
+        self,
+    ) -> tuple[int, ...]:
         return tuple(
             self._candidate_ids.tolist()
         )
@@ -101,6 +122,7 @@ class AbsorbingScoreModel(nn.Module):
         self,
         x_t: Tensor,
         t: Tensor,
+        depth_ids: Tensor | None = None,
     ) -> Tensor:
         time = self._normalize_time(
             t,
@@ -108,17 +130,31 @@ class AbsorbingScoreModel(nn.Module):
             device=x_t.device,
         )
 
-        raw_log_scores = self.backbone(
-            x_t,
-            time,
-        )
+        if depth_ids is None:
+            raw_log_scores = (
+                self.backbone(
+                    x_t,
+                    time,
+                )
+            )
+        else:
+            raw_log_scores = (
+                self.backbone(
+                    x_t,
+                    time,
+                    depth_ids,
+                )
+            )
 
         expected_shape = (
             *x_t.shape,
             self.config.vocab_size,
         )
 
-        if raw_log_scores.shape != expected_shape:
+        if (
+            raw_log_scores.shape
+            != expected_shape
+        ):
             raise ScoreParameterizationError(
                 "backbone returned an invalid shape"
             )
@@ -132,9 +168,43 @@ class AbsorbingScoreModel(nn.Module):
                 "backbone returned non-finite values"
             )
 
+        mask_probability = (
+            self.schedule
+            .mask_probability(
+                time
+            )
+        )
+
+        keep_probability = (
+            self.schedule
+            .keep_probability(
+                time
+            )
+        )
+
+        if torch.any(
+            mask_probability <= 0
+        ):
+            raise ScoreParameterizationError(
+                "score parameterization requires "
+                "positive mask probability"
+            )
+
+        if torch.any(
+            keep_probability <= 0
+        ):
+            raise ScoreParameterizationError(
+                "score parameterization requires "
+                "positive keep probability"
+            )
+
         log_ratio = (
-            torch.log1p(-time)
-            - torch.log(time)
+            torch.log(
+                keep_probability
+            )
+            - torch.log(
+                mask_probability
+            )
         )
 
         base_log_score = (
@@ -151,7 +221,9 @@ class AbsorbingScoreModel(nn.Module):
                 None,
                 None,
             ].to(
-                dtype=raw_log_scores.dtype
+                dtype=(
+                    raw_log_scores.dtype
+                )
             )
         )
 
@@ -207,11 +279,11 @@ class AbsorbingScoreModel(nn.Module):
 
         if torch.any(
             (t <= 0)
-            | (t >= 1)
+            | (t > 1)
         ):
             raise ScoreParameterizationError(
                 "score parameterization "
-                "requires 0 < t < 1"
+                "requires 0 < t <= 1"
             )
 
         return t

@@ -4,7 +4,13 @@ from dataclasses import dataclass
 import torch
 from torch import Tensor, nn
 
-from src.models.time_embedding import SinusoidalTimeEmbedding
+from src.encoding.depths import (
+    DEPTH_VOCAB_SIZE,
+    UNKNOWN_DEPTH_ID,
+)
+from src.models.time_embedding import (
+    SinusoidalTimeEmbedding,
+)
 
 
 class TransformerError(ValueError):
@@ -33,14 +39,17 @@ class TransformerConfig:
             "ff_dim": self.ff_dim,
         }
 
-        for name, value in integer_fields.items():
+        for name, value in (
+            integer_fields.items()
+        ):
             if (
                 isinstance(value, bool)
                 or not isinstance(value, int)
                 or value <= 0
             ):
                 raise TransformerError(
-                    f"{name} must be a positive integer"
+                    f"{name} must be "
+                    "a positive integer"
                 )
 
         if (
@@ -50,37 +59,59 @@ class TransformerConfig:
             or self.pad_id >= self.vocab_size
         ):
             raise TransformerError(
-                "pad_id must be a valid vocabulary id"
+                "pad_id must be a valid "
+                "vocabulary id"
             )
 
-        if self.d_model % self.n_heads != 0:
+        if (
+            self.d_model
+            % self.n_heads
+            != 0
+        ):
             raise TransformerError(
-                "d_model must be divisible by n_heads"
+                "d_model must be divisible "
+                "by n_heads"
             )
 
         if self.d_model % 2 != 0:
             raise TransformerError(
-                "d_model must be even for time embedding"
+                "d_model must be even "
+                "for time embedding"
             )
 
         if (
             isinstance(self.dropout, bool)
-            or not isinstance(self.dropout, (int, float))
-            or not math.isfinite(self.dropout)
+            or not isinstance(
+                self.dropout,
+                (int, float),
+            )
+            or not math.isfinite(
+                self.dropout
+            )
             or not 0 <= self.dropout < 1
         ):
             raise TransformerError(
-                "dropout must satisfy 0 <= dropout < 1"
+                "dropout must satisfy "
+                "0 <= dropout < 1"
             )
 
         if (
-            isinstance(self.time_scale, bool)
-            or not isinstance(self.time_scale, (int, float))
-            or not math.isfinite(self.time_scale)
+            isinstance(
+                self.time_scale,
+                bool,
+            )
+            or not isinstance(
+                self.time_scale,
+                (int, float),
+            )
+            or not math.isfinite(
+                self.time_scale
+            )
             or self.time_scale <= 0
         ):
             raise TransformerError(
-                "time_scale must be finite and positive"
+                "time_scale must be finite "
+                "and positive"
             )
 
 
@@ -104,9 +135,16 @@ class ScoreTransformer(nn.Module):
             config.d_model,
         )
 
-        self.time_embedding = SinusoidalTimeEmbedding(
+        self.depth_embedding = nn.Embedding(
+            DEPTH_VOCAB_SIZE,
             config.d_model,
-            scale=config.time_scale,
+        )
+
+        self.time_embedding = (
+            SinusoidalTimeEmbedding(
+                config.d_model,
+                scale=config.time_scale,
+            )
         )
 
         self.time_mlp = nn.Sequential(
@@ -125,14 +163,18 @@ class ScoreTransformer(nn.Module):
             config.dropout
         )
 
-        encoder_layer = nn.TransformerEncoderLayer(
-            d_model=config.d_model,
-            nhead=config.n_heads,
-            dim_feedforward=config.ff_dim,
-            dropout=config.dropout,
-            activation="gelu",
-            batch_first=True,
-            norm_first=True,
+        encoder_layer = (
+            nn.TransformerEncoderLayer(
+                d_model=config.d_model,
+                nhead=config.n_heads,
+                dim_feedforward=(
+                    config.ff_dim
+                ),
+                dropout=config.dropout,
+                activation="gelu",
+                batch_first=True,
+                norm_first=True,
+            )
         )
 
         self.encoder = nn.TransformerEncoder(
@@ -153,6 +195,7 @@ class ScoreTransformer(nn.Module):
         self,
         x_t: Tensor,
         t: Tensor,
+        depth_ids: Tensor | None = None,
     ) -> Tensor:
         self._validate_inputs(
             x_t=x_t,
@@ -168,16 +211,28 @@ class ScoreTransformer(nn.Module):
             batch_size=batch_size,
         )
 
+        depth_ids = (
+            self._resolve_depth_ids(
+                x_t=x_t,
+                depth_ids=depth_ids,
+            )
+        )
+
         positions = torch.arange(
             sequence_length,
             device=x_t.device,
         )
 
         hidden = (
-            self.token_embedding(x_t)
+            self.token_embedding(
+                x_t
+            )
             + self.position_embedding(
                 positions
             )[None, :, :]
+            + self.depth_embedding(
+                depth_ids
+            )
         )
 
         time_condition = self.time_mlp(
@@ -190,7 +245,11 @@ class ScoreTransformer(nn.Module):
 
         hidden = (
             hidden
-            + time_condition[:, None, :]
+            + time_condition[
+                :,
+                None,
+                :,
+            ]
         )
 
         hidden = self.input_dropout(
@@ -198,17 +257,91 @@ class ScoreTransformer(nn.Module):
         )
 
         padding_mask = (
-            x_t == self.config.pad_id
+            x_t
+            == self.config.pad_id
         )
 
         hidden = self.encoder(
             hidden,
-            src_key_padding_mask=padding_mask,
+            src_key_padding_mask=(
+                padding_mask
+            ),
         )
 
         return self.output_projection(
             hidden
         )
+
+    def _resolve_depth_ids(
+        self,
+        *,
+        x_t: Tensor,
+        depth_ids: Tensor | None,
+    ) -> Tensor:
+        if depth_ids is None:
+            result = torch.full_like(
+                x_t,
+                UNKNOWN_DEPTH_ID,
+            )
+
+            return torch.where(
+                x_t
+                == self.config.pad_id,
+                torch.zeros_like(
+                    result
+                ),
+                result,
+            )
+
+        if (
+            not isinstance(
+                depth_ids,
+                Tensor,
+            )
+            or depth_ids.dtype
+            != torch.long
+            or depth_ids.shape
+            != x_t.shape
+        ):
+            raise TransformerError(
+                "depth_ids must be "
+                "torch.long with the same "
+                "shape as x_t"
+            )
+
+        if depth_ids.device != x_t.device:
+            raise TransformerError(
+                "depth_ids and x_t must "
+                "use the same device"
+            )
+
+        if torch.any(
+            (depth_ids < 0)
+            | (
+                depth_ids
+                >= DEPTH_VOCAB_SIZE
+            )
+        ):
+            raise TransformerError(
+                "depth_ids contain "
+                "invalid values"
+            )
+
+        padding = (
+            x_t
+            == self.config.pad_id
+        )
+
+        if torch.any(
+            padding
+            & (depth_ids != 0)
+        ):
+            raise TransformerError(
+                "PAD positions must "
+                "use depth 0"
+            )
+
+        return depth_ids
 
     def _batch_time(
         self,
@@ -223,10 +356,12 @@ class ScoreTransformer(nn.Module):
 
         if (
             t.ndim != 1
-            or t.shape[0] != batch_size
+            or t.shape[0]
+            != batch_size
         ):
             raise TransformerError(
-                "t must be scalar or have shape [batch]"
+                "t must be scalar or "
+                "have shape [batch]"
             )
 
         return t
@@ -237,7 +372,10 @@ class ScoreTransformer(nn.Module):
         x_t: Tensor,
         t: Tensor,
     ) -> None:
-        if not isinstance(x_t, Tensor):
+        if not isinstance(
+            x_t,
+            Tensor,
+        ):
             raise TransformerError(
                 "x_t must be a torch.Tensor"
             )
@@ -249,7 +387,8 @@ class ScoreTransformer(nn.Module):
 
         if x_t.ndim != 2:
             raise TransformerError(
-                "x_t must have shape [batch, sequence]"
+                "x_t must have shape "
+                "[batch, sequence]"
             )
 
         if (
@@ -257,7 +396,8 @@ class ScoreTransformer(nn.Module):
             or x_t.shape[1] == 0
         ):
             raise TransformerError(
-                "x_t cannot have empty dimensions"
+                "x_t cannot have "
+                "empty dimensions"
             )
 
         if (
@@ -265,16 +405,22 @@ class ScoreTransformer(nn.Module):
             > self.config.max_len
         ):
             raise TransformerError(
-                f"sequence length {x_t.shape[1]} "
-                f"exceeds max_len={self.config.max_len}"
+                f"sequence length "
+                f"{x_t.shape[1]} "
+                f"exceeds max_len="
+                f"{self.config.max_len}"
             )
 
         if torch.any(
             (x_t < 0)
-            | (x_t >= self.config.vocab_size)
+            | (
+                x_t
+                >= self.config.vocab_size
+            )
         ):
             raise TransformerError(
-                "x_t contains invalid token ids"
+                "x_t contains invalid "
+                "token ids"
             )
 
         if not isinstance(t, Tensor):
@@ -289,15 +435,21 @@ class ScoreTransformer(nn.Module):
 
         if t.device != x_t.device:
             raise TransformerError(
-                "t and x_t must be on the same device"
+                "t and x_t must be "
+                "on the same device"
             )
 
-        if not torch.all(torch.isfinite(t)):
+        if not torch.all(
+            torch.isfinite(t)
+        ):
             raise TransformerError(
                 "t must be finite"
             )
 
-        if torch.any((t < 0) | (t > 1)):
+        if torch.any(
+            (t < 0)
+            | (t > 1)
+        ):
             raise TransformerError(
                 "t must be in [0, 1]"
             )
@@ -308,6 +460,7 @@ def count_trainable_parameters(
 ) -> int:
     return sum(
         parameter.numel()
-        for parameter in model.parameters()
+        for parameter
+        in model.parameters()
         if parameter.requires_grad
     )

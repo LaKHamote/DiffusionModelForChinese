@@ -13,6 +13,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-describe>=3.2.0",
     "pytest-spec>=6.1.0",
+    "ruff>=0.16.7",
     "taskipy>=1.14.1",
 ]
 
@@ -20,7 +21,7 @@ dev = [
 pythonpath = ["."]
 testpaths = ["tests"]
 describe_prefixes = ["describe_", "context_"]
-addopts = "--spec"
+addopts = ["--spec", "--import-mode=importlib"]
 filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::UserWarning",

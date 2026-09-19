@@ -35,6 +35,7 @@ class FixedModel(nn.Module):
         self,
         x_t,
         t,
+        depth_ids: torch.Tensor | None = None,
     ):
         scores = torch.full(
             (

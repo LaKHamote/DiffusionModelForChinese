@@ -139,6 +139,10 @@ def main() -> None:
         vocabulary
     )
 
+    schedule = LinearMaskSchedule(
+        epsilon=config.time_epsilon
+    )
+
     backbone = ScoreTransformer(
         model_config
     )
@@ -146,6 +150,7 @@ def main() -> None:
     model = AbsorbingScoreModel(
         backbone=backbone,
         candidate_ids=candidate_ids,
+        schedule=schedule,
     ).to(device)
 
     print(
@@ -155,8 +160,6 @@ def main() -> None:
         f"parameters="
         f"{count_trainable_parameters(model):,}"
     )
-
-    schedule = LinearMaskSchedule()
 
     forward_process = MaskForwardProcess(
         schedule=schedule,

@@ -7,6 +7,9 @@ from src.data.records import GoldExample
 from src.diffusion.forward import MaskForwardProcess
 from src.diffusion.sampler import MaskReverseSampler
 from src.encoding.candidates import clean_candidate_ids
+from src.encoding.depths import (
+    noisy_depth_ids,
+)
 from src.encoding.vocabulary import ModelVocabulary
 from src.evaluation.metrics import (
     structural_match,
@@ -83,10 +86,16 @@ def inspect_reconstruction_examples(
     was_training = model.training
     model.eval()
 
+    depth_ids = noisy_depth_ids(
+        batch.depths,
+        noisy.masked_positions,
+    )
+
     try:
         log_scores = model(
             noisy.x_t,
             t,
+            depth_ids,
         )
     finally:
         model.train(

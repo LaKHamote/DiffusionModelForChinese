@@ -54,7 +54,10 @@ def describe_absorbing_score_model() -> None:
             )
 
             x_t = torch.full(
-                (4, 3),
+                (
+                    4,
+                    3,
+                ),
                 4,
                 dtype=torch.long,
             )
@@ -87,9 +90,16 @@ def describe_absorbing_score_model() -> None:
                 .sum(dim=-1)
             )
 
+            rate = 1.0 - 1e-4
+
             expected = (
-                (1.0 - times)
-                / times
+                (
+                    1.0
+                    - rate * times
+                )
+                / (
+                    rate * times
+                )
             )
 
             for row in range(
