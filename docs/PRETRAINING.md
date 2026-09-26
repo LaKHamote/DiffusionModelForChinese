@@ -84,9 +84,10 @@ Common options:
 
 * `--max-steps N` (omit to run until stopped — the corpus vastly exceeds any planned step budget);
 * `--resume CHECKPOINT` (e.g. `RUN_DIR/latest.pt`);
-* `--batch-size`, `--lr`, `--weight-decay`, `--max-grad-norm`;
+* `--batch-size` (default 96 — sized as a starting estimate for a 24GB L4 at the recommended config with bf16 AMP on; not yet empirically benchmarked, see § Status), `--lr`, `--weight-decay`, `--max-grad-norm`;
 * `--d-model`, `--n-heads`, `--n-layers`, `--ff-dim`, `--max-len`, `--dropout` (override the recommended config to try one of the other candidates in § Model configuration);
 * `--log-every`, `--checkpoint-every`, `--shuffle-buffer-size`, `--num-workers`;
+* `--amp` / `--no-amp` (default on — bf16 autocast, no grad scaler needed; supported on L4/A100, disable on older GPUs like T4 that lack fast bf16 tensor cores);
 * `--device auto|cpu|cuda`.
 
 `uv run python -m scripts.pretrain --help` for the full list.
@@ -120,7 +121,8 @@ done       corpus analysis, cleaning, frozen vocabulary
 done       streaming dataset (StreamingCharCorpus)
 done       training loop + checkpointing + resume
 done       scripts/pretrain.py CLI entrypoint
-pending    memory benchmark on the real 24GB GPU
+done       bf16 AMP (autocast, no grad scaler needed) via --amp/--no-amp
+pending    memory benchmark on the real 24GB GPU (L4) — confirm --batch-size 96 fits, tune up/down
 not built  Stage 2 entrypoint (init model from a pretraining checkpoint, train on the SWWC-BNF corpus)
 open       Traditional/Simplified Chinese handling (left mixed for now)
 ```

@@ -37,8 +37,13 @@ class PretrainTrainerConfig:
     shuffle_buffer_size: int = 10_000
     num_workers: int = 2
     loss_ema_decay: float = 0.99
+    amp_dtype: torch.dtype | None = None
 
     def __post_init__(self) -> None:
+        if self.amp_dtype is not None and self.amp_dtype != torch.bfloat16:
+            raise PretrainTrainerError(
+                "amp_dtype must be None or torch.bfloat16"
+            )
         if (
             isinstance(self.batch_size, bool)
             or not isinstance(self.batch_size, int)
@@ -196,6 +201,7 @@ def run_pretrain_training(
                 loss_fn=loss_fn,
                 generator=noise_generator,
                 max_grad_norm=config.max_grad_norm,
+                autocast_dtype=config.amp_dtype,
             )
 
             if scheduler is not None:

@@ -187,6 +187,45 @@ def describe_train_step() -> None:
                 in model.named_parameters()
             )
 
+    def context_amp_autocast() -> None:
+
+        def it_trains_under_bf16_autocast_on_cpu() -> None:
+            torch.manual_seed(42)
+
+            (
+                batch,
+                model,
+                forward_process,
+                loss_fn,
+            ) = make_components()
+
+            optimizer = torch.optim.AdamW(
+                model.parameters(),
+                lr=1e-3,
+            )
+
+            time_sampler = UniformTimeSampler(
+                epsilon=0.1,
+            )
+
+            generator = torch.Generator()
+            generator.manual_seed(42)
+
+            result = train_step(
+                model=model,
+                batch=batch,
+                optimizer=optimizer,
+                time_sampler=time_sampler,
+                forward_process=forward_process,
+                loss_fn=loss_fn,
+                generator=generator,
+                max_grad_norm=1.0,
+                autocast_dtype=torch.bfloat16,
+            )
+
+            assert result.loss > 0
+            assert result.grad_norm is not None
+
 
 def describe_eval_step() -> None:
 

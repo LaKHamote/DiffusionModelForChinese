@@ -41,7 +41,7 @@ def main() -> None:
     parser.add_argument("--max-len", type=int, default=512)
     parser.add_argument("--dropout", type=float, default=0.1)
 
-    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--batch-size", type=int, default=96)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--weight-decay", type=float, default=0.01)
     parser.add_argument("--max-grad-norm", type=float, default=1.0)
@@ -50,7 +50,17 @@ def main() -> None:
     parser.add_argument("--log-every", type=int, default=100)
     parser.add_argument("--checkpoint-every", type=int, default=1000)
     parser.add_argument("--shuffle-buffer-size", type=int, default=10_000)
-    parser.add_argument("--num-workers", type=int, default=2)
+    parser.add_argument("--num-workers", type=int, default=4)
+    parser.add_argument(
+        "--amp",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "bf16 mixed precision (autocast, no grad scaler needed). "
+            "Supported on L4/A100; disable with --no-amp on older GPUs "
+            "(e.g. T4) that lack fast bf16 tensor cores."
+        ),
+    )
 
     parser.add_argument(
         "--device", choices=("auto", "cpu", "cuda"), default="auto"
@@ -78,7 +88,7 @@ def main() -> None:
 
     print(
         f"device={device} vocab_size={len(vocab)} "
-        f"params={count_trainable_parameters(model):,}"
+        f"params={count_trainable_parameters(model):,} amp={args.amp}"
     )
 
     optimizer = torch.optim.AdamW(
@@ -103,6 +113,7 @@ def main() -> None:
         checkpoint_every=args.checkpoint_every,
         shuffle_buffer_size=args.shuffle_buffer_size,
         num_workers=args.num_workers,
+        amp_dtype=torch.bfloat16 if args.amp else None,
     )
 
     final_step = run_pretrain_training(

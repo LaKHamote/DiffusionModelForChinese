@@ -81,6 +81,7 @@ def train_step(
     loss_fn: AbsorbingScoreEntropyLoss,
     generator: torch.Generator | None = None,
     max_grad_norm: float | None = None,
+    autocast_dtype: torch.dtype | None = None,
 ) -> TrainStepResult:
     if max_grad_norm is not None:
         if (
@@ -110,17 +111,22 @@ def train_step(
         generator=generator,
     )
 
-    log_scores = model(
-        noisy.x_t,
-        t,
-    )
+    with torch.autocast(
+        device_type=batch.x0.device.type,
+        dtype=autocast_dtype,
+        enabled=autocast_dtype is not None,
+    ):
+        log_scores = model(
+            noisy.x_t,
+            t,
+        )
 
-    loss = loss_fn(
-        log_scores,
-        batch.x0,
-        noisy.masked_positions,
-        t,
-    )
+        loss = loss_fn(
+            log_scores,
+            batch.x0,
+            noisy.masked_positions,
+            t,
+        )
 
     if not torch.isfinite(loss):
         raise TrainingStepError(
