@@ -71,7 +71,10 @@ def evaluate_known_length_generation(
 
         tokens = tuple(vocabulary.decode(sample.x0[row][active].tolist()))
 
-        analysis = analyze_structure(tokens)
+        analysis = analyze_structure(
+            tokens,
+            domain=vocabulary.domain,
+        )
 
         if not analysis.supported_valid:
             continue

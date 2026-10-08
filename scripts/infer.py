@@ -5,9 +5,9 @@ from pathlib import Path
 
 import torch
 
-from src.data.dataset import load_gold_dataset
 from src.diffusion.sampler import MaskReverseSampler
 from src.diffusion.schedule import LinearMaskSchedule
+from src.domain import DomainKind
 from src.encoding.candidates import clean_candidate_ids
 from src.encoding.vocabulary import ModelVocabulary
 from src.inference.complete import (
@@ -33,9 +33,6 @@ from src.training.config import (
     ExperimentConfig,
     load_experiment_config,
 )
-from src.training.trainer import (
-    total_optimizer_steps,
-)
 
 
 @dataclass(frozen=True)
@@ -50,7 +47,10 @@ class Runtime:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=("Interactive-style inference for SWWC diffusion checkpoints.")
+        description=(
+            "Interactive-style inference for structural "
+            "diffusion checkpoints."
+        )
     )
 
     parser.add_argument(
@@ -62,6 +62,19 @@ def main() -> None:
         "--config",
         type=Path,
         default=None,
+    )
+
+    parser.add_argument(
+        "--domain",
+        choices=tuple(
+            domain.value
+            for domain in DomainKind
+        ),
+        default=None,
+        help=(
+            "Assert the domain stored by the "
+            "checkpoint."
+        ),
     )
 
     parser.add_argument(
@@ -81,7 +94,10 @@ def main() -> None:
 
     complete_parser = subparsers.add_parser(
         "complete",
-        help=("Complete a partially masked SWWC sequence."),
+        help=(
+            "Complete a partially masked "
+            "structural sequence."
+        ),
     )
 
     complete_parser.add_argument(
@@ -168,9 +184,19 @@ def main() -> None:
         checkpoint=args.checkpoint,
         config_path=args.config,
         requested_device=args.device,
+        requested_domain=(
+            None
+            if args.domain is None
+            else DomainKind(args.domain)
+        ),
     )
 
-    print(f"checkpoint={args.checkpoint} epoch={runtime.epoch} device={runtime.device}")
+    print(
+        f"checkpoint={args.checkpoint} "
+        f"epoch={runtime.epoch} "
+        f"domain={runtime.vocabulary.domain.value} "
+        f"device={runtime.device}"
+    )
 
     if args.command == "complete":
         _run_complete(
@@ -389,6 +415,7 @@ def _load_runtime(
     checkpoint: Path,
     config_path: Path | None,
     requested_device: str | None,
+    requested_domain: DomainKind | None,
 ) -> Runtime:
     if not checkpoint.is_file():
         raise FileNotFoundError(checkpoint)
@@ -399,15 +426,47 @@ def _load_runtime(
     if not config_path.is_file():
         raise FileNotFoundError(config_path)
 
-    config = load_experiment_config(config_path)
-
-    device = _resolve_device(
-        requested_device if requested_device is not None else config.run.device
+    config = load_experiment_config(
+        config_path,
+        allow_legacy_swwc=True,
     )
 
-    vocabulary = checkpoint_vocabulary(checkpoint)
+    vocabulary = checkpoint_vocabulary(
+        checkpoint
+    )
 
-    candidate_ids = clean_candidate_ids(vocabulary)
+    if config.domain is not vocabulary.domain:
+        raise RuntimeError(
+            "config domain does not match "
+            "checkpoint domain: "
+            f"config={config.domain.value!r}, "
+            f"checkpoint={vocabulary.domain.value!r}"
+        )
+
+    if (
+        requested_domain is not None
+        and requested_domain is not vocabulary.domain
+    ):
+        raise RuntimeError(
+            "requested domain does not match "
+            "checkpoint domain: "
+            f"requested={requested_domain.value!r}, "
+            f"checkpoint={vocabulary.domain.value!r}"
+        )
+
+    device = _resolve_device(
+        requested_device
+        if requested_device is not None
+        else config.run.device
+    )
+
+    candidate_ids = clean_candidate_ids(
+        vocabulary
+    )
+
+    schedule = LinearMaskSchedule(
+        epsilon=config.time_epsilon
+    )
 
     model_config = config.model.build(
         vocab_size=len(vocabulary),
@@ -419,32 +478,14 @@ def _load_runtime(
     model = AbsorbingScoreModel(
         backbone=backbone,
         candidate_ids=candidate_ids,
+        schedule=schedule,
     ).to(device)
-
-    train_examples = load_gold_dataset(config.data.train_path)
-
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=(config.optimizer.learning_rate),
-        weight_decay=(config.optimizer.weight_decay),
-    )
-
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer,
-        T_max=(
-            total_optimizer_steps(
-                example_count=len(train_examples),
-                config=(config.trainer),
-            )
-        ),
-    )
 
     loaded = load_checkpoint(
         checkpoint,
         model=model,
-        optimizer=optimizer,
-        scheduler=scheduler,
         vocabulary=vocabulary,
+        restore_training_state=False,
         restore_rng=False,
         map_location=device,
     )
@@ -458,7 +499,10 @@ def _load_runtime(
     if loaded.evaluation_config != config.evaluation:
         raise RuntimeError("checkpoint evaluation configuration mismatch")
 
-    schedule = LinearMaskSchedule()
+    if loaded.time_epsilon != config.time_epsilon:
+        raise RuntimeError(
+            "checkpoint diffusion epsilon mismatch"
+        )
 
     sampler = MaskReverseSampler(
         schedule=schedule,

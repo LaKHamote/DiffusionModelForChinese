@@ -88,3 +88,319 @@ def describe_structure_analysis() -> None:
             assert not result.supported_valid
             assert not result.canonical_valid
             assert result.operators == ()
+
+
+def describe_swpc_structure_analysis() -> None:
+    from src.domain import DomainKind
+
+    def context_valid_expression() -> None:
+
+        def it_accepts_a_directional_binary_layout() -> None:
+            result = analyze_structure(
+                (
+                    "TB",
+                    "/",
+                    "<",
+                    "Pf",
+                    ",",
+                    "Ok",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert (
+                result.supported_valid
+            )
+
+            assert (
+                result.canonical_valid
+            )
+
+            assert (
+                result.operators
+                == (
+                    "TB",
+                )
+            )
+
+        def it_accepts_atomic_swpc_leaf_types() -> None:
+            result = analyze_structure(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "Tp↓",
+                    ",",
+                    "Cc_4",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert (
+                result.supported_valid
+            )
+
+            assert (
+                result.operators
+                == (
+                    "LR",
+                )
+            )
+
+    def context_recursive_expression() -> None:
+
+        def it_collects_every_layout_node() -> None:
+            result = analyze_structure(
+                (
+                    "TB",
+                    "‡",
+                    "<",
+                    "LR",
+                    "/",
+                    "<",
+                    "Ss",
+                    ",",
+                    "Ss",
+                    ">",
+                    ",",
+                    "Ns",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert (
+                result.supported_valid
+            )
+
+            assert (
+                result.operators
+                == (
+                    "TB",
+                    "LR",
+                )
+            )
+
+    def context_invalid_expression() -> None:
+
+        def it_rejects_a_malformed_leaf() -> None:
+            result = analyze_structure(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "Ee",
+                    ",",
+                    "p",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert not (
+                result.supported_valid
+            )
+
+            assert not (
+                result.canonical_valid
+            )
+
+            assert (
+                result.operators
+                == ()
+            )
+
+        def it_rejects_missing_end() -> None:
+            result = analyze_structure(
+                (
+                    "Gl",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert not (
+                result.supported_valid
+            )
+
+        def it_rejects_model_specials_inside_structure() -> None:
+            result = analyze_structure(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "MASK",
+                    ",",
+                    "Aa",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert not (
+                result.supported_valid
+            )
+
+
+def describe_swpc_structure_analysis() -> None:
+    from src.domain import DomainKind
+
+    def context_valid_expression() -> None:
+
+        def it_accepts_a_directional_binary_layout() -> None:
+            result = analyze_structure(
+                (
+                    "TB",
+                    "/",
+                    "<",
+                    "Pf",
+                    ",",
+                    "Ok",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert (
+                result.supported_valid
+            )
+
+            assert (
+                result.canonical_valid
+            )
+
+            assert (
+                result.operators
+                == (
+                    "TB",
+                )
+            )
+
+        def it_accepts_atomic_swpc_leaf_types() -> None:
+            result = analyze_structure(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "Tp↓",
+                    ",",
+                    "Cc_4",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert (
+                result.supported_valid
+            )
+
+            assert (
+                result.operators
+                == (
+                    "LR",
+                )
+            )
+
+    def context_recursive_expression() -> None:
+
+        def it_collects_every_layout_node() -> None:
+            result = analyze_structure(
+                (
+                    "TB",
+                    "‡",
+                    "<",
+                    "LR",
+                    "/",
+                    "<",
+                    "Ss",
+                    ",",
+                    "Ss",
+                    ">",
+                    ",",
+                    "Ns",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert (
+                result.supported_valid
+            )
+
+            assert (
+                result.operators
+                == (
+                    "TB",
+                    "LR",
+                )
+            )
+
+    def context_invalid_expression() -> None:
+
+        def it_rejects_a_malformed_leaf() -> None:
+            result = analyze_structure(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "Ee",
+                    ",",
+                    "p",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert not (
+                result.supported_valid
+            )
+
+            assert not (
+                result.canonical_valid
+            )
+
+            assert (
+                result.operators
+                == ()
+            )
+
+        def it_rejects_missing_end() -> None:
+            result = analyze_structure(
+                (
+                    "Gl",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert not (
+                result.supported_valid
+            )
+
+        def it_rejects_model_specials_inside_structure() -> None:
+            result = analyze_structure(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "MASK",
+                    ",",
+                    "Aa",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert not (
+                result.supported_valid
+            )

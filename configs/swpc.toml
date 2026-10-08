@@ -1,0 +1,45 @@
+domain = "swpc"
+
+[data]
+train_path = "data/processed/swpc_v1/train.jsonl"
+valid_path = "data/processed/swpc_v1/valid.jsonl"
+test_path = "data/processed/swpc_v1/test.jsonl"
+vocabulary_scope = "corpus"
+primitive_matrix_path = "data/swpc/primitive_matrix.csv"
+
+[model]
+max_len = 26
+d_model = 128
+n_heads = 4
+n_layers = 4
+ff_dim = 512
+dropout = 0.1
+time_scale = 1000.0
+
+[training]
+epochs = 3
+batch_size = 32
+shuffle_seed = 42
+noise_seed = 42
+max_grad_norm = 1.0
+
+[optimizer]
+learning_rate = 0.0003
+weight_decay = 0.01
+
+[diffusion]
+epsilon = 0.0001
+
+[checkpoint]
+generation_interval = 1
+generation_steps = 50
+generation_batch_size = 64
+
+[evaluation]
+times = [0.2, 0.5, 0.8]
+seed = 42
+
+[run]
+directory = "runs/swpc-dev"
+seed = 42
+device = "auto"

@@ -181,7 +181,10 @@ def complete_sequence(
 
     predicted_tokens = tuple(vocabulary.decode(prediction_ids.tolist()))
 
-    analysis = analyze_structure(predicted_tokens)
+    analysis = analyze_structure(
+        predicted_tokens,
+        domain=vocabulary.domain,
+    )
 
     mask_indices = masked_positions.nonzero(as_tuple=False).flatten().tolist()
 

@@ -133,3 +133,69 @@ def describe_evaluation_metrics() -> None:
                     "END",
                 )
             )
+
+
+def describe_swpc_evaluation_metrics() -> None:
+    from src.domain import DomainKind
+
+    def context_structural_match() -> None:
+
+        def it_compares_swpc_structure_without_leaf_identity() -> None:
+            reference = (
+                "TB",
+                "/",
+                "<",
+                "Aa",
+                ",",
+                "Ab",
+                ">",
+                "END",
+            )
+
+            prediction = (
+                "TB",
+                "/",
+                "<",
+                "Ac",
+                ",",
+                "Ad",
+                ">",
+                "END",
+            )
+
+            assert structural_match(
+                reference,
+                prediction,
+                domain=DomainKind.SWPC,
+            )
+
+    def context_structural_validity() -> None:
+
+        def it_uses_the_swpc_parser() -> None:
+            assert structurally_valid(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "Tp↓",
+                    ",",
+                    "Cc_4",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )
+
+            assert not structurally_valid(
+                (
+                    "LR",
+                    "/",
+                    "<",
+                    "Aa",
+                    ",",
+                    "bad",
+                    ">",
+                    "END",
+                ),
+                domain=DomainKind.SWPC,
+            )

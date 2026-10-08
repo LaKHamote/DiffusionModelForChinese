@@ -2,6 +2,7 @@ import torch
 from torch import nn
 
 from src.diffusion.sampler import MaskReverseSampler
+from src.domain import DomainKind
 from src.diffusion.schedule import LinearMaskSchedule
 from src.encoding.candidates import clean_candidate_ids
 from src.encoding.vocabulary import ModelVocabulary
@@ -160,3 +161,121 @@ def KnownLengthGenerationResultFields():
     )
 
     return tuple(field.name for field in fields(KnownLengthGenerationResult))
+
+
+def describe_swpc_known_length_generation() -> None:
+
+    def context_oracle_model() -> None:
+
+        def it_generates_a_valid_swpc_expression() -> None:
+            vocabulary = ModelVocabulary(
+                domain=DomainKind.SWPC,
+                content_tokens=(
+                    "Pf",
+                    "Ok",
+                ),
+            )
+
+            encoded = vocabulary.encode(
+                (
+                    "TB",
+                    "/",
+                    "<",
+                    "Pf",
+                    ",",
+                    "Ok",
+                    ">",
+                    "END",
+                )
+            )
+
+            target = torch.tensor(
+                [
+                    encoded
+                ]
+                * 8,
+                dtype=torch.long,
+            )
+
+            attention_mask = (
+                torch.ones_like(
+                    target,
+                    dtype=torch.bool,
+                )
+            )
+
+            sampler = MaskReverseSampler(
+                schedule=(
+                    LinearMaskSchedule()
+                ),
+                vocab_size=len(
+                    vocabulary
+                ),
+                candidate_ids=(
+                    clean_candidate_ids(
+                        vocabulary
+                    )
+                ),
+                mask_id=(
+                    vocabulary.mask_id
+                ),
+                pad_id=(
+                    vocabulary.pad_id
+                ),
+            )
+
+            result = (
+                evaluate_known_length_generation(
+                    model=OracleModel(
+                        target=target,
+                        vocab_size=len(
+                            vocabulary
+                        ),
+                    ),
+                    attention_mask=(
+                        attention_mask
+                    ),
+                    vocabulary=(
+                        vocabulary
+                    ),
+                    sampler=sampler,
+                    config=(
+                        KnownLengthGenerationConfig(
+                            steps=50,
+                            seed=42,
+                        )
+                    ),
+                )
+            )
+
+            assert (
+                result.sample_count
+                == 8
+            )
+
+            assert (
+                result.valid_count
+                == 8
+            )
+
+            assert (
+                result.structural_validity
+                == 1.0
+            )
+
+            # Compatibility field: SWPC currently has
+            # no narrower canonical subset.
+            assert (
+                result.canonical_valid_count
+                == 8
+            )
+
+            assert (
+                result.operator_counts
+                == (
+                    (
+                        "TB",
+                        8,
+                    ),
+                )
+            )

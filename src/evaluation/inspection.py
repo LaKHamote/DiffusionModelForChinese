@@ -139,9 +139,15 @@ def inspect_reconstruction_examples(
                     structural_match(
                         gold_tokens,
                         predicted_tokens,
+                        domain=vocabulary.domain,
                     )
                 ),
-                structurally_valid=(structurally_valid(predicted_tokens)),
+                structurally_valid=(
+                    structurally_valid(
+                        predicted_tokens,
+                        domain=vocabulary.domain,
+                    )
+                ),
             )
         )
 
@@ -188,7 +194,10 @@ def inspect_generation_examples(
 
         predicted_tokens = tuple(vocabulary.decode(sample.x0[row][active].tolist()))
 
-        analysis = analyze_structure(predicted_tokens)
+        analysis = analyze_structure(
+            predicted_tokens,
+            domain=vocabulary.domain,
+        )
 
         results.append(
             GenerationExample(

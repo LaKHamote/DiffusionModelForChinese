@@ -95,7 +95,13 @@ def save_checkpoint(
         "evaluation_config": asdict(evaluation_config),
         "time_epsilon": float(time_epsilon),
         "vocabulary": {
+            "domain": vocabulary.domain.value,
             "operators": vocabulary.operators,
+            "direction_markers": vocabulary.direction_markers,
+            "delimiters": vocabulary.delimiters,
+            "content_tokens": vocabulary.content_tokens,
+            # Kept for compatibility with the original
+            # SWWC checkpoint schema.
             "morphemes": vocabulary.morphemes,
             "tokens": vocabulary.tokens,
             "fingerprint": vocabulary_fingerprint(vocabulary),
@@ -126,6 +132,7 @@ def load_checkpoint(
     scheduler: LRScheduler | None = None,
     vocabulary: ModelVocabulary | None = None,
     noise_generator: torch.Generator | None = None,
+    restore_training_state: bool = True,
     restore_rng: bool = True,
     map_location: str | torch.device = "cpu",
 ) -> LoadedCheckpoint:
@@ -183,19 +190,32 @@ def load_checkpoint(
         strict=True,
     )
 
-    if optimizer is not None:
-        optimizer.load_state_dict(payload["optimizer_state"])
+    if restore_training_state:
+        if optimizer is not None:
+            optimizer.load_state_dict(
+                payload["optimizer_state"]
+            )
 
-    checkpoint_scheduler = payload["scheduler_state"]
+        checkpoint_scheduler = payload[
+            "scheduler_state"
+        ]
 
-    if scheduler is not None:
-        if checkpoint_scheduler is None:
-            raise CheckpointError("current run has a scheduler but checkpoint does not")
+        if scheduler is not None:
+            if checkpoint_scheduler is None:
+                raise CheckpointError(
+                    "current run has a scheduler but "
+                    "checkpoint does not"
+                )
 
-        scheduler.load_state_dict(checkpoint_scheduler)
+            scheduler.load_state_dict(
+                checkpoint_scheduler
+            )
 
-    elif checkpoint_scheduler is not None:
-        raise CheckpointError("checkpoint contains scheduler state but no scheduler was provided")
+        elif checkpoint_scheduler is not None:
+            raise CheckpointError(
+                "checkpoint contains scheduler state "
+                "but no scheduler was provided"
+            )
 
     if restore_rng:
         _restore_rng(
@@ -246,13 +266,94 @@ def checkpoint_vocabulary(
 
     data = payload["vocabulary"]
 
-    vocabulary = ModelVocabulary(
-        morphemes=tuple(data["morphemes"]),
-        operators=tuple(data["operators"]),
+    if not isinstance(
+        data,
+        dict,
+    ):
+        raise CheckpointError(
+            "invalid checkpoint vocabulary"
+        )
+
+    # Checkpoints created before domain-aware vocabularies
+    # did not store a domain. They are SWWC by definition.
+    domain = data.get(
+        "domain",
+        "swwc",
     )
 
-    if vocabulary_fingerprint(vocabulary) != data["fingerprint"]:
-        raise CheckpointError("checkpoint vocabulary fingerprint is corrupted")
+    if "content_tokens" in data:
+        content_tokens = tuple(
+            data["content_tokens"]
+        )
+    elif "morphemes" in data:
+        content_tokens = tuple(
+            data["morphemes"]
+        )
+    else:
+        raise CheckpointError(
+            "checkpoint vocabulary has no "
+            "content token inventory"
+        )
+
+    direction_data = data.get(
+        "direction_markers"
+    )
+
+    delimiter_data = data.get(
+        "delimiters"
+    )
+
+    direction_markers = (
+        None
+        if direction_data is None
+        else tuple(direction_data)
+    )
+
+    delimiters = (
+        None
+        if delimiter_data is None
+        else tuple(delimiter_data)
+    )
+
+    try:
+        vocabulary = ModelVocabulary(
+            domain=domain,
+            content_tokens=content_tokens,
+            operators=tuple(
+                data["operators"]
+            ),
+            direction_markers=direction_markers,
+            delimiters=delimiters,
+        )
+    except (
+        KeyError,
+        TypeError,
+        ValueError,
+    ) as error:
+        raise CheckpointError(
+            "cannot reconstruct checkpoint vocabulary"
+        ) from error
+
+    if tuple(
+        vocabulary.tokens
+    ) != tuple(
+        data["tokens"]
+    ):
+        raise CheckpointError(
+            "checkpoint vocabulary token ordering "
+            "is corrupted"
+        )
+
+    if (
+        vocabulary_fingerprint(
+            vocabulary
+        )
+        != data["fingerprint"]
+    ):
+        raise CheckpointError(
+            "checkpoint vocabulary fingerprint "
+            "is corrupted"
+        )
 
     return vocabulary
 

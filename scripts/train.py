@@ -6,7 +6,8 @@ from typing import Sequence
 import torch
 
 from src.data.dataset import load_gold_dataset
-from src.data.morphemes import build_morpheme_inventory
+from src.domain import DomainKind
+from src.data.vocabulary import build_domain_vocabulary
 from src.data.records import GoldExample
 from src.diffusion.forward import MaskForwardProcess
 from src.diffusion.sampler import MaskReverseSampler
@@ -53,11 +54,28 @@ from src.training.trainer import (
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train SWWC discrete diffusion.")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Train structural discrete diffusion."
+        )
+    )
 
     parser.add_argument(
         "config",
         type=Path,
+    )
+
+    parser.add_argument(
+        "--domain",
+        choices=tuple(
+            domain.value
+            for domain in DomainKind
+        ),
+        default=None,
+        help=(
+            "Assert the experiment domain declared "
+            "by the configuration file."
+        ),
     )
 
     parser.add_argument(
@@ -79,27 +97,55 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    config = load_experiment_config(args.config)
+    config = load_experiment_config(
+        args.config
+    )
 
-    device = _resolve_device(config.run.device)
+    if args.domain is not None:
+        requested_domain = DomainKind(
+            args.domain
+        )
+
+        if requested_domain is not config.domain:
+            parser.error(
+                "--domain "
+                f"{requested_domain.value!r} "
+                "does not match config domain "
+                f"{config.domain.value!r}"
+            )
+
+    device = _resolve_device(
+        config.run.device
+    )
 
     _seed_global(config.run.seed)
 
-    train_examples = load_gold_dataset(config.data.train_path)
+    train_examples = load_gold_dataset(
+        config.data.train_path,
+        domain=config.domain,
+    )
 
-    valid_examples = load_gold_dataset(config.data.valid_path)
+    valid_examples = load_gold_dataset(
+        config.data.valid_path,
+        domain=config.domain,
+    )
 
-    test_examples = load_gold_dataset(config.data.test_path)
+    test_examples = load_gold_dataset(
+        config.data.test_path,
+        domain=config.domain,
+    )
 
-    morphemes = build_morpheme_inventory(
+    vocabulary = build_domain_vocabulary(
         (
             *train_examples,
             *valid_examples,
             *test_examples,
-        )
+        ),
+        domain=config.domain,
+        primitive_matrix_path=(
+            config.data.primitive_matrix_path
+        ),
     )
-
-    vocabulary = ModelVocabulary(morphemes=morphemes)
 
     candidate_ids = clean_candidate_ids(vocabulary)
 
@@ -504,11 +550,26 @@ def _print_preflight(
     parameter_count: int,
     optimizer_steps: int,
 ) -> None:
-    print(f"device={device}")
+    print(
+        f"domain={config.domain.value}"
+    )
 
-    print(f"examples={train_count}/{valid_count}/{test_count}")
+    print(
+        f"device={device}"
+    )
 
-    print(f"morphemes={len(vocabulary.morphemes)} vocab={len(vocabulary)}")
+    print(
+        f"examples="
+        f"{train_count}/"
+        f"{valid_count}/"
+        f"{test_count}"
+    )
+
+    print(
+        f"content_tokens="
+        f"{len(vocabulary.content_tokens)} "
+        f"vocab={len(vocabulary)}"
+    )
 
     print(f"parameters={parameter_count:,} ({parameter_count / 1_000_000:.2f}M)")
 

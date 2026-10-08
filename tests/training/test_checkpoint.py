@@ -199,6 +199,85 @@ def describe_checkpoint() -> None:
                     loaded_parameter,
                 )
 
+    def context_inference_load() -> None:
+
+        def it_loads_without_restoring_training_state(
+            tmp_path,
+        ) -> None:
+            path = tmp_path / "checkpoint.pt"
+
+            (
+                vocabulary,
+                model_config,
+                saved_model,
+                _,
+                _,
+                _,
+            ) = save_test_checkpoint(
+                path
+            )
+
+            new_model = ScoreTransformer(
+                model_config
+            )
+
+            loaded = load_checkpoint(
+                path,
+                model=new_model,
+                vocabulary=vocabulary,
+                restore_training_state=False,
+                restore_rng=False,
+            )
+
+            assert loaded.epoch == 1
+
+            for (
+                saved_parameter,
+                loaded_parameter,
+            ) in zip(
+                saved_model.parameters(),
+                new_model.parameters(),
+                strict=True,
+            ):
+                torch.testing.assert_close(
+                    saved_parameter,
+                    loaded_parameter,
+                )
+
+        def it_keeps_scheduler_restore_strict_by_default(
+            tmp_path,
+        ) -> None:
+            path = tmp_path / "checkpoint.pt"
+
+            (
+                vocabulary,
+                model_config,
+                _,
+                _,
+                _,
+                _,
+            ) = save_test_checkpoint(
+                path
+            )
+
+            model = ScoreTransformer(
+                model_config
+            )
+
+            with pytest.raises(
+                CheckpointError,
+                match=(
+                    "checkpoint contains scheduler "
+                    "state but no scheduler was provided"
+                ),
+            ):
+                load_checkpoint(
+                    path,
+                    model=model,
+                    vocabulary=vocabulary,
+                    restore_rng=False,
+                )
+
     def context_vocabulary() -> None:
 
         def it_can_reconstruct_the_exact_vocabulary(

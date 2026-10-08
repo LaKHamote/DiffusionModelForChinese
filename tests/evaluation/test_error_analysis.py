@@ -185,3 +185,45 @@ def describe_reconstruction_error_breakdown() -> None:
                     (("朋",),),
                     morphemes=tuple(MORPHEMES),
                 )
+
+
+def describe_swpc_error_classification() -> None:
+    from src.domain import DomainKind
+    from src.encoding.vocabulary import ModelVocabulary
+
+    def context_swpc_vocabulary() -> None:
+
+        def it_distinguishes_structure_from_content() -> None:
+            vocabulary = ModelVocabulary(
+                domain=DomainKind.SWPC,
+                content_tokens=(
+                    "Aa",
+                    "Tp↓",
+                    "Cc_4",
+                ),
+            )
+
+            assert classify_gold_token(
+                "TB",
+                vocabulary=vocabulary,
+            ) == "operator"
+
+            assert classify_gold_token(
+                "/",
+                vocabulary=vocabulary,
+            ) == "direction"
+
+            assert classify_gold_token(
+                "<",
+                vocabulary=vocabulary,
+            ) == "delimiter"
+
+            assert classify_gold_token(
+                "Aa",
+                vocabulary=vocabulary,
+            ) == "content"
+
+            assert classify_gold_token(
+                "Cc_4",
+                vocabulary=vocabulary,
+            ) == "content"

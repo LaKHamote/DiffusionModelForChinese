@@ -1,6 +1,7 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from src.domain import DomainKind
 from src.evaluation.metrics import MetricError, sequence_signature
 
 
@@ -55,6 +56,7 @@ def observe_structure(
     *,
     tokens: Sequence[str],
     depths: Sequence[int],
+    domain: DomainKind | str = DomainKind.SWWC,
 ) -> StructureObservation:
     if not tokens:
         raise StructuralGeneralizationError("tokens cannot be empty")
@@ -63,9 +65,14 @@ def observe_structure(
         raise StructuralGeneralizationError("tokens and depths must have the same length")
 
     try:
-        signature = sequence_signature(tokens)
+        signature = sequence_signature(
+            tokens,
+            domain=domain,
+        )
     except MetricError as error:
-        raise StructuralGeneralizationError("invalid SWWC sequence") from error
+        raise StructuralGeneralizationError(
+            "invalid structural sequence"
+        ) from error
 
     operators, edges = _operator_structure(signature)
 

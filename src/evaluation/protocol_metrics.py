@@ -5,6 +5,7 @@ import torch
 from torch import Tensor
 from torch.nn.functional import cosine_similarity
 
+from src.domain import DomainKind
 from src.evaluation.metrics import (
     sequence_exact_match,
 )
@@ -121,6 +122,8 @@ def trap_detection_rate(
 
 def structural_validity_rate(
     predictions: Sequence[Sequence[str]],
+    *,
+    domain: DomainKind | str = DomainKind.SWWC,
 ) -> ProtocolRate:
     if not predictions:
         raise ProtocolMetricError("predictions cannot be empty")
@@ -128,7 +131,10 @@ def structural_validity_rate(
     correct = 0
 
     for prediction in predictions:
-        analysis = analyze_structure(tuple(prediction))
+        analysis = analyze_structure(
+            tuple(prediction),
+            domain=domain,
+        )
 
         correct += int(analysis.canonical_valid)
 

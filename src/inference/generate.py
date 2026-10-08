@@ -99,7 +99,10 @@ def generate_known_length(
     for row in range(samples):
         tokens = tuple(vocabulary.decode(reverse.x0[row].tolist()))
 
-        analysis = analyze_structure(tokens)
+        analysis = analyze_structure(
+            tokens,
+            domain=vocabulary.domain,
+        )
 
         generated.append(
             GeneratedExpression(

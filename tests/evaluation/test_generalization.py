@@ -234,3 +234,62 @@ def describe_structural_generalization() -> None:
 
             assert novelty.novel_composition
             assert novelty.structurally_novel
+
+
+def describe_swpc_structural_generalization() -> None:
+    from src.domain import DomainKind
+
+    def context_nested_layout() -> None:
+
+        def it_observes_swpc_operator_composition() -> None:
+            tokens = (
+                "TB",
+                "/",
+                "<",
+                "LR",
+                "/",
+                "<",
+                "Aa",
+                ",",
+                "Ab",
+                ">",
+                ",",
+                "Ac",
+                ">",
+                "END",
+            )
+
+            token_depths = (
+                0,
+                0,
+                0,
+                1,
+                1,
+                1,
+                2,
+                1,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+            )
+
+            observation = observe_structure(
+                tokens=tokens,
+                depths=token_depths,
+                domain=DomainKind.SWPC,
+            )
+
+            assert observation.max_depth == 2
+            assert observation.operators == (
+                "TB",
+                "LR",
+            )
+            assert observation.operator_edges == (
+                (
+                    "TB",
+                    "LR",
+                ),
+            )

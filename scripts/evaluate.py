@@ -10,6 +10,7 @@ from torch import nn
 
 from src.data.dataset import load_gold_dataset
 from src.data.records import GoldExample
+from src.domain import DomainKind
 from src.diffusion.forward import MaskForwardProcess
 from src.diffusion.sampler import MaskReverseSampler
 from src.diffusion.schedule import LinearMaskSchedule
@@ -63,9 +64,6 @@ from src.training.config import (
     ExperimentConfig,
     load_experiment_config,
 )
-from src.training.trainer import (
-    total_optimizer_steps,
-)
 
 
 @dataclass(frozen=True)
@@ -106,7 +104,10 @@ class GenerationResult:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description=("Evaluate SWWC-Diffusion with Stage 9 metrics and separate diagnostics.")
+        description=(
+            "Evaluate structural discrete diffusion "
+            "with protocol metrics and diagnostics."
+        )
     )
 
     parser.add_argument(
@@ -118,6 +119,19 @@ def main() -> None:
         "--config",
         type=Path,
         default=None,
+    )
+
+    parser.add_argument(
+        "--domain",
+        choices=tuple(
+            domain.value
+            for domain in DomainKind
+        ),
+        default=None,
+        help=(
+            "Assert the domain stored by the "
+            "checkpoint."
+        ),
     )
 
     parser.add_argument(
@@ -175,9 +189,41 @@ def main() -> None:
     if not config_path.is_file():
         raise FileNotFoundError(f"could not find run config: {config_path}")
 
-    config = load_experiment_config(config_path)
+    config = load_experiment_config(
+        config_path,
+        allow_legacy_swwc=True,
+    )
 
-    device = _resolve_device(args.device if args.device is not None else config.run.device)
+    vocabulary = checkpoint_vocabulary(
+        args.checkpoint
+    )
+
+    if config.domain is not vocabulary.domain:
+        raise RuntimeError(
+            "config domain does not match "
+            "checkpoint domain: "
+            f"config={config.domain.value!r}, "
+            f"checkpoint={vocabulary.domain.value!r}"
+        )
+
+    if args.domain is not None:
+        requested_domain = DomainKind(
+            args.domain
+        )
+
+        if requested_domain is not vocabulary.domain:
+            parser.error(
+                "--domain "
+                f"{requested_domain.value!r} "
+                "does not match checkpoint domain "
+                f"{vocabulary.domain.value!r}"
+            )
+
+    device = _resolve_device(
+        args.device
+        if args.device is not None
+        else config.run.device
+    )
 
     batch_size = (
         args.batch_size
@@ -197,9 +243,9 @@ def main() -> None:
     if generation_steps <= 0:
         raise ValueError("--generation-steps must be positive")
 
-    vocabulary = checkpoint_vocabulary(args.checkpoint)
-
-    candidate_ids = clean_candidate_ids(vocabulary)
+    candidate_ids = clean_candidate_ids(
+        vocabulary
+    )
 
     schedule = LinearMaskSchedule(epsilon=config.time_epsilon)
 
@@ -214,35 +260,44 @@ def main() -> None:
         schedule=schedule,
     ).to(device)
 
-    train_examples = load_gold_dataset(config.data.train_path)
-
-    training_profile = _build_training_profile(train_examples)
-
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=(config.optimizer.learning_rate),
-        weight_decay=(config.optimizer.weight_decay),
+    train_examples = load_gold_dataset(
+        config.data.train_path,
+        domain=config.domain,
     )
 
-    optimizer_steps = total_optimizer_steps(
-        example_count=len(train_examples),
-        config=config.trainer,
-    )
-
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer,
-        T_max=optimizer_steps,
+    training_profile = _build_training_profile(
+        train_examples,
+        domain=config.domain,
     )
 
     loaded = load_checkpoint(
         args.checkpoint,
         model=model,
-        optimizer=optimizer,
-        scheduler=scheduler,
         vocabulary=vocabulary,
+        restore_training_state=False,
         restore_rng=False,
         map_location=device,
     )
+
+    if loaded.model_config != model_config:
+        raise RuntimeError(
+            "checkpoint model configuration mismatch"
+        )
+
+    if loaded.trainer_config != config.trainer:
+        raise RuntimeError(
+            "checkpoint trainer configuration mismatch"
+        )
+
+    if loaded.evaluation_config != config.evaluation:
+        raise RuntimeError(
+            "checkpoint evaluation configuration mismatch"
+        )
+
+    if loaded.time_epsilon != config.time_epsilon:
+        raise RuntimeError(
+            "checkpoint diffusion epsilon mismatch"
+        )
 
     model.eval()
 
@@ -261,7 +316,10 @@ def main() -> None:
         sampling_epsilon=(config.time_epsilon),
     )
 
-    print("SWWC-DIFFUSION — STAGE 9 EVALUATION")
+    print(
+        "STRUCTURAL DIFFUSION EVALUATION "
+        f"— {config.domain.value.upper()}"
+    )
 
     print(f"checkpoint={args.checkpoint}")
 
@@ -273,7 +331,12 @@ def main() -> None:
         f"{loaded.history.best_valid_loss:.4f}"
     )
 
-    print(f"device={device} vocab={len(vocabulary)} morphemes={len(vocabulary.morphemes)}")
+    print(
+        f"device={device} "
+        f"vocab={len(vocabulary)} "
+        f"content_tokens="
+        f"{len(vocabulary.content_tokens)}"
+    )
 
     print(f"parameters={count_trainable_parameters(model):,}")
 
@@ -288,7 +351,10 @@ def main() -> None:
         splits.append(
             (
                 "VALID",
-                load_gold_dataset(config.data.valid_path),
+                load_gold_dataset(
+                    config.data.valid_path,
+                    domain=config.domain,
+                ),
             )
         )
 
@@ -299,7 +365,10 @@ def main() -> None:
         splits.append(
             (
                 "TEST",
-                load_gold_dataset(config.data.test_path),
+                load_gold_dataset(
+                    config.data.test_path,
+                    domain=config.domain,
+                ),
             )
         )
 
@@ -322,12 +391,15 @@ def main() -> None:
 
 def _build_training_profile(
     examples: Sequence[GoldExample],
+    *,
+    domain: DomainKind,
 ) -> TrainingStructureProfile:
     return build_training_structure_profile(
         tuple(
             observe_structure(
                 tokens=(example.sequence.tokens),
                 depths=(example.sequence.depths),
+                domain=domain,
             )
             for example in examples
         )
@@ -354,6 +426,7 @@ def _evaluate_split(
     novelty = _novel_flags(
         examples,
         training_profile,
+        domain=config.domain,
     )
 
     sg_candidates = sum(novelty)
@@ -389,7 +462,15 @@ def _evaluate_split(
         device=device,
     )
 
-    print("\nOFFICIAL STAGE 9")
+    if config.domain is DomainKind.SWWC:
+        print(
+            "\nOFFICIAL STAGE 9"
+        )
+    else:
+        print(
+            "\nSWWC-ALIGNED STRUCTURAL "
+            "METRICS — SWPC"
+        )
 
     print("\nSA — Structural Accuracy")
 
@@ -444,12 +525,26 @@ def _evaluate_split(
         f"{_status(generation.svr.rate, 0.95)}"
     )
 
-    print(
-        "operationalization="
-        "canonical SWWC validity after "
-        "all-MASK reverse diffusion with "
-        "known target length"
-    )
+    if config.domain is DomainKind.SWWC:
+        print(
+            "operationalization="
+            "canonical SWWC validity after "
+            "all-MASK reverse diffusion with "
+            "known target length"
+        )
+    else:
+        print(
+            "operationalization="
+            "SWPC grammar validity after "
+            "all-MASK reverse diffusion with "
+            "known target length"
+        )
+        print(
+            "canonical_note="
+            "SWPC v1 has no narrower canonical "
+            "subset; compatibility canonical "
+            "values equal supported validity"
+        )
 
     print("\nTDR — Trap Detection Rate")
 
@@ -471,6 +566,7 @@ def _evaluate_split(
     _print_generation_diagnostics(
         generation=generation,
         steps=generation_steps,
+        domain=config.domain,
     )
 
     if example_count > 0:
@@ -619,6 +715,7 @@ def _print_generation_diagnostics(
     *,
     generation: GenerationResult,
     steps: int,
+    domain: DomainKind,
 ) -> None:
     parse_invalid = generation.svr.total - generation.supported_valid.correct
 
@@ -667,6 +764,13 @@ def _print_generation_diagnostics(
 
     for operator, count in generation.operator_counts:
         print(f"{operator:<13} {count:>6} {count / operator_nodes:>9.3f}")
+
+    if domain is DomainKind.SWPC:
+        print(
+            f"operator_nodes={operator_nodes} "
+            "canonical_operator_subset=N/A"
+        )
+        return
 
     noncanonical = tuple(
         (
@@ -850,9 +954,13 @@ def _evaluate_paired_level(
             structure_matches = structural_match(
                 gold,
                 prediction,
+                domain=vocabulary.domain,
             )
 
-            analysis = analyze_structure(prediction)
+            analysis = analyze_structure(
+                prediction,
+                domain=vocabulary.domain,
+            )
 
             structural_correct += int(structure_matches)
 
@@ -893,7 +1001,7 @@ def _evaluate_paired_level(
     breakdown = reconstruction_error_breakdown(
         references,
         predictions,
-        morphemes=(vocabulary.morphemes),
+        vocabulary=vocabulary,
     )
 
     return PairedLevelResult(
@@ -914,6 +1022,8 @@ def _evaluate_paired_level(
 def _novel_flags(
     examples: Sequence[GoldExample],
     profile: TrainingStructureProfile,
+    *,
+    domain: DomainKind,
 ) -> tuple[bool, ...]:
     flags = []
 
@@ -921,6 +1031,7 @@ def _novel_flags(
         observation = observe_structure(
             tokens=(example.sequence.tokens),
             depths=(example.sequence.depths),
+            domain=domain,
         )
 
         novelty = classify_structural_novelty(

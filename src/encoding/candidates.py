@@ -9,7 +9,11 @@ def clean_candidate_ids(
         *vocabulary.operator_ids,
         *vocabulary.direction_ids,
         *vocabulary.delimiter_ids,
-        *vocabulary.morpheme_ids,
+        *vocabulary.content_ids,
     }
 
-    return tuple(sorted(candidate_ids))
+    return tuple(
+        sorted(
+            candidate_ids
+        )
+    )

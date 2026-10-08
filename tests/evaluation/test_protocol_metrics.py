@@ -240,3 +240,42 @@ def describe_semantic_similarity() -> None:
                         )
                     ),
                 )
+
+
+def describe_swpc_structural_validity_rate() -> None:
+    from src.domain import DomainKind
+
+    def context_generated_expressions() -> None:
+
+        def it_scores_swpc_grammar_validity() -> None:
+            predictions = (
+                (
+                    "TB",
+                    "/",
+                    "<",
+                    "Aa",
+                    ",",
+                    "Ab",
+                    ">",
+                    "END",
+                ),
+                (
+                    "TB",
+                    "/",
+                    "<",
+                    "Aa",
+                    ",",
+                    "bad",
+                    ">",
+                    "END",
+                ),
+            )
+
+            result = structural_validity_rate(
+                predictions,
+                domain=DomainKind.SWPC,
+            )
+
+            assert result.correct == 1
+            assert result.total == 2
+            assert result.rate == 0.5
