@@ -4,7 +4,12 @@ from src.data.dataset import load_gold_dataset
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_ROOT = PROJECT_ROOT / "data" / "processed"
+DATA_ROOT = (
+    PROJECT_ROOT
+    / "data"
+    / "processed"
+    / "swwc"
+)
 
 EXPECTED_SIZES = {
     "train": 2400,
