@@ -1,0 +1,37 @@
+{"source_split": "train", "source_line": 526, "error": "expected '>' at position 4, got '<'", "record": {"hanzi_id": 3896, "char": "㗊", "freq": 0.0, "tokens": ["TB", "/", "<", "", "<", "LR", "/", "<", "Kf", ",", "Kf", ">", ",", "LR", "/", "<", "Kf", ",", "K", ">", ">", ",", "Kf", ">", "END"], "depths": [0, 0, 0, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 2, 2, 3, 2, 3, 2, 1, 0, 1, 0, 0]}}
+{"source_split": "train", "source_line": 2513, "error": "root.1: invalid SWPC leaf 'w'", "record": {"hanzi_id": 2761, "char": "认", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "w", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}}
+{"source_split": "train", "source_line": 2516, "error": "root.1.1: invalid SWPC leaf 'p'", "record": {"hanzi_id": 3014, "char": "沧", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "TB", "/", "<", "Wb", ",", "p", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}}
+{"source_split": "train", "source_line": 2636, "error": "trailing tokens after complete expression: ('/', '<', 'LR', '‡', '<', 'Oc', ',', 'Vq', '>', ',', 'Oy', '>')", "record": {"hanzi_id": 3196, "char": "熟", "freq": 0.0, "tokens": ["TB‡", "/", "<", "LR", "‡", "<", "Oc", ",", "Vq", ">", ",", "Oy", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}}
+{"source_split": "train", "source_line": 2839, "error": "expected '>' at position 8, got '<'", "record": {"hanzi_id": 789, "char": "境", "freq": 0.0393, "tokens": ["LR", "/", "<", "Ff", ",", "TMB", "<", "", "<", "Uu", ">", ",", "Jf", ",", "Qx", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 2, 2, 3, 2, 1, 2, 1, 2, 1, 0, 0]}}
+{"source_split": "train", "source_line": 3049, "error": "root.1: invalid SWPC leaf 'k'", "record": {"hanzi_id": 2926, "char": "冲", "freq": 0.0, "tokens": ["LR", "/", "<", "Uw", ",", "k", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}}
+{"source_split": "valid", "source_line": 134, "error": "root.1.1: invalid SWPC leaf 'o'", "record": {"hanzi_id": 3026, "char": "淡", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "TB", "/", "<", "Oo", ",", "o", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}}
+{"source_split": "valid", "source_line": 270, "error": "root.1.1: invalid SWPC leaf 'f'", "record": {"hanzi_id": 3606, "char": "陛", "freq": 0.0, "tokens": ["LR", "/", "<", "Bf", ",", "TB", "/", "<", "LR", "/", "<", "Xx", ",", "Xf", ">", ",", "f", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}}
+{"source_split": "test", "source_line": 122, "error": "root.1: invalid SWPC leaf 'p'", "record": {"hanzi_id": 2264, "char": "脓", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "p", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}}
+{"source_split": "test", "source_line": 157, "error": "root.5: invalid SWPC leaf 'GZ'", "record": {"hanzi_id": 2514, "char": "僵", "freq": 0.0, "tokens": ["HC", "<", "Wd", ",", "Gz", ",", "Ll", ",", "Gz", ",", "Ll", ",", "GZ", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0]}}
+
+
+"TB",
+"/",
+"<",
+    "",
+    "<",
+        "LR",
+        "/",
+        "<",
+            "Kf",
+            ",",
+            "Kf",
+        ">",
+        ",",
+        "LR",
+        "/",
+        "<",
+            "Kf",
+            ",",
+            "K",
+        ">",
+    ">",
+    ",",
+    "Kf",
+">",
+"END"

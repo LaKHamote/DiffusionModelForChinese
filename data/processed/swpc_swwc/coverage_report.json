@@ -1,0 +1,23 @@
+{
+  "swwc_records": 3000,
+  "swpc_records": 3767,
+  "swpc_unique_keys": 3728,
+  "complete_records": 2934,
+  "incomplete_records": 66,
+  "complete_by_split": {
+    "train": 2351,
+    "valid": 290,
+    "test": 293
+  },
+  "incomplete_by_split": {
+    "train": 49,
+    "valid": 10,
+    "test": 7
+  },
+  "missing_unique_characters": 24,
+  "missing_unique_morphemes": 26,
+  "character_occurrences": 5288,
+  "matched_character_occurrences": 5222,
+  "multichar_morphemes_unique": 114,
+  "characters_with_multiple_swpc_records_used": 27
+}

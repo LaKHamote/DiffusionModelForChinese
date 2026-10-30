@@ -1,0 +1,587 @@
+[
+  {
+    "morpheme": "制",
+    "occurrences": 16,
+    "representations": [
+      [
+        "LR",
+        "‡",
+        "<",
+        "Rm",
+        ",",
+        "Je",
+        ">",
+        "END"
+      ],
+      [
+        "Rm",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "那",
+    "occurrences": 13,
+    "representations": [
+      [
+        "LR",
+        "‡",
+        "<",
+        "Ng",
+        ",",
+        "Bf",
+        ">",
+        "END"
+      ],
+      [
+        "Ng",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "量",
+    "occurrences": 13,
+    "representations": [
+      [
+        "TB",
+        "/",
+        "<",
+        "Jf",
+        ",",
+        "Js",
+        ">",
+        "END"
+      ],
+      [
+        "TMB",
+        "/",
+        "<",
+        "Jj",
+        ",",
+        "Gz",
+        ",",
+        "Js",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "当",
+    "occurrences": 11,
+    "representations": [
+      [
+        "Iv",
+        "END"
+      ],
+      [
+        "Si",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "经",
+    "occurrences": 11,
+    "representations": [
+      [
+        "LR",
+        "/",
+        "<",
+        "Xf",
+        ",",
+        "Cf",
+        ">",
+        "END"
+      ],
+      [
+        "Xz",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "去",
+    "occurrences": 10,
+    "representations": [
+      [
+        "Fc",
+        "END"
+      ],
+      [
+        "TB",
+        "/",
+        "<",
+        "Ff",
+        ",",
+        "Cv",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "小",
+    "occurrences": 8,
+    "representations": [
+      [
+        "Ih",
+        "END"
+      ],
+      [
+        "Li",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "总",
+    "occurrences": 7,
+    "representations": [
+      [
+        "Is",
+        "END"
+      ],
+      [
+        "Zo",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "食",
+    "occurrences": 4,
+    "representations": [
+      [
+        "Hq",
+        "END"
+      ],
+      [
+        "TB",
+        "/",
+        "<",
+        "Wz",
+        ",",
+        "Yv",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "断",
+    "occurrences": 4,
+    "representations": [
+      [
+        "LR",
+        "/",
+        "<",
+        "On",
+        ",",
+        "Sr",
+        ">",
+        "END"
+      ],
+      [
+        "On",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "易",
+    "occurrences": 4,
+    "representations": [
+      [
+        "Sn",
+        "END"
+      ],
+      [
+        "TB",
+        "/",
+        "<",
+        "Jj",
+        ",",
+        "Tq",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "格",
+    "occurrences": 4,
+    "representations": [
+      [
+        "LR",
+        "/",
+        "<",
+        "Ss",
+        ",",
+        "TB",
+        "/",
+        "<",
+        "To",
+        ",",
+        "Kf",
+        ">",
+        ">",
+        "END"
+      ],
+      [
+        "LR",
+        "/",
+        "<",
+        "Ss",
+        ",",
+        "Tk",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "算",
+    "occurrences": 4,
+    "representations": [
+      [
+        "TB",
+        "/",
+        "<",
+        "Tp↓",
+        ",",
+        "Vj",
+        ">",
+        "END"
+      ],
+      [
+        "Vj",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "段",
+    "occurrences": 3,
+    "representations": [
+      [
+        "LR",
+        "/",
+        "<",
+        "Wk",
+        ",",
+        "Mv",
+        ">",
+        "END"
+      ],
+      [
+        "Wk",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "世",
+    "occurrences": 2,
+    "representations": [
+      [
+        "An",
+        "END"
+      ],
+      [
+        "Zx",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "帝",
+    "occurrences": 2,
+    "representations": [
+      [
+        "TB",
+        "/",
+        "<",
+        "Us",
+        ",",
+        "Mi",
+        ">",
+        "END"
+      ],
+      [
+        "Us",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "查",
+    "occurrences": 2,
+    "representations": [
+      [
+        "Sj",
+        "END"
+      ],
+      [
+        "TB",
+        "/",
+        "<",
+        "Ss",
+        ",",
+        "Sj",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "宣",
+    "occurrences": 2,
+    "representations": [
+      [
+        "Kp",
+        "END"
+      ],
+      [
+        "TMB",
+        "/",
+        "<",
+        "Pf",
+        ",",
+        "Gz",
+        ",",
+        "Jg",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "责",
+    "occurrences": 2,
+    "representations": [
+      [
+        "TB",
+        "/",
+        "<",
+        "Gt",
+        ",",
+        "Mj",
+        ">",
+        "END"
+      ],
+      [
+        "TB",
+        "‡",
+        "<",
+        "Dp",
+        ",",
+        "Mj",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "摆",
+    "occurrences": 2,
+    "representations": [
+      [
+        "LR",
+        "/",
+        "<",
+        "Rs",
+        ",",
+        "Lj",
+        ">",
+        "END"
+      ],
+      [
+        "LR",
+        "/",
+        "<",
+        "Rs",
+        ",",
+        "TB",
+        "/",
+        "<",
+        "Lk",
+        ",",
+        "Fc",
+        ">",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "简",
+    "occurrences": 2,
+    "representations": [
+      [
+        "TB",
+        "/",
+        "<",
+        "Tp↓",
+        ",",
+        "ET",
+        "<",
+        "Uy",
+        ",",
+        "Jj",
+        ">",
+        ">",
+        "END"
+      ],
+      [
+        "TMB",
+        "/",
+        "<",
+        "Tp↓",
+        ",",
+        "Uy",
+        ",",
+        "Jj",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "你",
+    "occurrences": 2,
+    "representations": [
+      [
+        "LR",
+        "/",
+        "<",
+        "Wd",
+        ",",
+        "Qs",
+        ">",
+        "END"
+      ],
+      [
+        "Qs",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "童",
+    "occurrences": 1,
+    "representations": [
+      [
+        "Hu",
+        "END"
+      ],
+      [
+        "TB",
+        "/",
+        "<",
+        "Uu",
+        ",",
+        "Js",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "景",
+    "occurrences": 1,
+    "representations": [
+      [
+        "TB",
+        "/",
+        "<",
+        "Jj",
+        ",",
+        "Yj",
+        ">",
+        "END"
+      ],
+      [
+        "TB",
+        "/",
+        "<",
+        "Jj",
+        ",",
+        "Yk",
+        ">",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "卖",
+    "occurrences": 1,
+    "representations": [
+      [
+        "Ji",
+        "END"
+      ],
+      [
+        "Zm",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "弱",
+    "occurrences": 1,
+    "representations": [
+      [
+        "LR",
+        "/",
+        "<",
+        "TB",
+        "/",
+        "<",
+        "Xt",
+        ",",
+        "Ys",
+        ">",
+        ",",
+        "TB",
+        "/",
+        "<",
+        "Xt",
+        ",",
+        "Ys",
+        ">",
+        ">",
+        "END"
+      ],
+      [
+        "Xu",
+        "END"
+      ],
+      [
+        "Zu",
+        "END"
+      ]
+    ]
+  },
+  {
+    "morpheme": "卷",
+    "occurrences": 1,
+    "representations": [
+      [
+        "Lu",
+        "END"
+      ],
+      [
+        "TB",
+        "/",
+        "<",
+        "Lw",
+        ",",
+        "Nc",
+        ">",
+        "END"
+      ]
+    ]
+  }
+]

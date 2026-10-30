@@ -1,0 +1,67 @@
+{
+  "domain": "swpc_swwc",
+  "selection_policy": "lexicographic_swpc_tokens",
+  "total": 2934,
+  "statistics": {
+    "mseq_occurrences": 140,
+    "ambiguous_character_occurrences": 143
+  },
+  "splits": {
+    "train": {
+      "count": 2351,
+      "min": 2,
+      "p50": 14,
+      "p90": 25,
+      "p95": 26,
+      "p99": 33,
+      "max": 48,
+      "max_depth": 5,
+      "above_30": 61,
+      "above_64": 0,
+      "above_128": 0,
+      "above_256": 0
+    },
+    "valid": {
+      "count": 290,
+      "min": 2,
+      "p50": 14,
+      "p90": 20,
+      "p95": 26,
+      "p99": 29,
+      "max": 32,
+      "max_depth": 4,
+      "above_30": 1,
+      "above_64": 0,
+      "above_128": 0,
+      "above_256": 0
+    },
+    "test": {
+      "count": 293,
+      "min": 2,
+      "p50": 14,
+      "p90": 25,
+      "p95": 26,
+      "p99": 32,
+      "max": 44,
+      "max_depth": 4,
+      "above_30": 7,
+      "above_64": 0,
+      "above_128": 0,
+      "above_256": 0
+    }
+  },
+  "overall": {
+    "count": 2934,
+    "min": 2,
+    "p50": 14,
+    "p90": 25,
+    "p95": 26,
+    "p99": 32,
+    "max": 48,
+    "max_depth": 5,
+    "above_30": 69,
+    "above_64": 0,
+    "above_128": 0,
+    "above_256": 0
+  }
+}
