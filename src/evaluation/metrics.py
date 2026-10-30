@@ -1,3 +1,5 @@
+"""Métricas estruturais dos domínios SWWC, SWPC e SWPC-SWWC."""
+
 from collections.abc import Sequence
 
 from src.domain import DomainKind
@@ -11,15 +13,15 @@ from src.evaluation.signatures import (
 )
 from src.swwc.parser import (
     ParseError as SwwcParseError,
-)
-from src.swwc.parser import (
     parse as parse_swwc,
 )
 from src.swpc.parser import (
     ParseError as SwpcParseError,
-)
-from src.swpc.parser import (
     parse as parse_swpc,
+)
+from src.swpc_swwc.parser import (
+    ParseError as CombinedParseError,
+    parse as parse_combined,
 )
 
 
@@ -31,10 +33,7 @@ def sequence_exact_match(
     reference: Sequence[str],
     prediction: Sequence[str],
 ) -> bool:
-    return (
-        tuple(reference)
-        == tuple(prediction)
-    )
+    return tuple(reference) == tuple(prediction)
 
 
 def sequence_signature(
@@ -59,17 +58,9 @@ def sequence_signature(
             "END cannot appear inside the structure"
         )
 
-    forbidden = (
-        set(MODEL_SPECIAL_TOKENS)
-        - {
-            END_TOKEN,
-        }
-    )
+    forbidden = set(MODEL_SPECIAL_TOKENS) - {END_TOKEN}
 
-    invalid = (
-        set(tokens[:-1])
-        & forbidden
-    )
+    invalid = set(tokens[:-1]) & forbidden
 
     if invalid:
         raise MetricError(
@@ -78,37 +69,35 @@ def sequence_signature(
         )
 
     try:
-        resolved_domain = DomainKind(
-            domain
-        )
-    except (
-        TypeError,
-        ValueError,
-    ) as error:
+        resolved_domain = DomainKind(domain)
+    except (TypeError, ValueError) as error:
         raise MetricError(
             f"unsupported domain {domain!r}"
         ) from error
 
     try:
         if resolved_domain is DomainKind.SWWC:
-            expression = parse_swwc(
-                tokens[:-1]
-            )
+            expression = parse_swwc(tokens[:-1])
+
+        elif resolved_domain is DomainKind.SWPC:
+            expression = parse_swpc(tokens[:-1])
+
+        elif resolved_domain is DomainKind.SWPC_SWWC:
+            expression = parse_combined(tokens[:-1])
+
         else:
-            expression = parse_swpc(
-                tokens[:-1]
+            raise MetricError(
+                f"unsupported domain {resolved_domain!r}"
             )
+
     except (
         SwwcParseError,
         SwpcParseError,
+        CombinedParseError,
     ) as error:
-        raise MetricError(
-            str(error)
-        ) from error
+        raise MetricError(str(error)) from error
 
-    return structural_signature(
-        expression
-    )
+    return structural_signature(expression)
 
 
 def structural_match(
@@ -118,11 +107,9 @@ def structural_match(
     domain: DomainKind | str = DomainKind.SWWC,
 ) -> bool:
     try:
-        reference_signature = (
-            sequence_signature(
-                reference,
-                domain=domain,
-            )
+        reference_signature = sequence_signature(
+            reference,
+            domain=domain,
         )
     except MetricError as error:
         raise MetricError(
@@ -131,19 +118,14 @@ def structural_match(
         ) from error
 
     try:
-        prediction_signature = (
-            sequence_signature(
-                prediction,
-                domain=domain,
-            )
+        prediction_signature = sequence_signature(
+            prediction,
+            domain=domain,
         )
     except MetricError:
         return False
 
-    return (
-        reference_signature
-        == prediction_signature
-    )
+    return reference_signature == prediction_signature
 
 
 def structurally_valid(

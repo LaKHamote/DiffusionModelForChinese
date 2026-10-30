@@ -28,7 +28,10 @@ from src.evaluation.generalization import (
     observe_structure,
 )
 from src.evaluation.generation import (
+    HierarchicalCompositionCounts,
     KnownLengthGenerationConfig,
+    classify_combined_operators,
+    operator_depth,
     evaluate_known_length_generation,
 )
 from src.evaluation.inspection import (
@@ -54,7 +57,11 @@ from src.models.transformer import (
     ScoreTransformer,
     count_trainable_parameters,
 )
-from src.swwc.symbols import CANONICAL_OPERATORS
+from src.swpc_swwc.parser import parse as parse_combined
+from src.swwc.symbols import (
+    CANONICAL_OPERATORS,
+    SUPPORTED_OPERATORS as SWWC_OPERATORS,
+)
 from src.training.batch import build_training_batch
 from src.training.checkpoint import (
     checkpoint_vocabulary,
@@ -79,6 +86,16 @@ class ReconstructionExample:
 
 
 @dataclass(frozen=True)
+class MseqDiagnostics:
+    gold: int
+    masked: int
+    recovered: int
+    false_positive: int
+    words_with_mseq: int
+    words_exact: int
+
+
+@dataclass(frozen=True)
 class PairedLevelResult:
     time: float
     sa: ProtocolRate
@@ -91,6 +108,7 @@ class PairedLevelResult:
     canonical_valid_rate: float
     error_breakdown: ReconstructionErrorBreakdown
     error_examples: tuple[ReconstructionExample, ...]
+    mseq_diagnostics: MseqDiagnostics | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +118,8 @@ class GenerationResult:
     supported_only: int
     operator_counts: tuple[tuple[str, int], ...]
     clipped_reveal_probabilities: int
+    hierarchical: HierarchicalCompositionCounts | None = None
+    operator_depth_counts: tuple[tuple[int, int], ...] = ()
 
 
 def main() -> None:
@@ -463,14 +483,13 @@ def _evaluate_split(
     )
 
     if config.domain is DomainKind.SWWC:
-        print(
-            "\nOFFICIAL STAGE 9"
-        )
-    else:
-        print(
-            "\nSWWC-ALIGNED STRUCTURAL "
-            "METRICS — SWPC"
-        )
+        print("\nOFFICIAL STAGE 9 — SWWC")
+
+    elif config.domain is DomainKind.SWPC:
+        print("\nSWWC-ALIGNED STRUCTURAL METRICS — SWPC")
+
+    elif config.domain is DomainKind.SWPC_SWWC:
+        print("\nCOMBINED STRUCTURAL METRICS — SWPC-SWWC")
 
     print("\nSA — Structural Accuracy")
 
@@ -532,7 +551,8 @@ def _evaluate_split(
             "all-MASK reverse diffusion with "
             "known target length"
         )
-    else:
+
+    elif config.domain is DomainKind.SWPC:
         print(
             "operationalization="
             "SWPC grammar validity after "
@@ -544,6 +564,20 @@ def _evaluate_split(
             "SWPC v1 has no narrower canonical "
             "subset; compatibility canonical "
             "values equal supported validity"
+        )
+
+    elif config.domain is DomainKind.SWPC_SWWC:
+        print(
+            "operationalization="
+            "canonical combined SWPC-SWWC validity "
+            "after all-MASK reverse diffusion "
+            "with known target length"
+        )
+        print(
+            "canonical_note="
+            "SWPC operators and MSEQ are neutral; "
+            "only noncanonical SWWC operators "
+            "affect canonical validity"
         )
 
     print("\nTDR — Trap Detection Rate")
@@ -561,7 +595,21 @@ def _evaluate_split(
 
     print("\nDIAGNOSTICS")
 
+    if config.domain is DomainKind.SWPC_SWWC:
+        _print_hierarchical_composition(
+            examples=examples,
+            generation=generation,
+        )
+
+        _print_operator_depth_comparison(
+            examples=examples,
+            generation=generation,
+        )
+
     _print_reconstruction_diagnostics(paired_results)
+
+    if config.domain is DomainKind.SWPC_SWWC:
+        _print_mseq_diagnostics(paired_results)
 
     _print_generation_diagnostics(
         generation=generation,
@@ -778,7 +826,10 @@ def _print_generation_diagnostics(
             count,
         )
         for operator, count in generation.operator_counts
-        if operator not in CANONICAL_OPERATORS
+        if (
+            operator in SWWC_OPERATORS
+            and operator not in CANONICAL_OPERATORS
+        )
     )
 
     noncanonical_nodes = sum(count for _, count in noncanonical)
@@ -791,6 +842,43 @@ def _print_generation_diagnostics(
         print(f"noncanonical={description}")
     else:
         print("noncanonical=none")
+
+
+def _print_mseq_diagnostics(
+    results: Sequence[PairedLevelResult],
+) -> None:
+    print("\nMSEQ RECONSTRUCTION DIAGNOSTICS")
+    print(
+        "time  gold  masked  recovered  "
+        "false_positive  word_exact"
+    )
+
+    for result in results:
+        stats = result.mseq_diagnostics
+
+        if stats is None:
+            continue
+
+        recovery = (
+            f"{stats.recovered}/{stats.masked}"
+            if stats.masked
+            else "N/A"
+        )
+
+        exact = (
+            f"{stats.words_exact}/{stats.words_with_mseq}"
+            if stats.words_with_mseq
+            else "N/A"
+        )
+
+        print(
+            f"{result.time:4.1f}  "
+            f"{stats.gold:4d}  "
+            f"{stats.masked:6d}  "
+            f"{recovery:>9}  "
+            f"{stats.false_positive:14d}  "
+            f"{exact:>10}"
+        )
 
 
 def _print_reconstruction_examples(
@@ -874,6 +962,13 @@ def _evaluate_paired_level(
 
     error_examples = []
 
+    mseq_gold = 0
+    mseq_masked = 0
+    mseq_recovered = 0
+    mseq_false_positive = 0
+    mseq_words = 0
+    mseq_words_exact = 0
+
     for start in range(
         0,
         len(examples),
@@ -951,6 +1046,40 @@ def _evaluate_paired_level(
                 prediction,
             )
 
+            if vocabulary.domain is DomainKind.SWPC_SWWC:
+                masked_flags = (
+                    noisy.masked_positions[row][active]
+                    .tolist()
+                )
+
+                gold_positions = [
+                    index
+                    for index, token in enumerate(gold)
+                    if token == "MSEQ"
+                ]
+
+                mseq_gold += len(gold_positions)
+
+                if gold_positions:
+                    mseq_words += 1
+                    mseq_words_exact += int(exact)
+
+                for index, (reference, predicted, masked) in enumerate(
+                    zip(gold, prediction, masked_flags, strict=True)
+                ):
+                    if reference == "MSEQ" and masked:
+                        mseq_masked += 1
+                        mseq_recovered += int(
+                            predicted == "MSEQ"
+                        )
+
+                    elif (
+                        reference != "MSEQ"
+                        and masked
+                        and predicted == "MSEQ"
+                    ):
+                        mseq_false_positive += 1
+
             structure_matches = structural_match(
                 gold,
                 prediction,
@@ -1005,6 +1134,18 @@ def _evaluate_paired_level(
     )
 
     return PairedLevelResult(
+        mseq_diagnostics=(
+            MseqDiagnostics(
+                gold=mseq_gold,
+                masked=mseq_masked,
+                recovered=mseq_recovered,
+                false_positive=mseq_false_positive,
+                words_with_mseq=mseq_words,
+                words_exact=mseq_words_exact,
+            )
+            if vocabulary.domain is DomainKind.SWPC_SWWC
+            else None
+        ),
         time=time,
         sa=sa,
         sg=sg,
@@ -1045,6 +1186,189 @@ def _novel_flags(
 
 
 @torch.no_grad()
+def _print_operator_depth_comparison(
+    *,
+    examples: Sequence[GoldExample],
+    generation: GenerationResult,
+) -> None:
+    """Compare operator nesting depth in GOLD and GENERATED."""
+
+    gold_counts: Counter[int] = Counter()
+
+    for example in examples:
+        tokens = tuple(example.sequence.tokens)
+
+        tree = parse_combined(tokens[:-1])
+
+        depth = operator_depth(tree)
+
+        gold_counts[depth] += 1
+
+    generated_counts = Counter(
+        dict(generation.operator_depth_counts)
+    )
+
+    gold_total = len(examples)
+    generated_valid = generation.supported_valid.correct
+
+    if sum(generated_counts.values()) != generated_valid:
+        raise ValueError(
+            "generated depth count mismatch"
+        )
+
+    print("\nOPERATOR DEPTH — GOLD VS GENERATED")
+    print(
+        f"gold_total={gold_total} "
+        f"generated_valid={generated_valid}"
+    )
+
+    print(
+        "depth    gold             generated"
+    )
+
+    for depth in sorted(
+        set(gold_counts) | set(generated_counts)
+    ):
+        gold = gold_counts[depth]
+        generated = generated_counts[depth]
+
+        gold_rate = gold / gold_total if gold_total else 0.0
+
+        generated_rate = (
+            generated / generated_valid
+            if generated_valid
+            else 0.0
+        )
+
+        print(
+            f"{depth:5d} "
+            f"{gold:5d} ({gold_rate:6.1%})   "
+            f"{generated:5d} ({generated_rate:6.1%})"
+        )
+
+    gold_deep = sum(
+        count
+        for depth, count in gold_counts.items()
+        if depth >= 3
+    )
+
+    generated_deep = sum(
+        count
+        for depth, count in generated_counts.items()
+        if depth >= 3
+    )
+
+    print(
+        "depth_ge_3 "
+        f"gold={gold_deep}/{gold_total} "
+        f"generated={generated_deep}/{generated_valid}"
+    )
+
+    print(
+        "note=generated percentages exclude invalid samples"
+    )
+
+
+def _print_hierarchical_composition(
+    *,
+    examples: Sequence[GoldExample],
+    generation: GenerationResult,
+) -> None:
+    """Compare structural levels in gold and generated examples."""
+
+    generated = generation.hierarchical
+
+    if generated is None:
+        raise ValueError(
+            "missing combined hierarchical diagnostics"
+        )
+
+    counts: Counter[str] = Counter()
+
+    for example in examples:
+        analysis = analyze_structure(
+            tuple(example.sequence.tokens),
+            domain=DomainKind.SWPC_SWWC,
+        )
+
+        if not analysis.supported_valid:
+            raise ValueError(
+                f"invalid gold structure: {example.word}"
+            )
+
+        category = classify_combined_operators(
+            analysis.operators
+        )
+
+        counts[category] += 1
+
+        mseq_count = analysis.operators.count("MSEQ")
+
+        if mseq_count:
+            counts["with_mseq"] += 1
+            counts["mseq_occurrences"] += mseq_count
+
+    gold = HierarchicalCompositionCounts(
+        only_swpc=counts["only_swpc"],
+        only_swwc=counts["only_swwc"],
+        both=counts["both"],
+        neither=counts["neither"],
+        with_mseq=counts["with_mseq"],
+        mseq_occurrences=counts["mseq_occurrences"],
+    )
+
+    gold_valid = len(examples)
+    generated_valid = generation.supported_valid.correct
+    generated_total = generation.supported_valid.total
+
+    print("\nHIERARCHICAL COMPOSITION — GOLD VS GENERATED")
+    print(
+        f"gold_total={gold_valid} "
+        f"generated_total={generated_total} "
+        f"generated_valid={generated_valid} "
+        f"generated_invalid={generated_total - generated_valid}"
+    )
+
+    print(
+        "category             gold              generated"
+    )
+
+    for name in (
+        "only_swpc",
+        "only_swwc",
+        "both",
+        "neither",
+        "with_mseq",
+    ):
+        gold_count = getattr(gold, name)
+        generated_count = getattr(generated, name)
+
+        gold_rate = (
+            gold_count / gold_valid if gold_valid else 0.0
+        )
+        generated_rate = (
+            generated_count / generated_valid
+            if generated_valid else 0.0
+        )
+
+        print(
+            f"{name:<18} "
+            f"{gold_count:>4} ({gold_rate:>6.1%})   "
+            f"{generated_count:>4} ({generated_rate:>6.1%})"
+        )
+
+    print(
+        "mseq_occurrences "
+        f"gold={gold.mseq_occurrences} "
+        f"generated={generated.mseq_occurrences}"
+    )
+
+    print(
+        "note=percentages use structurally valid "
+        "sequences as denominator"
+    )
+
+
 def _evaluate_generation(
     *,
     examples: Sequence[GoldExample],
@@ -1063,6 +1387,8 @@ def _evaluate_generation(
     clipped = 0
 
     operator_counts: Counter[str] = Counter()
+    hierarchy_counts: Counter[str] = Counter()
+    depth_counts: Counter[int] = Counter()
 
     batch_index = 0
 
@@ -1102,6 +1428,17 @@ def _evaluate_generation(
         clipped += result.clipped_reveal_probabilities
 
         operator_counts.update(dict(result.operator_counts))
+        depth_counts.update(dict(result.operator_depth_counts))
+
+        if result.hierarchical is not None:
+            stats = result.hierarchical
+
+            hierarchy_counts["only_swpc"] += stats.only_swpc
+            hierarchy_counts["only_swwc"] += stats.only_swwc
+            hierarchy_counts["both"] += stats.both
+            hierarchy_counts["neither"] += stats.neither
+            hierarchy_counts["with_mseq"] += stats.with_mseq
+            hierarchy_counts["mseq_occurrences"] += stats.mseq_occurrences
 
         batch_index += 1
 
@@ -1115,7 +1452,39 @@ def _evaluate_generation(
         )
     )
 
+    hierarchical = None
+
+    if vocabulary.domain is DomainKind.SWPC_SWWC:
+        hierarchical = HierarchicalCompositionCounts(
+            only_swpc=hierarchy_counts["only_swpc"],
+            only_swwc=hierarchy_counts["only_swwc"],
+            both=hierarchy_counts["both"],
+            neither=hierarchy_counts["neither"],
+            with_mseq=hierarchy_counts["with_mseq"],
+            mseq_occurrences=hierarchy_counts["mseq_occurrences"],
+        )
+
+        classified = (
+            hierarchical.only_swpc
+            + hierarchical.only_swwc
+            + hierarchical.both
+            + hierarchical.neither
+        )
+
+        if classified != supported_valid:
+            raise ValueError(
+                "hierarchical generation totals do not match"
+            )
+
+    if vocabulary.domain is DomainKind.SWPC_SWWC:
+        if sum(depth_counts.values()) != supported_valid:
+            raise ValueError(
+                "generation depth totals do not match"
+            )
+
     return GenerationResult(
+        hierarchical=hierarchical,
+        operator_depth_counts=tuple(sorted(depth_counts.items())),
         svr=ProtocolRate(
             correct=canonical_valid,
             total=total,
