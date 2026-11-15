@@ -1,7 +1,3 @@
-# OIE ADRIANA
-# OI DNV
-# mais uma vez, oi
-
 # SWWC-Diffusion
 
 Discrete diffusion for learning and generating the structural composition of Chinese compounds represented with SWWC expressions.
