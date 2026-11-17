@@ -23,9 +23,7 @@ def parse(tokens: Sequence[str]) -> Expression:
     sequence = tuple(tokens)
 
     if not sequence:
-        raise ParseError(
-            "empty structural sequence"
-        )
+        raise ParseError("empty structural sequence")
 
     expression, next_index = _parse_node(
         sequence,
@@ -33,10 +31,7 @@ def parse(tokens: Sequence[str]) -> Expression:
     )
 
     if next_index != len(sequence):
-        raise ParseError(
-            "trailing tokens after complete expression: "
-            f"{sequence[next_index:]!r}"
-        )
+        raise ParseError(f"trailing tokens after complete expression: {sequence[next_index:]!r}")
 
     try:
         validate_expression(expression)
@@ -51,9 +46,7 @@ def _parse_node(
     index: int,
 ) -> tuple[Expression, int]:
     if index >= len(tokens):
-        raise ParseError(
-            "unexpected end of sequence"
-        )
+        raise ParseError("unexpected end of sequence")
 
     token = tokens[index]
 
@@ -85,17 +78,13 @@ def _parse_node(
 
     if token in SUPPORTED_OPERATORS:
         if index + 2 >= len(tokens):
-            raise ParseError(
-                f"incomplete operator expression "
-                f"at position {index}"
-            )
+            raise ParseError(f"incomplete operator expression at position {index}")
 
         direction = tokens[index + 1]
 
         if direction not in DIRECTION_MARKERS:
             raise ParseError(
-                f"operator {token!r} at position {index} "
-                "is not followed by a valid direction"
+                f"operator {token!r} at position {index} is not followed by a valid direction"
             )
 
         _expect(
@@ -113,10 +102,7 @@ def _parse_node(
         )
         children.append(child)
 
-        while (
-            next_index < len(tokens)
-            and tokens[next_index] == SEPARATOR
-        ):
+        while next_index < len(tokens) and tokens[next_index] == SEPARATOR:
             child, next_index = _parse_node(
                 tokens,
                 next_index + 1,
@@ -139,10 +125,7 @@ def _parse_node(
         )
 
     if token in SWWC_RESERVED_SYMBOLS:
-        raise ParseError(
-            f"unexpected token {token!r} "
-            f"at position {index}"
-        )
+        raise ParseError(f"unexpected token {token!r} at position {index}")
 
     return (
         Expression(symbol=token),
@@ -156,14 +139,7 @@ def _expect(
     expected: str,
 ) -> None:
     if index >= len(tokens):
-        raise ParseError(
-            f"expected {expected!r}, "
-            "reached end of sequence"
-        )
+        raise ParseError(f"expected {expected!r}, reached end of sequence")
 
     if tokens[index] != expected:
-        raise ParseError(
-            f"expected {expected!r} "
-            f"at position {index}, "
-            f"got {tokens[index]!r}"
-        )
+        raise ParseError(f"expected {expected!r} at position {index}, got {tokens[index]!r}")

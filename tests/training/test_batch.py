@@ -1,8 +1,12 @@
 import pytest
 
 from src.data.records import GoldExample
-from src.encoding.sequence import ModelSequence
-from src.encoding.vocabulary import ModelVocabulary
+from src.encoding.sequence import (
+    ModelSequence,
+)
+from src.encoding.vocabulary import (
+    ModelVocabulary,
+)
 from src.training.batch import (
     TrainingBatchError,
     build_training_batch,
@@ -42,7 +46,7 @@ def describe_training_batch() -> None:
 
     def context_valid_examples() -> None:
 
-        def it_encodes_and_pads_clean_sequences() -> None:
+        def it_preserves_tokens_depths_and_padding() -> None:
             vocabulary = ModelVocabulary(
                 morphemes=(
                     "计",
@@ -61,6 +65,21 @@ def describe_training_batch() -> None:
                 10,
             )
 
+            assert batch.depths.tolist() == [
+                [
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                ]
+            ]
+
             assert batch.attention_mask.tolist() == [
                 [
                     True,
@@ -77,20 +96,19 @@ def describe_training_batch() -> None:
             ]
 
             assert (
-                batch.x0[0, -1].item()
+                batch.x0[
+                    0,
+                    -1,
+                ].item()
                 == vocabulary.pad_id
             )
 
     def context_unknown_morpheme() -> None:
 
         def it_rejects_tokens_outside_the_vocabulary() -> None:
-            vocabulary = ModelVocabulary(
-                morphemes=("计",)
-            )
+            vocabulary = ModelVocabulary(morphemes=("计",))
 
-            with pytest.raises(
-                TrainingBatchError
-            ):
+            with pytest.raises(TrainingBatchError):
                 build_training_batch(
                     (make_example(),),
                     vocabulary=vocabulary,
@@ -117,9 +135,7 @@ def describe_training_batch() -> None:
 
             vocabulary = ModelVocabulary()
 
-            with pytest.raises(
-                TrainingBatchError
-            ):
+            with pytest.raises(TrainingBatchError):
                 build_training_batch(
                     (example,),
                     vocabulary=vocabulary,

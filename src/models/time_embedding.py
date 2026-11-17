@@ -24,19 +24,13 @@ class SinusoidalTimeEmbedding(nn.Module):
             or dimension <= 0
             or dimension % 2 != 0
         ):
-            raise TimeEmbeddingError(
-                "dimension must be a positive even integer"
-            )
+            raise TimeEmbeddingError("dimension must be a positive even integer")
 
         if not math.isfinite(scale) or scale <= 0:
-            raise TimeEmbeddingError(
-                "scale must be finite and positive"
-            )
+            raise TimeEmbeddingError("scale must be finite and positive")
 
         if not math.isfinite(max_period) or max_period <= 1:
-            raise TimeEmbeddingError(
-                "max_period must be finite and greater than 1"
-            )
+            raise TimeEmbeddingError("max_period must be finite and greater than 1")
 
         half = dimension // 2
 
@@ -62,39 +56,25 @@ class SinusoidalTimeEmbedding(nn.Module):
         t: Tensor,
     ) -> Tensor:
         if not isinstance(t, Tensor):
-            raise TimeEmbeddingError(
-                "t must be a torch.Tensor"
-            )
+            raise TimeEmbeddingError("t must be a torch.Tensor")
 
         if not t.is_floating_point():
-            raise TimeEmbeddingError(
-                "t must use a floating dtype"
-            )
+            raise TimeEmbeddingError("t must use a floating dtype")
 
         if t.ndim != 1:
-            raise TimeEmbeddingError(
-                "t must have shape [batch]"
-            )
+            raise TimeEmbeddingError("t must have shape [batch]")
 
         if not torch.all(torch.isfinite(t)):
-            raise TimeEmbeddingError(
-                "t must be finite"
-            )
+            raise TimeEmbeddingError("t must be finite")
 
         if torch.any((t < 0) | (t > 1)):
-            raise TimeEmbeddingError(
-                "t must be in [0, 1]"
-            )
+            raise TimeEmbeddingError("t must be in [0, 1]")
 
         frequencies = self.frequencies.to(
             dtype=t.dtype,
         )
 
-        angles = (
-            t[:, None]
-            * self.scale
-            * frequencies[None, :]
-        )
+        angles = t[:, None] * self.scale * frequencies[None, :]
 
         return torch.cat(
             (

@@ -117,9 +117,7 @@ def make_components():
     loss_fn = AbsorbingScoreEntropyLoss(
         schedule=schedule,
         vocab_size=len(vocabulary),
-        candidate_ids=clean_candidate_ids(
-            vocabulary
-        ),
+        candidate_ids=clean_candidate_ids(vocabulary),
     )
 
     return (
@@ -157,9 +155,7 @@ def describe_train_step() -> None:
             generator.manual_seed(42)
 
             before = {
-                name: parameter.detach().clone()
-                for name, parameter
-                in model.named_parameters()
+                name: parameter.detach().clone() for name, parameter in model.named_parameters()
             }
 
             result = train_step(
@@ -183,8 +179,7 @@ def describe_train_step() -> None:
                     before[name],
                     parameter,
                 )
-                for name, parameter
-                in model.named_parameters()
+                for name, parameter in model.named_parameters()
             )
 
 
@@ -252,11 +247,7 @@ def describe_eval_step() -> None:
                 ),
             )
 
-            assert tuple(
-                time
-                for time, _
-                in result.losses_by_time
-            ) == (
+            assert tuple(time for time, _ in result.losses_by_time) == (
                 0.2,
                 0.5,
                 0.8,
@@ -271,9 +262,7 @@ def describe_eval_step() -> None:
             ) = make_components()
 
             before = {
-                name: parameter.detach().clone()
-                for name, parameter
-                in model.named_parameters()
+                name: parameter.detach().clone() for name, parameter in model.named_parameters()
             }
 
             eval_step(
@@ -289,8 +278,7 @@ def describe_eval_step() -> None:
                     before[name],
                     parameter,
                 )
-                for name, parameter
-                in model.named_parameters()
+                for name, parameter in model.named_parameters()
             )
 
         def it_restores_training_mode() -> None:

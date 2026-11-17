@@ -1,15 +1,17 @@
+domain = "swwc"
+
 [data]
-train_path = "data/processed/train.jsonl"
-valid_path = "data/processed/valid.jsonl"
-test_path = "data/processed/test.jsonl"
+train_path = "data/processed/swwc/train.jsonl"
+valid_path = "data/processed/swwc/valid.jsonl"
+test_path = "data/processed/swwc/test.jsonl"
 vocabulary_scope = "corpus"
 
 [model]
 max_len = 30
 d_model = 512
 n_heads = 8
-n_layers = 10
-ff_dim = 2048
+n_layers = 8
+ff_dim = 3072
 dropout = 0.1
 time_scale = 1000.0
 

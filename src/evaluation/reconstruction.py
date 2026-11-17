@@ -28,9 +28,7 @@ class ReconstructionConfig:
 
     def __post_init__(self) -> None:
         if not self.times:
-            raise ReconstructionError(
-                "reconstruction times cannot be empty"
-            )
+            raise ReconstructionError("reconstruction times cannot be empty")
 
         for time in self.times:
             if (
@@ -39,23 +37,13 @@ class ReconstructionConfig:
                 or not math.isfinite(time)
                 or not 0 < time < 1
             ):
-                raise ReconstructionError(
-                    "reconstruction times must satisfy 0 < t < 1"
-                )
+                raise ReconstructionError("reconstruction times must satisfy 0 < t < 1")
 
         if len(self.times) != len(set(self.times)):
-            raise ReconstructionError(
-                "reconstruction times cannot contain duplicates"
-            )
+            raise ReconstructionError("reconstruction times cannot contain duplicates")
 
-        if (
-            isinstance(self.seed, bool)
-            or not isinstance(self.seed, int)
-            or self.seed < 0
-        ):
-            raise ReconstructionError(
-                "seed must be a non-negative integer"
-            )
+        if isinstance(self.seed, bool) or not isinstance(self.seed, int) or self.seed < 0:
+            raise ReconstructionError("seed must be a non-negative integer")
 
 
 @dataclass(frozen=True)
@@ -70,10 +58,7 @@ class ReconstructionLevelResult:
 
 @dataclass(frozen=True)
 class ReconstructionResult:
-    levels: tuple[
-        ReconstructionLevelResult,
-        ...
-    ]
+    levels: tuple[ReconstructionLevelResult, ...]
 
 
 @torch.no_grad()
@@ -106,9 +91,7 @@ def evaluate_reconstruction(
     model.eval()
 
     try:
-        for index, time in enumerate(
-            config.times
-        ):
+        for index, time in enumerate(config.times):
             t = torch.full(
                 (x0.shape[0],),
                 float(time),
@@ -116,12 +99,8 @@ def evaluate_reconstruction(
                 device=device,
             )
 
-            generator = torch.Generator(
-                device=device
-            )
-            generator.manual_seed(
-                config.seed + index
-            )
+            generator = torch.Generator(device=device)
+            generator.manual_seed(config.seed + index)
 
             noisy = forward_process.sample(
                 x0,
@@ -138,33 +117,19 @@ def evaluate_reconstruction(
                 *x0.shape,
                 len(vocabulary),
             ):
-                raise ReconstructionError(
-                    "model returned invalid log_scores shape"
-                )
+                raise ReconstructionError("model returned invalid log_scores shape")
 
-            if not torch.all(
-                torch.isfinite(log_scores)
-            ):
-                raise ReconstructionError(
-                    "model returned non-finite log_scores"
-                )
+            if not torch.all(torch.isfinite(log_scores)):
+                raise ReconstructionError("model returned non-finite log_scores")
 
-            candidate_scores = (
-                log_scores.index_select(
-                    dim=-1,
-                    index=candidate_ids,
-                )
+            candidate_scores = log_scores.index_select(
+                dim=-1,
+                index=candidate_ids,
             )
 
-            predicted_candidate = (
-                candidate_scores.argmax(
-                    dim=-1
-                )
-            )
+            predicted_candidate = candidate_scores.argmax(dim=-1)
 
-            predicted_ids = candidate_ids[
-                predicted_candidate
-            ]
+            predicted_ids = candidate_ids[predicted_candidate]
 
             reconstructed = torch.where(
                 noisy.masked_positions,
@@ -184,13 +149,9 @@ def evaluate_reconstruction(
             )
 
     finally:
-        model.train(
-            was_training
-        )
+        model.train(was_training)
 
-    return ReconstructionResult(
-        levels=tuple(levels)
-    )
+    return ReconstructionResult(levels=tuple(levels))
 
 
 def _measure_level(
@@ -202,40 +163,17 @@ def _measure_level(
     attention_mask: Tensor,
     vocabulary: ModelVocabulary,
 ) -> ReconstructionLevelResult:
-    active_count = int(
-        attention_mask.sum().item()
-    )
+    active_count = int(attention_mask.sum().item())
 
-    masked_count = int(
-        masked_positions.sum().item()
-    )
+    masked_count = int(masked_positions.sum().item())
 
-    masked_correct = int(
-        (
-            (x0 == reconstructed)
-            & masked_positions
-        )
-        .sum()
-        .item()
-    )
+    masked_correct = int(((x0 == reconstructed) & masked_positions).sum().item())
 
-    masked_token_accuracy = (
-        masked_correct / masked_count
-        if masked_count
-        else None
-    )
+    masked_token_accuracy = masked_correct / masked_count if masked_count else None
 
-    exact_rows = (
-        (
-            (x0 == reconstructed)
-            | ~attention_mask
-        )
-        .all(dim=1)
-    )
+    exact_rows = ((x0 == reconstructed) | ~attention_mask).all(dim=1)
 
-    exact_count = int(
-        exact_rows.sum().item()
-    )
+    exact_count = int(exact_rows.sum().item())
 
     valid_count = 0
     structural_count = 0
@@ -243,59 +181,34 @@ def _measure_level(
     for row in range(x0.shape[0]):
         active = attention_mask[row]
 
-        reference_tokens = vocabulary.decode(
-            x0[row][active].tolist()
-        )
+        reference_tokens = vocabulary.decode(x0[row][active].tolist())
 
-        predicted_tokens = vocabulary.decode(
-            reconstructed[row][active].tolist()
-        )
+        predicted_tokens = vocabulary.decode(reconstructed[row][active].tolist())
 
         try:
-            reference_signature = sequence_signature(
-                reference_tokens
-            )
+            reference_signature = sequence_signature(reference_tokens)
         except MetricError as error:
-            raise ReconstructionError(
-                f"invalid reference row {row}: {error}"
-            ) from error
+            raise ReconstructionError(f"invalid reference row {row}: {error}") from error
 
         try:
-            predicted_signature = sequence_signature(
-                predicted_tokens
-            )
+            predicted_signature = sequence_signature(predicted_tokens)
         except MetricError:
             continue
 
         valid_count += 1
 
-        if (
-            predicted_signature
-            == reference_signature
-        ):
+        if predicted_signature == reference_signature:
             structural_count += 1
 
     batch_size = x0.shape[0]
 
     return ReconstructionLevelResult(
         time=time,
-        masked_fraction=(
-            masked_count
-            / active_count
-        ),
+        masked_fraction=(masked_count / active_count),
         masked_token_accuracy=masked_token_accuracy,
-        exact_sequence_accuracy=(
-            exact_count
-            / batch_size
-        ),
-        structural_accuracy=(
-            structural_count
-            / batch_size
-        ),
-        structural_validity=(
-            valid_count
-            / batch_size
-        ),
+        exact_sequence_accuracy=(exact_count / batch_size),
+        structural_accuracy=(structural_count / batch_size),
+        structural_validity=(valid_count / batch_size),
     )
 
 
@@ -305,46 +218,26 @@ def _validate_inputs(
     attention_mask: Tensor,
     vocabulary: ModelVocabulary,
 ) -> None:
-    if (
-        not isinstance(x0, Tensor)
-        or x0.dtype != torch.long
-        or x0.ndim != 2
-    ):
-        raise ReconstructionError(
-            "x0 must be a [batch, sequence] torch.long tensor"
-        )
+    if not isinstance(x0, Tensor) or x0.dtype != torch.long or x0.ndim != 2:
+        raise ReconstructionError("x0 must be a [batch, sequence] torch.long tensor")
 
     if (
         not isinstance(attention_mask, Tensor)
         or attention_mask.dtype != torch.bool
         or attention_mask.shape != x0.shape
     ):
-        raise ReconstructionError(
-            "attention_mask must be boolean "
-            "with the same shape as x0"
-        )
+        raise ReconstructionError("attention_mask must be boolean with the same shape as x0")
 
     if x0.shape[0] == 0:
-        raise ReconstructionError(
-            "batch cannot be empty"
-        )
+        raise ReconstructionError("batch cannot be empty")
 
-    if torch.any(
-        (x0 < 0)
-        | (x0 >= len(vocabulary))
-    ):
-        raise ReconstructionError(
-            "x0 contains invalid vocabulary ids"
-        )
+    if torch.any((x0 < 0) | (x0 >= len(vocabulary))):
+        raise ReconstructionError("x0 contains invalid vocabulary ids")
 
-    expected_attention = (
-        x0 != vocabulary.pad_id
-    )
+    expected_attention = x0 != vocabulary.pad_id
 
     if not torch.equal(
         attention_mask,
         expected_attention,
     ):
-        raise ReconstructionError(
-            "attention_mask is inconsistent with PAD"
-        )
+        raise ReconstructionError("attention_mask is inconsistent with PAD")

@@ -108,9 +108,7 @@ def make_components(
         dropout=0.0,
     )
 
-    model = ScoreTransformer(
-        model_config
-    )
+    model = ScoreTransformer(model_config)
 
     config = TrainerConfig(
         epochs=epochs,
@@ -123,17 +121,12 @@ def make_components(
         lr=1e-3,
     )
 
-    scheduler = (
-        torch.optim.lr_scheduler
-        .CosineAnnealingLR(
-            optimizer,
-            T_max=total_optimizer_steps(
-                example_count=len(
-                    examples
-                ),
-                config=config,
-            ),
-        )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=total_optimizer_steps(
+            example_count=len(examples),
+            config=config,
+        ),
     )
 
     forward_process = MaskForwardProcess(
@@ -145,9 +138,7 @@ def make_components(
     loss_fn = AbsorbingScoreEntropyLoss(
         schedule=schedule,
         vocab_size=len(vocabulary),
-        candidate_ids=clean_candidate_ids(
-            vocabulary
-        ),
+        candidate_ids=clean_candidate_ids(vocabulary),
     )
 
     return (
@@ -180,16 +171,10 @@ def describe_training_resume() -> None:
                 _,
                 forward_process,
                 loss_fn,
-            ) = make_components(
-                epochs=1
-            )
+            ) = make_components(epochs=1)
 
-            noise_generator = (
-                torch.Generator()
-            )
-            noise_generator.manual_seed(
-                123
-            )
+            noise_generator = torch.Generator()
+            noise_generator.manual_seed(123)
 
             first_history = fit(
                 model=model,
@@ -203,12 +188,8 @@ def describe_training_resume() -> None:
                 forward_process=forward_process,
                 loss_fn=loss_fn,
                 config=first_config,
-                evaluation_config=(
-                    EvaluationNoiseConfig()
-                ),
-                noise_generator=(
-                    noise_generator
-                ),
+                evaluation_config=(EvaluationNoiseConfig()),
+                noise_generator=(noise_generator),
             )
 
             second_config = TrainerConfig(
@@ -229,22 +210,12 @@ def describe_training_resume() -> None:
                 forward_process=forward_process,
                 loss_fn=loss_fn,
                 config=second_config,
-                evaluation_config=(
-                    EvaluationNoiseConfig()
-                ),
-                noise_generator=(
-                    noise_generator
-                ),
-                initial_history=(
-                    first_history
-                ),
+                evaluation_config=(EvaluationNoiseConfig()),
+                noise_generator=(noise_generator),
+                initial_history=(first_history),
             )
 
-            assert tuple(
-                epoch.epoch
-                for epoch
-                in second_history.epochs
-            ) == (
+            assert tuple(epoch.epoch for epoch in second_history.epochs) == (
                 1,
                 2,
                 3,
@@ -263,9 +234,7 @@ def describe_training_resume() -> None:
                 _,
                 forward_process,
                 loss_fn,
-            ) = make_components(
-                epochs=1
-            )
+            ) = make_components(epochs=1)
 
             history = fit(
                 model=model,
@@ -279,9 +248,7 @@ def describe_training_resume() -> None:
                 forward_process=forward_process,
                 loss_fn=loss_fn,
                 config=config,
-                evaluation_config=(
-                    EvaluationNoiseConfig()
-                ),
+                evaluation_config=(EvaluationNoiseConfig()),
             )
 
             resumed = fit(
@@ -296,9 +263,7 @@ def describe_training_resume() -> None:
                 forward_process=forward_process,
                 loss_fn=loss_fn,
                 config=config,
-                evaluation_config=(
-                    EvaluationNoiseConfig()
-                ),
+                evaluation_config=(EvaluationNoiseConfig()),
                 initial_history=history,
             )
 
@@ -319,9 +284,7 @@ def describe_training_resume() -> None:
                 _,
                 forward_process,
                 loss_fn,
-            ) = make_components(
-                epochs=3
-            )
+            ) = make_components(epochs=3)
 
             observed = []
 
@@ -337,14 +300,8 @@ def describe_training_resume() -> None:
                 forward_process=forward_process,
                 loss_fn=loss_fn,
                 config=config,
-                evaluation_config=(
-                    EvaluationNoiseConfig()
-                ),
-                on_epoch_end=lambda history: (
-                    observed.append(
-                        len(history.epochs)
-                    )
-                ),
+                evaluation_config=(EvaluationNoiseConfig()),
+                on_epoch_end=lambda history: observed.append(len(history.epochs)),
             )
 
             assert observed == [

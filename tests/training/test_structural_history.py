@@ -30,19 +30,14 @@ def describe_structural_history() -> None:
                 ),
             )
 
-            path = (
-                tmp_path
-                / "structural_history.json"
-            )
+            path = tmp_path / "structural_history.json"
 
             write_structural_history(
                 path,
                 evaluations,
             )
 
-            loaded = read_structural_history(
-                path
-            )
+            loaded = read_structural_history(path)
 
             assert loaded == evaluations
 
@@ -73,9 +68,7 @@ def describe_structural_history() -> None:
                 ),
             )
 
-            best = best_structural_evaluation(
-                evaluations
-            )
+            best = best_structural_evaluation(evaluations)
 
             assert best is not None
             assert best.epoch == 10
@@ -99,9 +92,7 @@ def describe_structural_history() -> None:
                 ),
             )
 
-            best = best_structural_evaluation(
-                evaluations
-            )
+            best = best_structural_evaluation(evaluations)
 
             assert best is not None
             assert best.epoch == 10

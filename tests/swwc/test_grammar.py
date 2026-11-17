@@ -22,12 +22,8 @@ def describe_swwc_grammar() -> None:
     def context_leaves() -> None:
 
         def it_accepts_atomic_and_composite_leaves() -> None:
-            assert is_valid_expression(
-                Expression("计")
-            )
-            assert is_valid_expression(
-                Expression("计算")
-            )
+            assert is_valid_expression(Expression("计"))
+            assert is_valid_expression(Expression("计算"))
 
         def it_rejects_direction_on_a_leaf() -> None:
             assert not is_valid_expression(
@@ -43,9 +39,7 @@ def describe_swwc_grammar() -> None:
                 "<",
                 VERIFIED_TAG,
             ):
-                assert not is_valid_expression(
-                    Expression(symbol)
-                )
+                assert not is_valid_expression(Expression(symbol))
 
     def context_binary_operators() -> None:
 
@@ -76,9 +70,7 @@ def describe_swwc_grammar() -> None:
         def it_rejects_wrong_arity() -> None:
             expression = Expression(
                 CO_SYN_OPERATOR,
-                children=(
-                    Expression("计"),
-                ),
+                children=(Expression("计"),),
                 direction="/",
             )
 
@@ -90,9 +82,7 @@ def describe_swwc_grammar() -> None:
         def it_accepts_reduplication() -> None:
             expression = Expression(
                 RED_OPERATOR,
-                children=(
-                    Expression("往"),
-                ),
+                children=(Expression("往"),),
                 direction="/",
             )
 
@@ -101,9 +91,7 @@ def describe_swwc_grammar() -> None:
         def it_accepts_pra_annotation_wrapper() -> None:
             child = Expression(
                 RED_OPERATOR,
-                children=(
-                    Expression("往"),
-                ),
+                children=(Expression("往"),),
                 direction="/",
             )
 

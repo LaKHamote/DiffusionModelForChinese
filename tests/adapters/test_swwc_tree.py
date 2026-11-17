@@ -12,11 +12,7 @@ def describe_swwc_tree_adapter() -> None:
     def context_leaf_nodes() -> None:
 
         def it_reads_plain_leaf() -> None:
-            assert from_dict(
-                {"v": "计算"}
-            ) == Expression(
-                "计算"
-            )
+            assert from_dict({"v": "计算"}) == Expression("计算")
 
         def it_converts_char_to_a_leaf() -> None:
             assert from_dict(
@@ -24,9 +20,7 @@ def describe_swwc_tree_adapter() -> None:
                     "op": "Char",
                     "v": "计",
                 }
-            ) == Expression(
-                "计"
-            )
+            ) == Expression("计")
 
     def context_structural_nodes() -> None:
 
@@ -110,9 +104,7 @@ def describe_swwc_tree_adapter() -> None:
             assert from_dict(
                 raw,
                 compatibility_mode=True,
-            ) == Expression(
-                "忙"
-            )
+            ) == Expression("忙")
 
     def context_invalid_raw_data() -> None:
 

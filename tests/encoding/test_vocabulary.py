@@ -65,25 +65,14 @@ def describe_model_vocabulary() -> None:
 
         def it_rejects_reserved_symbols() -> None:
             with pytest.raises(VocabularyError):
-                ModelVocabulary(
-                    morphemes=(
-                        UNVERIFIED_TAG,
-                    )
-                )
+                ModelVocabulary(morphemes=(UNVERIFIED_TAG,))
 
     def context_token_ids() -> None:
 
         def it_places_model_specials_first() -> None:
-            vocabulary = ModelVocabulary(
-                morphemes=("计",)
-            )
+            vocabulary = ModelVocabulary(morphemes=("计",))
 
-            assert (
-                vocabulary.tokens[
-                    :len(MODEL_SPECIAL_TOKENS)
-                ]
-                == MODEL_SPECIAL_TOKENS
-            )
+            assert vocabulary.tokens[: len(MODEL_SPECIAL_TOKENS)] == MODEL_SPECIAL_TOKENS
 
         def it_round_trips_tokens_and_ids() -> None:
             vocabulary = ModelVocabulary(
@@ -104,16 +93,12 @@ def describe_model_vocabulary() -> None:
                 "END",
             )
 
-            assert vocabulary.decode(
-                vocabulary.encode(tokens)
-            ) == tokens
+            assert vocabulary.decode(vocabulary.encode(tokens)) == tokens
 
     def context_unknown_tokens() -> None:
 
         def it_raises_in_strict_mode() -> None:
-            vocabulary = ModelVocabulary(
-                morphemes=("计",)
-            )
+            vocabulary = ModelVocabulary(morphemes=("计",))
 
             with pytest.raises(VocabularyError):
                 vocabulary.encode(
@@ -121,13 +106,9 @@ def describe_model_vocabulary() -> None:
                 )
 
         def it_maps_to_unk_when_not_strict() -> None:
-            vocabulary = ModelVocabulary(
-                morphemes=("计",)
-            )
+            vocabulary = ModelVocabulary(morphemes=("计",))
 
             assert vocabulary.encode(
                 ("未知",),
                 strict=False,
-            ) == (
-                vocabulary.unk_id,
-            )
+            ) == (vocabulary.unk_id,)

@@ -60,10 +60,7 @@ def _from_dict(
     compatibility_mode: bool,
 ) -> Expression:
     if not isinstance(node, Mapping):
-        raise RawTreeError(
-            f"raw SWWC node must be a mapping, "
-            f"got {type(node).__name__}"
-        )
+        raise RawTreeError(f"raw SWWC node must be a mapping, got {type(node).__name__}")
 
     raw_operator = node.get("op")
 
@@ -71,9 +68,7 @@ def _from_dict(
         return _parse_leaf(node)
 
     if not isinstance(raw_operator, str):
-        raise RawTreeError(
-            "raw operator must be a string"
-        )
+        raise RawTreeError("raw operator must be a string")
 
     operator = _normalize_operator(
         raw_operator,
@@ -84,16 +79,11 @@ def _from_dict(
         return _parse_leaf(node)
 
     if operator not in SUPPORTED_OPERATORS:
-        raise RawTreeError(
-            f"unknown raw operator {raw_operator!r}"
-        )
+        raise RawTreeError(f"unknown raw operator {raw_operator!r}")
 
     if _is_degenerate_wrapper(node, operator):
         if not compatibility_mode:
-            raise RawTreeError(
-                f"degenerate {operator!r} wrapper "
-                "requires compatibility_mode=True"
-            )
+            raise RawTreeError(f"degenerate {operator!r} wrapper requires compatibility_mode=True")
 
         return _from_dict(
             node["arg"],
@@ -121,14 +111,9 @@ def _from_dict(
 
     if direction not in DIRECTION_MARKERS:
         if direction is None:
-            raise RawTreeError(
-                f"operator {operator!r} has no direction"
-            )
+            raise RawTreeError(f"operator {operator!r} has no direction")
 
-        raise RawTreeError(
-            f"invalid direction {direction!r} "
-            f"for operator {operator!r}"
-        )
+        raise RawTreeError(f"invalid direction {direction!r} for operator {operator!r}")
 
     return Expression(
         symbol=operator,
@@ -141,16 +126,12 @@ def _parse_leaf(
     node: Mapping[str, Any],
 ) -> Expression:
     if "v" not in node:
-        raise RawTreeError(
-            "leaf node must contain 'v'"
-        )
+        raise RawTreeError("leaf node must contain 'v'")
 
     value = node["v"]
 
     if not isinstance(value, str) or not value:
-        raise RawTreeError(
-            "leaf value must be a non-empty string"
-        )
+        raise RawTreeError("leaf value must be a non-empty string")
 
     return Expression(
         symbol=value,
@@ -164,23 +145,13 @@ def _parse_lex(
     compatibility_mode: bool,
 ) -> Expression:
     if "expr" not in node:
-        raise RawTreeError(
-            "LEX node must contain 'expr'"
-        )
+        raise RawTreeError("LEX node must contain 'expr'")
 
-    if any(
-        key in node
-        for key in ("l", "r", "arg", "args")
-    ):
-        raise RawTreeError(
-            "LEX node cannot contain "
-            "'l', 'r', 'arg', or 'args'"
-        )
+    if any(key in node for key in ("l", "r", "arg", "args")):
+        raise RawTreeError("LEX node cannot contain 'l', 'r', 'arg', or 'args'")
 
     if node.get("delim") not in (None, ""):
-        raise RawTreeError(
-            "LEX node cannot contain a direction"
-        )
+        raise RawTreeError("LEX node cannot contain a direction")
 
     child = _from_dict(
         node["expr"],
@@ -206,21 +177,12 @@ def _parse_children(
     has_args = "args" in node
 
     if has_left != has_right:
-        raise RawTreeError(
-            "binary node must contain both 'l' and 'r'"
-        )
+        raise RawTreeError("binary node must contain both 'l' and 'r'")
 
-    shape_count = (
-        int(has_left and has_right)
-        + int(has_arg)
-        + int(has_args)
-    )
+    shape_count = int(has_left and has_right) + int(has_arg) + int(has_args)
 
     if shape_count != 1:
-        raise RawTreeError(
-            "structural node must use exactly one of "
-            "'l/r', 'arg', or 'args'"
-        )
+        raise RawTreeError("structural node must use exactly one of 'l/r', 'arg', or 'args'")
 
     if has_left:
         return (
@@ -247,13 +209,8 @@ def _parse_children(
 
     args = node["args"]
 
-    if (
-        not isinstance(args, (list, tuple))
-        or not args
-    ):
-        raise RawTreeError(
-            "'args' must be a non-empty sequence"
-        )
+    if not isinstance(args, (list, tuple)) or not args:
+        raise RawTreeError("'args' must be a non-empty sequence")
 
     return tuple(
         _from_dict(
@@ -270,10 +227,7 @@ def _normalize_operator(
     *,
     compatibility_mode: bool,
 ) -> str:
-    if (
-        compatibility_mode
-        and operator in OPERATOR_REPLACEMENTS
-    ):
+    if compatibility_mode and operator in OPERATOR_REPLACEMENTS:
         return OPERATOR_REPLACEMENTS[operator]
 
     return operator
@@ -296,10 +250,5 @@ def _is_degenerate_wrapper(
 def _validate_default_direction(
     direction: str | None,
 ) -> None:
-    if (
-        direction is not None
-        and direction not in DIRECTION_MARKERS
-    ):
-        raise RawTreeError(
-            f"invalid default direction {direction!r}"
-        )
+    if direction is not None and direction not in DIRECTION_MARKERS:
+        raise RawTreeError(f"invalid default direction {direction!r}")

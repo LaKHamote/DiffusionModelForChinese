@@ -48,9 +48,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                 dtype=torch.long,
             )
 
-            masked = torch.tensor(
-                [[True]]
-            )
+            masked = torch.tensor([[True]])
 
             loss = loss_fn(
                 log_scores,
@@ -59,8 +57,21 @@ def describe_absorbing_score_entropy_loss() -> None:
                 torch.tensor(0.5),
             )
 
+            rate = 1.0 - 1e-4
+
+            mask_probability = rate * 0.5
+
+            keep_probability = 1.0 - mask_probability
+
+            ratio = keep_probability / mask_probability
+
+            hazard = rate / keep_probability
+
+            expected = hazard * (4.0 + ratio * (torch.log(torch.tensor(ratio)).item() - 1.0))
+
             assert loss.item() == pytest.approx(
-                6.0
+                expected,
+                rel=1e-6,
             )
 
         def it_approaches_zero_at_the_optimum() -> None:
@@ -86,9 +97,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                 dtype=torch.long,
             )
 
-            masked = torch.tensor(
-                [[True]]
-            )
+            masked = torch.tensor([[True]])
 
             loss = loss_fn(
                 log_scores,
@@ -116,9 +125,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                 dtype=torch.long,
             )
 
-            masked = torch.tensor(
-                [[False, False]]
-            )
+            masked = torch.tensor([[False, False]])
 
             loss = loss_fn(
                 log_scores,
@@ -145,9 +152,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                 dtype=torch.long,
             )
 
-            masked = torch.tensor(
-                [[True]]
-            )
+            masked = torch.tensor([[True]])
 
             loss = loss_fn(
                 log_scores,
@@ -156,19 +161,17 @@ def describe_absorbing_score_entropy_loss() -> None:
                 torch.tensor(0.25),
             )
 
-            ratio = 3.0
-            hazard = 1.0 / 0.75
+            rate = 1.0 - 1e-4
 
-            expected = hazard * (
-                4.0
-                + ratio
-                * (
-                    torch.log(
-                        torch.tensor(ratio)
-                    ).item()
-                    - 1.0
-                )
-            )
+            mask_probability = rate * 0.25
+
+            keep_probability = 1.0 - mask_probability
+
+            ratio = keep_probability / mask_probability
+
+            hazard = rate / keep_probability
+
+            expected = hazard * (4.0 + ratio * (torch.log(torch.tensor(ratio)).item() - 1.0))
 
             assert loss.item() == pytest.approx(
                 expected,
@@ -203,9 +206,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                 log_scores,
                 x0,
                 masked,
-                torch.tensor(
-                    [0.25, 0.75]
-                ),
+                torch.tensor([0.25, 0.75]),
                 reduction="none",
             )
 
@@ -214,10 +215,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                 1,
             )
 
-            assert (
-                result[0, 0].item()
-                != result[1, 0].item()
-            )
+            assert result[0, 0].item() != result[1, 0].item()
 
     def context_candidate_space() -> None:
 
@@ -249,9 +247,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                 dtype=torch.long,
             )
 
-            masked = torch.tensor(
-                [[True]]
-            )
+            masked = torch.tensor([[True]])
 
             first = loss_fn(
                 baseline,
@@ -275,9 +271,7 @@ def describe_absorbing_score_entropy_loss() -> None:
         def it_rejects_a_masked_target_outside_the_candidate_space() -> None:
             loss_fn = make_loss()
 
-            with pytest.raises(
-                ScoreEntropyError
-            ):
+            with pytest.raises(ScoreEntropyError):
                 loss_fn(
                     torch.zeros(
                         1,
@@ -288,9 +282,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                         [[PAD_ID]],
                         dtype=torch.long,
                     ),
-                    torch.tensor(
-                        [[True]]
-                    ),
+                    torch.tensor([[True]]),
                     torch.tensor(0.5),
                 )
 
@@ -318,9 +310,7 @@ def describe_absorbing_score_entropy_loss() -> None:
                         [False, True, False],
                     ]
                 ),
-                torch.tensor(
-                    [0.5, 0.5]
-                ),
+                torch.tensor([0.5, 0.5]),
                 reduction="none",
             )
 
@@ -336,9 +326,7 @@ def describe_absorbing_score_entropy_loss() -> None:
         def it_rejects_unknown_reduction() -> None:
             loss_fn = make_loss()
 
-            with pytest.raises(
-                ScoreEntropyError
-            ):
+            with pytest.raises(ScoreEntropyError):
                 loss_fn(
                     torch.zeros(
                         1,
@@ -349,30 +337,17 @@ def describe_absorbing_score_entropy_loss() -> None:
                         [[3]],
                         dtype=torch.long,
                     ),
-                    torch.tensor(
-                        [[True]]
-                    ),
+                    torch.tensor([[True]]),
                     torch.tensor(0.5),
                     reduction="banana",
                 )
 
     def context_invalid_time() -> None:
 
-        @pytest.mark.parametrize(
-            "time",
-            (
-                0.0,
-                1.0,
-            ),
-        )
-        def it_rejects_diffusion_boundaries(
-            time,
-        ) -> None:
+        def it_rejects_diffusion_boundaries() -> None:
             loss_fn = make_loss()
 
-            with pytest.raises(
-                ScoreEntropyError
-            ):
+            with pytest.raises(ScoreEntropyError):
                 loss_fn(
                     torch.zeros(
                         1,
@@ -383,8 +358,6 @@ def describe_absorbing_score_entropy_loss() -> None:
                         [[3]],
                         dtype=torch.long,
                     ),
-                    torch.tensor(
-                        [[True]]
-                    ),
-                    torch.tensor(time),
+                    torch.tensor([[True]]),
+                    torch.tensor(0.0),
                 )

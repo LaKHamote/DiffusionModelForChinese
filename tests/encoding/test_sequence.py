@@ -134,9 +134,7 @@ def describe_model_sequence() -> None:
             )
 
             with pytest.raises(SequenceError):
-                validate_padded_sequence(
-                    padded
-                )
+                validate_padded_sequence(padded)
 
     def context_structural_view() -> None:
 
@@ -152,8 +150,4 @@ def describe_model_sequence() -> None:
                 ),
             )
 
-            assert structural_tokens(
-                sequence
-            ) == (
-                "计算",
-            )
+            assert structural_tokens(sequence) == ("计算",)

@@ -6,7 +6,8 @@ from typing import Sequence
 import torch
 
 from src.data.dataset import load_gold_dataset
-from src.data.morphemes import build_morpheme_inventory
+from src.domain import DomainKind
+from src.data.vocabulary import build_domain_vocabulary
 from src.data.records import GoldExample
 from src.diffusion.forward import MaskForwardProcess
 from src.diffusion.sampler import MaskReverseSampler
@@ -54,12 +55,27 @@ from src.training.trainer import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Train SWWC discrete diffusion."
+        description=(
+            "Train structural discrete diffusion."
+        )
     )
 
     parser.add_argument(
         "config",
         type=Path,
+    )
+
+    parser.add_argument(
+        "--domain",
+        choices=tuple(
+            domain.value
+            for domain in DomainKind
+        ),
+        default=None,
+        help=(
+            "Assert the experiment domain declared "
+            "by the configuration file."
+        ),
     )
 
     parser.add_argument(
@@ -85,81 +101,82 @@ def main() -> None:
         args.config
     )
 
+    if args.domain is not None:
+        requested_domain = DomainKind(
+            args.domain
+        )
+
+        if requested_domain is not config.domain:
+            parser.error(
+                "--domain "
+                f"{requested_domain.value!r} "
+                "does not match config domain "
+                f"{config.domain.value!r}"
+            )
+
     device = _resolve_device(
         config.run.device
     )
 
-    _seed_global(
-        config.run.seed
-    )
+    _seed_global(config.run.seed)
 
     train_examples = load_gold_dataset(
-        config.data.train_path
+        config.data.train_path,
+        domain=config.domain,
     )
 
     valid_examples = load_gold_dataset(
-        config.data.valid_path
+        config.data.valid_path,
+        domain=config.domain,
     )
 
     test_examples = load_gold_dataset(
-        config.data.test_path
+        config.data.test_path,
+        domain=config.domain,
     )
 
-    morphemes = build_morpheme_inventory(
+    vocabulary = build_domain_vocabulary(
         (
             *train_examples,
             *valid_examples,
             *test_examples,
-        )
+        ),
+        domain=config.domain,
+        primitive_matrix_path=(
+            config.data.primitive_matrix_path
+        ),
     )
 
-    vocabulary = ModelVocabulary(
-        morphemes=morphemes
-    )
+    candidate_ids = clean_candidate_ids(vocabulary)
 
-    candidate_ids = clean_candidate_ids(
-        vocabulary
-    )
+    schedule = LinearMaskSchedule(epsilon=config.time_epsilon)
 
     model_config = config.model.build(
         vocab_size=len(vocabulary),
         pad_id=vocabulary.pad_id,
     )
 
-    backbone = ScoreTransformer(
-        model_config
-    )
+    backbone = ScoreTransformer(model_config)
 
     model = AbsorbingScoreModel(
         backbone=backbone,
         candidate_ids=candidate_ids,
+        schedule=schedule,
     ).to(device)
 
-    parameter_count = (
-        count_trainable_parameters(
-            model
-        )
-    )
+    parameter_count = count_trainable_parameters(model)
 
     optimizer_steps = total_optimizer_steps(
-        example_count=len(
-            train_examples
-        ),
+        example_count=len(train_examples),
         config=config.trainer,
     )
 
     _print_preflight(
         config=config,
         device=device,
-        train_count=len(
-            train_examples
-        ),
-        valid_count=len(
-            valid_examples
-        ),
-        test_count=len(
-            test_examples
-        ),
+        train_count=len(train_examples),
+        valid_count=len(valid_examples),
+        test_count=len(test_examples),
         vocabulary=vocabulary,
         parameter_count=parameter_count,
         optimizer_steps=optimizer_steps,
@@ -171,24 +188,15 @@ def main() -> None:
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=config.optimizer.learning_rate,
-        weight_decay=(
-            config.optimizer.weight_decay
-        ),
+        weight_decay=(config.optimizer.weight_decay),
     )
 
-    scheduler = (
-        torch.optim.lr_scheduler
-        .CosineAnnealingLR(
-            optimizer,
-            T_max=optimizer_steps,
-        )
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=optimizer_steps,
     )
 
-    schedule = LinearMaskSchedule()
-
-    time_sampler = UniformTimeSampler(
-        epsilon=config.time_epsilon
-    )
+    time_sampler = UniformTimeSampler(epsilon=config.time_epsilon)
 
     forward_process = MaskForwardProcess(
         schedule=schedule,
@@ -202,9 +210,7 @@ def main() -> None:
         candidate_ids=candidate_ids,
         mask_id=vocabulary.mask_id,
         pad_id=vocabulary.pad_id,
-        sampling_epsilon=(
-            config.time_epsilon
-        ),
+        sampling_epsilon=(config.time_epsilon),
     )
 
     loss_fn = AbsorbingScoreEntropyLoss(
@@ -213,19 +219,11 @@ def main() -> None:
         candidate_ids=candidate_ids,
     ).to(device)
 
-    noise_generator = torch.Generator(
-        device=device
-    )
+    noise_generator = torch.Generator(device=device)
 
-    noise_generator.manual_seed(
-        config.trainer.noise_seed
-    )
+    noise_generator.manual_seed(config.trainer.noise_seed)
 
-    run_dir = (
-        args.run_dir
-        if args.run_dir is not None
-        else config.run.directory
-    )
+    run_dir = args.run_dir if args.run_dir is not None else config.run.directory
 
     run_dir = prepare_run_directory(
         run_dir=run_dir,
@@ -233,16 +231,9 @@ def main() -> None:
         resume=args.resume is not None,
     )
 
-    structural_history_path = (
-        run_dir
-        / "structural_history.json"
-    )
+    structural_history_path = run_dir / "structural_history.json"
 
-    structural_history = list(
-        read_structural_history(
-            structural_history_path
-        )
-    )
+    structural_history = list(read_structural_history(structural_history_path))
 
     initial_history = None
     loaded = None
@@ -266,30 +257,16 @@ def main() -> None:
         )
 
         if structural_history:
-            last_structural_epoch = (
-                structural_history[
-                    -1
-                ].epoch
-            )
+            last_structural_epoch = structural_history[-1].epoch
 
-            if (
-                last_structural_epoch
-                > loaded.epoch
-            ):
+            if last_structural_epoch > loaded.epoch:
                 raise RuntimeError(
-                    "structural history extends "
-                    "beyond the resume checkpoint; "
-                    "use a fresh --run-dir"
+                    "structural history extends beyond the resume checkpoint; use a fresh --run-dir"
                 )
 
-        initial_history = (
-            loaded.history
-        )
+        initial_history = loaded.history
 
-        print(
-            f"resuming from epoch "
-            f"{loaded.epoch}"
-        )
+        print(f"resuming from epoch {loaded.epoch}")
 
     def save(
         path: Path,
@@ -304,70 +281,38 @@ def main() -> None:
             history=history,
             model_config=model_config,
             trainer_config=config.trainer,
-            evaluation_config=(
-                config.evaluation
-            ),
-            time_epsilon=(
-                config.time_epsilon
-            ),
-            noise_generator=(
-                noise_generator
-            ),
+            evaluation_config=(config.evaluation),
+            time_epsilon=(config.time_epsilon),
+            noise_generator=(noise_generator),
         )
 
     def evaluate_structural(
         history: TrainingHistory,
     ) -> StructuralEvaluation:
-        current_epoch = (
-            history
-            .epochs[-1]
-            .epoch
+        current_epoch = history.epochs[-1].epoch
+
+        previous_best = best_structural_evaluation(structural_history)
+
+        evaluation = _evaluate_validation_generation(
+            epoch=current_epoch,
+            examples=valid_examples,
+            model=model,
+            vocabulary=vocabulary,
+            sampler=reverse_sampler,
+            max_len=(config.trainer.max_len),
+            steps=(config.checkpoint.generation_steps),
+            batch_size=(config.checkpoint.generation_batch_size),
+            seed=(config.evaluation.seed),
         )
 
-        previous_best = (
-            best_structural_evaluation(
-                structural_history
-            )
-        )
-
-        evaluation = (
-            _evaluate_validation_generation(
-                epoch=current_epoch,
-                examples=valid_examples,
-                model=model,
-                vocabulary=vocabulary,
-                sampler=reverse_sampler,
-                max_len=(
-                    config.trainer.max_len
-                ),
-                steps=(
-                    config.checkpoint
-                    .generation_steps
-                ),
-                batch_size=(
-                    config.checkpoint
-                    .generation_batch_size
-                ),
-                seed=(
-                    config.evaluation.seed
-                ),
-            )
-        )
-
-        structural_history.append(
-            evaluation
-        )
+        structural_history.append(evaluation)
 
         write_structural_history(
             structural_history_path,
             structural_history,
         )
 
-        if (
-            previous_best is None
-            or evaluation.valid_sv
-            > previous_best.valid_sv
-        ):
+        if previous_best is None or evaluation.valid_sv > previous_best.valid_sv:
             save(
                 run_dir / "best_sv.pt",
                 history,
@@ -381,16 +326,9 @@ def main() -> None:
             epoch=loaded.epoch,
             config=config,
         )
-        and not any(
-            evaluation.epoch
-            == loaded.epoch
-            for evaluation
-            in structural_history
-        )
+        and not any(evaluation.epoch == loaded.epoch for evaluation in structural_history)
     ):
-        evaluation = evaluate_structural(
-            loaded.history
-        )
+        evaluation = evaluate_structural(loaded.history)
 
         print(
             f"structural catch-up "
@@ -407,30 +345,21 @@ def main() -> None:
     def on_epoch_end(
         history: TrainingHistory,
     ) -> None:
-        current = (
-            history.epochs[
-                -1
-            ]
-        )
+        current = history.epochs[-1]
 
         save(
             run_dir / "last.pt",
             history,
         )
 
-        if (
-            history.best_epoch
-            == current.epoch
-        ):
+        if history.best_epoch == current.epoch:
             save(
-                run_dir
-                / "best_loss.pt",
+                run_dir / "best_loss.pt",
                 history,
             )
 
         write_history(
-            run_dir
-            / "history.json",
+            run_dir / "history.json",
             history,
         )
 
@@ -440,16 +369,10 @@ def main() -> None:
             epoch=current.epoch,
             config=config,
         ):
-            structural = (
-                evaluate_structural(
-                    history
-                )
-            )
+            structural = evaluate_structural(history)
 
         noise_losses = " ".join(
-            f"t={time:.1f}:{loss:.4f}"
-            for time, loss
-            in current.valid_losses_by_time
+            f"t={time:.1f}:{loss:.4f}" for time, loss in current.valid_losses_by_time
         )
 
         line = (
@@ -468,9 +391,7 @@ def main() -> None:
                 f"{structural.clipped_reveal_probabilities}"
             )
 
-        print(
-            line
-        )
+        print(line)
 
     history = fit(
         model=model,
@@ -483,42 +404,24 @@ def main() -> None:
         forward_process=forward_process,
         loss_fn=loss_fn,
         config=config.trainer,
-        evaluation_config=(
-            config.evaluation
-        ),
+        evaluation_config=(config.evaluation),
         noise_generator=noise_generator,
         initial_history=initial_history,
         on_epoch_end=on_epoch_end,
     )
 
-    best_structural = (
-        best_structural_evaluation(
-            structural_history
-        )
-    )
+    best_structural = best_structural_evaluation(structural_history)
 
-    print(
-        f"best_loss_epoch="
-        f"{history.best_epoch} "
-        f"best_valid_loss="
-        f"{history.best_valid_loss:.4f}"
-    )
+    print(f"best_loss_epoch={history.best_epoch} best_valid_loss={history.best_valid_loss:.4f}")
 
     if best_structural is not None:
-        print(
-            f"best_sv_epoch="
-            f"{best_structural.epoch} "
-            f"best_valid_sv="
-            f"{best_structural.valid_sv:.3f}"
-        )
+        print(f"best_sv_epoch={best_structural.epoch} best_valid_sv={best_structural.valid_sv:.3f}")
 
 
 def _evaluate_validation_generation(
     *,
     epoch: int,
-    examples: Sequence[
-        GoldExample
-    ],
+    examples: Sequence[GoldExample],
     model,
     vocabulary: ModelVocabulary,
     sampler: MaskReverseSampler,
@@ -527,9 +430,7 @@ def _evaluate_validation_generation(
     batch_size: int,
     seed: int,
 ) -> StructuralEvaluation:
-    device = next(
-        model.parameters()
-    ).device
+    device = next(model.parameters()).device
 
     sample_count = 0
     valid_count = 0
@@ -548,51 +449,31 @@ def _evaluate_validation_generation(
             device=device,
         )
 
-        result = (
-            evaluate_known_length_generation(
-                model=model,
-                attention_mask=(
-                    batch.attention_mask
-                ),
-                vocabulary=vocabulary,
-                sampler=sampler,
-                config=(
-                    KnownLengthGenerationConfig(
-                        steps=steps,
-                        seed=(
-                            seed
-                            + 10_000
-                            + batch_index
-                        ),
-                    )
-                ),
-            )
+        result = evaluate_known_length_generation(
+            model=model,
+            attention_mask=(batch.attention_mask),
+            vocabulary=vocabulary,
+            sampler=sampler,
+            config=(
+                KnownLengthGenerationConfig(
+                    steps=steps,
+                    seed=(seed + 10_000 + batch_index),
+                )
+            ),
         )
 
-        sample_count += (
-            result.sample_count
-        )
+        sample_count += result.sample_count
 
-        valid_count += (
-            result.valid_count
-        )
+        valid_count += result.valid_count
 
-        clipped += (
-            result
-            .clipped_reveal_probabilities
-        )
+        clipped += result.clipped_reveal_probabilities
 
     return StructuralEvaluation(
         epoch=epoch,
         sample_count=sample_count,
         valid_count=valid_count,
-        valid_sv=(
-            valid_count
-            / sample_count
-        ),
-        clipped_reveal_probabilities=(
-            clipped
-        ),
+        valid_sv=(valid_count / sample_count),
+        clipped_reveal_probabilities=(clipped),
     )
 
 
@@ -601,19 +482,11 @@ def _should_evaluate_structural(
     epoch: int,
     config: ExperimentConfig,
 ) -> bool:
-    return (
-        epoch
-        % config.checkpoint.generation_interval
-        == 0
-        or epoch
-        == config.trainer.epochs
-    )
+    return epoch % config.checkpoint.generation_interval == 0 or epoch == config.trainer.epochs
 
 
 def _batches(
-    examples: Sequence[
-        GoldExample
-    ],
+    examples: Sequence[GoldExample],
     batch_size: int,
 ):
     for start in range(
@@ -621,53 +494,30 @@ def _batches(
         len(examples),
         batch_size,
     ):
-        yield tuple(
-            examples[
-                start:
-                start
-                + batch_size
-            ]
-        )
+        yield tuple(examples[start : start + batch_size])
 
 
 def _resolve_device(
     requested: str,
 ) -> torch.device:
     if requested == "auto":
-        return torch.device(
-            "cuda"
-            if torch.cuda.is_available()
-            else "cpu"
-        )
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    if (
-        requested == "cuda"
-        and not torch.cuda.is_available()
-    ):
-        raise RuntimeError(
-            "CUDA was requested but is unavailable"
-        )
+    if requested == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is unavailable")
 
-    return torch.device(
-        requested
-    )
+    return torch.device(requested)
 
 
 def _seed_global(
     seed: int,
 ) -> None:
-    random.seed(
-        seed
-    )
+    random.seed(seed)
 
-    torch.manual_seed(
-        seed
-    )
+    torch.manual_seed(seed)
 
     if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(
-            seed
-        )
+        torch.cuda.manual_seed_all(seed)
 
 
 def _validate_resume(
@@ -676,37 +526,17 @@ def _validate_resume(
     config: ExperimentConfig,
     model_config,
 ) -> None:
-    if (
-        loaded.model_config
-        != model_config
-    ):
-        raise RuntimeError(
-            "resume model configuration mismatch"
-        )
+    if loaded.model_config != model_config:
+        raise RuntimeError("resume model configuration mismatch")
 
-    if (
-        loaded.trainer_config
-        != config.trainer
-    ):
-        raise RuntimeError(
-            "resume training configuration mismatch"
-        )
+    if loaded.trainer_config != config.trainer:
+        raise RuntimeError("resume training configuration mismatch")
 
-    if (
-        loaded.evaluation_config
-        != config.evaluation
-    ):
-        raise RuntimeError(
-            "resume evaluation configuration mismatch"
-        )
+    if loaded.evaluation_config != config.evaluation:
+        raise RuntimeError("resume evaluation configuration mismatch")
 
-    if (
-        loaded.time_epsilon
-        != config.time_epsilon
-    ):
-        raise RuntimeError(
-            "resume diffusion epsilon mismatch"
-        )
+    if loaded.time_epsilon != config.time_epsilon:
+        raise RuntimeError("resume diffusion epsilon mismatch")
 
 
 def _print_preflight(
@@ -721,6 +551,10 @@ def _print_preflight(
     optimizer_steps: int,
 ) -> None:
     print(
+        f"domain={config.domain.value}"
+    )
+
+    print(
         f"device={device}"
     )
 
@@ -732,17 +566,12 @@ def _print_preflight(
     )
 
     print(
-        f"morphemes="
-        f"{len(vocabulary.morphemes)} "
-        f"vocab="
-        f"{len(vocabulary)}"
+        f"content_tokens="
+        f"{len(vocabulary.content_tokens)} "
+        f"vocab={len(vocabulary)}"
     )
 
-    print(
-        f"parameters="
-        f"{parameter_count:,} "
-        f"({parameter_count / 1_000_000:.2f}M)"
-    )
+    print(f"parameters={parameter_count:,} ({parameter_count / 1_000_000:.2f}M)")
 
     print(
         f"epochs="

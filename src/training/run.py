@@ -29,10 +29,7 @@ class StructuralEvaluation:
             )
             or self.epoch <= 0
         ):
-            raise RunError(
-                "structural evaluation epoch "
-                "must be positive"
-            )
+            raise RunError("structural evaluation epoch must be positive")
 
         if (
             isinstance(
@@ -45,9 +42,7 @@ class StructuralEvaluation:
             )
             or self.sample_count <= 0
         ):
-            raise RunError(
-                "sample_count must be positive"
-            )
+            raise RunError("sample_count must be positive")
 
         if (
             isinstance(
@@ -59,12 +54,9 @@ class StructuralEvaluation:
                 int,
             )
             or self.valid_count < 0
-            or self.valid_count
-            > self.sample_count
+            or self.valid_count > self.sample_count
         ):
-            raise RunError(
-                "valid_count is invalid"
-            )
+            raise RunError("valid_count is invalid")
 
         if (
             isinstance(
@@ -75,19 +67,12 @@ class StructuralEvaluation:
                 self.valid_sv,
                 (int, float),
             )
-            or not math.isfinite(
-                self.valid_sv
-            )
+            or not math.isfinite(self.valid_sv)
             or not 0 <= self.valid_sv <= 1
         ):
-            raise RunError(
-                "valid_sv must be in [0, 1]"
-            )
+            raise RunError("valid_sv must be in [0, 1]")
 
-        expected_sv = (
-            self.valid_count
-            / self.sample_count
-        )
+        expected_sv = self.valid_count / self.sample_count
 
         if not math.isclose(
             self.valid_sv,
@@ -95,10 +80,7 @@ class StructuralEvaluation:
             rel_tol=1e-12,
             abs_tol=1e-12,
         ):
-            raise RunError(
-                "valid_sv is inconsistent "
-                "with valid_count/sample_count"
-            )
+            raise RunError("valid_sv is inconsistent with valid_count/sample_count")
 
         if (
             isinstance(
@@ -111,10 +93,7 @@ class StructuralEvaluation:
             )
             or self.clipped_reveal_probabilities < 0
         ):
-            raise RunError(
-                "clipped_reveal_probabilities "
-                "cannot be negative"
-            )
+            raise RunError("clipped_reveal_probabilities cannot be negative")
 
 
 def prepare_run_directory(
@@ -123,13 +102,9 @@ def prepare_run_directory(
     config_path: str | Path,
     resume: bool,
 ) -> Path:
-    run_dir = Path(
-        run_dir
-    )
+    run_dir = Path(run_dir)
 
-    config_path = Path(
-        config_path
-    )
+    config_path = Path(config_path)
 
     if resume:
         run_dir.mkdir(
@@ -137,26 +112,15 @@ def prepare_run_directory(
             exist_ok=True,
         )
     else:
-        if (
-            run_dir.exists()
-            and any(
-                run_dir.iterdir()
-            )
-        ):
-            raise RunError(
-                "run directory is not empty: "
-                f"{run_dir}"
-            )
+        if run_dir.exists() and any(run_dir.iterdir()):
+            raise RunError(f"run directory is not empty: {run_dir}")
 
         run_dir.mkdir(
             parents=True,
             exist_ok=True,
         )
 
-    snapshot = (
-        run_dir
-        / "config.toml"
-    )
+    snapshot = run_dir / "config.toml"
 
     if not snapshot.exists():
         shutil.copy2(
@@ -171,24 +135,12 @@ def write_history(
     path: str | Path,
     history: TrainingHistory,
 ) -> None:
-    path = Path(
-        path
-    )
+    path = Path(path)
 
     data = {
-        "best_epoch": (
-            history.best_epoch
-        ),
-        "best_valid_loss": (
-            history.best_valid_loss
-        ),
-        "epochs": [
-            asdict(
-                epoch
-            )
-            for epoch
-            in history.epochs
-        ],
+        "best_epoch": (history.best_epoch),
+        "best_valid_loss": (history.best_valid_loss),
+        "epochs": [asdict(epoch) for epoch in history.epochs],
     }
 
     _write_json_atomic(
@@ -199,30 +151,19 @@ def write_history(
 
 def read_structural_history(
     path: str | Path,
-) -> tuple[
-    StructuralEvaluation,
-    ...
-]:
-    path = Path(
-        path
-    )
+) -> tuple[StructuralEvaluation, ...]:
+    path = Path(path)
 
     if not path.exists():
         return ()
 
-    raw = json.loads(
-        path.read_text(
-            encoding="utf-8"
-        )
-    )
+    raw = json.loads(path.read_text(encoding="utf-8"))
 
     if not isinstance(
         raw,
         list,
     ):
-        raise RunError(
-            "structural history must be a JSON list"
-        )
+        raise RunError("structural history must be a JSON list")
 
     evaluations = []
 
@@ -233,106 +174,50 @@ def read_structural_history(
             item,
             dict,
         ):
-            raise RunError(
-                "invalid structural history "
-                f"entry at index {index}"
-            )
+            raise RunError(f"invalid structural history entry at index {index}")
 
         try:
             evaluation = StructuralEvaluation(
-                epoch=item[
-                    "epoch"
-                ],
-                sample_count=item[
-                    "sample_count"
-                ],
-                valid_count=item[
-                    "valid_count"
-                ],
-                valid_sv=item[
-                    "valid_sv"
-                ],
-                clipped_reveal_probabilities=item[
-                    "clipped_reveal_probabilities"
-                ],
+                epoch=item["epoch"],
+                sample_count=item["sample_count"],
+                valid_count=item["valid_count"],
+                valid_sv=item["valid_sv"],
+                clipped_reveal_probabilities=item["clipped_reveal_probabilities"],
             )
         except (
             KeyError,
             TypeError,
             ValueError,
         ) as error:
-            raise RunError(
-                "invalid structural history "
-                f"entry at index {index}"
-            ) from error
+            raise RunError(f"invalid structural history entry at index {index}") from error
 
-        evaluations.append(
-            evaluation
-        )
+        evaluations.append(evaluation)
 
-    epochs = tuple(
-        evaluation.epoch
-        for evaluation
-        in evaluations
-    )
+    epochs = tuple(evaluation.epoch for evaluation in evaluations)
 
-    if epochs != tuple(
-        sorted(
-            set(
-                epochs
-            )
-        )
-    ):
-        raise RunError(
-            "structural history epochs "
-            "must be unique and increasing"
-        )
+    if epochs != tuple(sorted(set(epochs))):
+        raise RunError("structural history epochs must be unique and increasing")
 
-    return tuple(
-        evaluations
-    )
+    return tuple(evaluations)
 
 
 def write_structural_history(
     path: str | Path,
-    evaluations: Sequence[
-        StructuralEvaluation
-    ],
+    evaluations: Sequence[StructuralEvaluation],
 ) -> None:
-    epochs = tuple(
-        evaluation.epoch
-        for evaluation
-        in evaluations
-    )
+    epochs = tuple(evaluation.epoch for evaluation in evaluations)
 
-    if epochs != tuple(
-        sorted(
-            set(
-                epochs
-            )
-        )
-    ):
-        raise RunError(
-            "structural history epochs "
-            "must be unique and increasing"
-        )
+    if epochs != tuple(sorted(set(epochs))):
+        raise RunError("structural history epochs must be unique and increasing")
 
     _write_json_atomic(
         Path(path),
-        [
-            asdict(
-                evaluation
-            )
-            for evaluation
-            in evaluations
-        ],
+        [asdict(evaluation) for evaluation in evaluations],
     )
 
 
 def best_structural_evaluation(
-    evaluations: Sequence[
-        StructuralEvaluation
-    ],
+    evaluations: Sequence[StructuralEvaluation],
 ) -> StructuralEvaluation | None:
     if not evaluations:
         return None
@@ -350,9 +235,7 @@ def _write_json_atomic(
     path: Path,
     data,
 ) -> None:
-    temporary = path.with_name(
-        f".{path.name}.tmp"
-    )
+    temporary = path.with_name(f".{path.name}.tmp")
 
     temporary.write_text(
         json.dumps(
@@ -364,6 +247,4 @@ def _write_json_atomic(
         encoding="utf-8",
     )
 
-    temporary.replace(
-        path
-    )
+    temporary.replace(path)

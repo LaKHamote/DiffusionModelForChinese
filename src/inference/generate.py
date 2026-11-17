@@ -33,14 +33,8 @@ class GenerationTraceStep:
 
 @dataclass(frozen=True)
 class GenerationInferenceResult:
-    samples: tuple[
-        GeneratedExpression,
-        ...
-    ]
-    trace: tuple[
-        GenerationTraceStep,
-        ...
-    ]
+    samples: tuple[GeneratedExpression, ...]
+    trace: tuple[GenerationTraceStep, ...]
     clipped_reveal_probabilities: int
 
 
@@ -56,14 +50,8 @@ def generate_known_length(
     seed: int,
     return_trace: bool = False,
 ) -> GenerationInferenceResult:
-    if (
-        isinstance(length, bool)
-        or not isinstance(length, int)
-        or length < 2
-    ):
-        raise GenerationInferenceError(
-            "length must be an integer >= 2"
-        )
+    if isinstance(length, bool) or not isinstance(length, int) or length < 2:
+        raise GenerationInferenceError("length must be an integer >= 2")
 
     max_len = getattr(
         model.config,
@@ -71,45 +59,19 @@ def generate_known_length(
         None,
     )
 
-    if (
-        max_len is not None
-        and length > max_len
-    ):
-        raise GenerationInferenceError(
-            f"length {length} exceeds "
-            f"model max_len {max_len}"
-        )
+    if max_len is not None and length > max_len:
+        raise GenerationInferenceError(f"length {length} exceeds model max_len {max_len}")
 
-    if (
-        isinstance(samples, bool)
-        or not isinstance(samples, int)
-        or samples <= 0
-    ):
-        raise GenerationInferenceError(
-            "samples must be a positive integer"
-        )
+    if isinstance(samples, bool) or not isinstance(samples, int) or samples <= 0:
+        raise GenerationInferenceError("samples must be a positive integer")
 
-    if (
-        isinstance(steps, bool)
-        or not isinstance(steps, int)
-        or steps <= 0
-    ):
-        raise GenerationInferenceError(
-            "steps must be a positive integer"
-        )
+    if isinstance(steps, bool) or not isinstance(steps, int) or steps <= 0:
+        raise GenerationInferenceError("steps must be a positive integer")
 
-    if (
-        isinstance(seed, bool)
-        or not isinstance(seed, int)
-        or seed < 0
-    ):
-        raise GenerationInferenceError(
-            "seed must be a non-negative integer"
-        )
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+        raise GenerationInferenceError("seed must be a non-negative integer")
 
-    device = next(
-        model.parameters()
-    ).device
+    device = next(model.parameters()).device
 
     attention_mask = torch.ones(
         (
@@ -120,13 +82,9 @@ def generate_known_length(
         device=device,
     )
 
-    generator = torch.Generator(
-        device=device
-    )
+    generator = torch.Generator(device=device)
 
-    generator.manual_seed(
-        seed
-    )
+    generator.manual_seed(seed)
 
     reverse = sampler.sample(
         model=model,
@@ -138,30 +96,19 @@ def generate_known_length(
 
     generated = []
 
-    for row in range(
-        samples
-    ):
-        tokens = tuple(
-            vocabulary.decode(
-                reverse.x0[
-                    row
-                ].tolist()
-            )
-        )
+    for row in range(samples):
+        tokens = tuple(vocabulary.decode(reverse.x0[row].tolist()))
 
         analysis = analyze_structure(
-            tokens
+            tokens,
+            domain=vocabulary.domain,
         )
 
         generated.append(
             GeneratedExpression(
                 tokens=tokens,
-                supported_valid=(
-                    analysis.supported_valid
-                ),
-                canonical_valid=(
-                    analysis.canonical_valid
-                ),
+                supported_valid=(analysis.supported_valid),
+                canonical_valid=(analysis.canonical_valid),
             )
         )
 
@@ -169,34 +116,19 @@ def generate_known_length(
 
     if return_trace:
         for item in reverse.trace:
-            tokens = tuple(
-                vocabulary.decode(
-                    item.x_t[
-                        0
-                    ].tolist()
-                )
-            )
+            tokens = tuple(vocabulary.decode(item.x_t[0].tolist()))
 
             trace.append(
                 GenerationTraceStep(
                     step=item.step,
                     time=item.time,
                     tokens=tokens,
-                    remaining_masks=(
-                        item.remaining_masks
-                    ),
+                    remaining_masks=(item.remaining_masks),
                 )
             )
 
     return GenerationInferenceResult(
-        samples=tuple(
-            generated
-        ),
-        trace=tuple(
-            trace
-        ),
-        clipped_reveal_probabilities=(
-            reverse
-            .clipped_reveal_probabilities
-        ),
+        samples=tuple(generated),
+        trace=tuple(trace),
+        clipped_reveal_probabilities=(reverse.clipped_reveal_probabilities),
     )

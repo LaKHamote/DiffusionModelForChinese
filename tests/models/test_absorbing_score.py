@@ -15,9 +15,7 @@ class ZeroBackbone(nn.Module):
     ) -> None:
         super().__init__()
 
-        self.config = SimpleNamespace(
-            vocab_size=vocab_size
-        )
+        self.config = SimpleNamespace(vocab_size=vocab_size)
 
     def forward(
         self,
@@ -47,14 +45,15 @@ def describe_absorbing_score_model() -> None:
             )
 
             model = AbsorbingScoreModel(
-                backbone=ZeroBackbone(
-                    vocab_size=6
-                ),
+                backbone=ZeroBackbone(vocab_size=6),
                 candidate_ids=candidate_ids,
             )
 
             x_t = torch.full(
-                (4, 3),
+                (
+                    4,
+                    3,
+                ),
                 4,
                 dtype=torch.long,
             )
@@ -73,13 +72,10 @@ def describe_absorbing_score_model() -> None:
                 times,
             )
 
-            candidates = torch.tensor(
-                candidate_ids
-            )
+            candidates = torch.tensor(candidate_ids)
 
             score_sum = (
-                log_scores
-                .index_select(
+                log_scores.index_select(
                     dim=-1,
                     index=candidates,
                 )
@@ -87,28 +83,21 @@ def describe_absorbing_score_model() -> None:
                 .sum(dim=-1)
             )
 
-            expected = (
-                (1.0 - times)
-                / times
-            )
+            rate = 1.0 - 1e-4
 
-            for row in range(
-                x_t.shape[0]
-            ):
+            expected = (1.0 - rate * times) / (rate * times)
+
+            for row in range(x_t.shape[0]):
                 torch.testing.assert_close(
                     score_sum[row],
-                    expected[row].expand(
-                        x_t.shape[1]
-                    ),
+                    expected[row].expand(x_t.shape[1]),
                     rtol=1e-5,
                     atol=1e-6,
                 )
 
         def it_sets_the_current_state_score_to_one() -> None:
             model = AbsorbingScoreModel(
-                backbone=ZeroBackbone(
-                    vocab_size=6
-                ),
+                backbone=ZeroBackbone(vocab_size=6),
                 candidate_ids=(
                     0,
                     1,
@@ -142,7 +131,5 @@ def describe_absorbing_score_model() -> None:
 
             torch.testing.assert_close(
                 current,
-                torch.zeros_like(
-                    current
-                ),
+                torch.zeros_like(current),
             )

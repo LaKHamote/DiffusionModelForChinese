@@ -21,20 +21,14 @@ def describe_swwc_symbols() -> None:
             assert len(CANONICAL_OPERATORS) == 29
 
         def it_classifies_vc_as_legacy() -> None:
-            assert LEGACY_OPERATORS == (
-                VC_OPERATOR,
-            )
+            assert LEGACY_OPERATORS == (VC_OPERATOR,)
 
         def it_classifies_pra_as_an_annotation_wrapper() -> None:
-            assert ANNOTATION_WRAPPERS == (
-                PRA_OPERATOR,
-            )
+            assert ANNOTATION_WRAPPERS == (PRA_OPERATOR,)
 
         def it_supports_the_gold_legacy_space() -> None:
             assert SUPPORTED_OPERATORS == (
-                CANONICAL_OPERATORS
-                + LEGACY_OPERATORS
-                + ANNOTATION_WRAPPERS
+                CANONICAL_OPERATORS + LEGACY_OPERATORS + ANNOTATION_WRAPPERS
             )
             assert len(SUPPORTED_OPERATORS) == 31
 
@@ -44,24 +38,14 @@ def describe_swwc_symbols() -> None:
             assert ANNOTATION_SYMBOLS == RELIABILITY_TAGS
 
         def it_reserves_annotation_symbols() -> None:
-            assert set(RELIABILITY_TAGS).issubset(
-                SWWC_RESERVED_SYMBOLS
-            )
+            assert set(RELIABILITY_TAGS).issubset(SWWC_RESERVED_SYMBOLS)
 
     def context_reserved_symbols() -> None:
 
         def it_contains_no_duplicates() -> None:
-            assert len(SWWC_RESERVED_SYMBOLS) == len(
-                set(SWWC_RESERVED_SYMBOLS)
-            )
+            assert len(SWWC_RESERVED_SYMBOLS) == len(set(SWWC_RESERVED_SYMBOLS))
 
         def it_contains_syntax_categories() -> None:
-            assert set(SUPPORTED_OPERATORS).issubset(
-                SWWC_RESERVED_SYMBOLS
-            )
-            assert set(DIRECTION_MARKERS).issubset(
-                SWWC_RESERVED_SYMBOLS
-            )
-            assert set(DELIMITERS).issubset(
-                SWWC_RESERVED_SYMBOLS
-            )
+            assert set(SUPPORTED_OPERATORS).issubset(SWWC_RESERVED_SYMBOLS)
+            assert set(DIRECTION_MARKERS).issubset(SWWC_RESERVED_SYMBOLS)
+            assert set(DELIMITERS).issubset(SWWC_RESERVED_SYMBOLS)

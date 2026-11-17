@@ -1,10 +1,15 @@
 from dataclasses import dataclass
+from typing import Protocol
 
 from src.encoding.tokens import (
     END_TOKEN,
     PAD_TOKEN,
 )
-from src.swwc.serialization import FlatExpression
+
+
+class FlatExpressionLike(Protocol):
+    tokens: tuple[str, ...]
+    depths: tuple[int, ...]
 
 
 @dataclass(frozen=True)
@@ -25,14 +30,22 @@ class SequenceError(ValueError):
 
 
 def add_end(
-    expression: FlatExpression,
+    expression: FlatExpressionLike,
 ) -> ModelSequence:
     sequence = ModelSequence(
-        tokens=expression.tokens + (END_TOKEN,),
-        depths=expression.depths + (0,),
+        tokens=(
+            expression.tokens
+            + (END_TOKEN,)
+        ),
+        depths=(
+            expression.depths
+            + (0,)
+        ),
     )
 
-    validate_model_sequence(sequence)
+    validate_model_sequence(
+        sequence
+    )
 
     return sequence
 
@@ -40,7 +53,10 @@ def add_end(
 def validate_model_sequence(
     sequence: ModelSequence,
 ) -> None:
-    if len(sequence.tokens) != len(sequence.depths):
+    if (
+        len(sequence.tokens)
+        != len(sequence.depths)
+    ):
         raise SequenceError(
             "tokens and depths must have the same length"
         )
@@ -51,7 +67,8 @@ def validate_model_sequence(
         )
 
     if any(
-        not isinstance(depth, int) or depth < 0
+        not isinstance(depth, int)
+        or depth < 0
         for depth in sequence.depths
     ):
         raise SequenceError(
@@ -60,7 +77,9 @@ def validate_model_sequence(
 
     end_positions = tuple(
         index
-        for index, token in enumerate(sequence.tokens)
+        for index, token in enumerate(
+            sequence.tokens
+        )
         if token == END_TOKEN
     )
 
@@ -86,7 +105,9 @@ def pad(
     sequence: ModelSequence,
     max_len: int,
 ) -> PaddedSequence:
-    validate_model_sequence(sequence)
+    validate_model_sequence(
+        sequence
+    )
 
     if max_len <= 0:
         raise SequenceError(
@@ -119,7 +140,9 @@ def pad(
         ),
     )
 
-    validate_padded_sequence(padded)
+    validate_padded_sequence(
+        padded
+    )
 
     return padded
 
@@ -127,7 +150,9 @@ def pad(
 def validate_padded_sequence(
     sequence: PaddedSequence,
 ) -> None:
-    length = len(sequence.tokens)
+    length = len(
+        sequence.tokens
+    )
 
     if (
         len(sequence.depths) != length
@@ -139,7 +164,8 @@ def validate_padded_sequence(
         )
 
     if any(
-        not isinstance(depth, int) or depth < 0
+        not isinstance(depth, int)
+        or depth < 0
         for depth in sequence.depths
     ):
         raise SequenceError(
@@ -147,8 +173,10 @@ def validate_padded_sequence(
         )
 
     try:
-        end_index = sequence.tokens.index(
-            END_TOKEN
+        end_index = (
+            sequence.tokens.index(
+                END_TOKEN
+            )
         )
     except ValueError as error:
         raise SequenceError(
@@ -170,28 +198,42 @@ def validate_padded_sequence(
             index <= end_index
         )
 
-        if sequence.attention_mask[index] != active:
+        if (
+            sequence.attention_mask[index]
+            != active
+        ):
             raise SequenceError(
                 "attention mask is inconsistent "
                 "with END position"
             )
 
-        if active and token == PAD_TOKEN:
+        if (
+            active
+            and token == PAD_TOKEN
+        ):
             raise SequenceError(
                 "PAD cannot appear before END"
             )
 
-        if not active and token != PAD_TOKEN:
+        if (
+            not active
+            and token != PAD_TOKEN
+        ):
             raise SequenceError(
                 "only PAD may appear after END"
             )
 
-        if not active and sequence.depths[index] != 0:
+        if (
+            not active
+            and sequence.depths[index] != 0
+        ):
             raise SequenceError(
                 "PAD must have depth 0"
             )
 
-    if sequence.depths[end_index] != 0:
+    if sequence.depths[
+        end_index
+    ] != 0:
         raise SequenceError(
             "END must have depth 0"
         )
@@ -200,12 +242,18 @@ def validate_padded_sequence(
 def structural_tokens(
     sequence: ModelSequence,
 ) -> tuple[str, ...]:
-    validate_model_sequence(sequence)
+    validate_model_sequence(
+        sequence
+    )
+
     return sequence.tokens[:-1]
 
 
 def structural_depths(
     sequence: ModelSequence,
 ) -> tuple[int, ...]:
-    validate_model_sequence(sequence)
+    validate_model_sequence(
+        sequence
+    )
+
     return sequence.depths[:-1]

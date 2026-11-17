@@ -1,9 +1,14 @@
 from dataclasses import dataclass
-
-from src.swwc.expression import Expression
+from typing import Protocol
 
 
 LEAF = "LEAF"
+
+
+class ExpressionLike(Protocol):
+    symbol: str
+    direction: str | None
+    children: tuple["ExpressionLike", ...]
 
 
 @dataclass(frozen=True)
@@ -14,7 +19,7 @@ class StructuralSignature:
 
 
 def structural_signature(
-    expression: Expression,
+    expression: ExpressionLike,
 ) -> StructuralSignature:
     if not expression.children:
         return StructuralSignature(

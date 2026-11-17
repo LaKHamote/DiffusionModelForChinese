@@ -28,15 +28,10 @@ def describe_structural_signature() -> None:
                 direction="/",
             )
 
-            assert (
-                structural_signature(first)
-                == structural_signature(second)
-            )
+            assert structural_signature(first) == structural_signature(second)
 
         def it_replaces_leaves_with_leaf_symbol() -> None:
-            signature = structural_signature(
-                Expression("计算")
-            )
+            signature = structural_signature(Expression("计算"))
 
             assert signature.symbol == LEAF
 
@@ -61,10 +56,7 @@ def describe_structural_signature() -> None:
                 direction="/",
             )
 
-            assert (
-                structural_signature(co)
-                != structural_signature(mh)
-            )
+            assert structural_signature(co) != structural_signature(mh)
 
         def it_preserves_direction() -> None:
             forward = Expression(
@@ -85,7 +77,4 @@ def describe_structural_signature() -> None:
                 direction="‡",
             )
 
-            assert (
-                structural_signature(forward)
-                != structural_signature(reverse)
-            )
+            assert structural_signature(forward) != structural_signature(reverse)

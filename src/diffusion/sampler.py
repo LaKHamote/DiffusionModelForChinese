@@ -39,14 +39,8 @@ class MaskReverseSampler:
         pad_id: int,
         sampling_epsilon: float = 1e-3,
     ) -> None:
-        if (
-            isinstance(vocab_size, bool)
-            or not isinstance(vocab_size, int)
-            or vocab_size <= 0
-        ):
-            raise ReverseSamplerError(
-                "vocab_size must be a positive integer"
-            )
+        if isinstance(vocab_size, bool) or not isinstance(vocab_size, int) or vocab_size <= 0:
+            raise ReverseSamplerError("vocab_size must be a positive integer")
 
         if (
             isinstance(sampling_epsilon, bool)
@@ -54,20 +48,13 @@ class MaskReverseSampler:
                 sampling_epsilon,
                 (int, float),
             )
-            or not math.isfinite(
-                sampling_epsilon
-            )
+            or not math.isfinite(sampling_epsilon)
             or not 0 < sampling_epsilon < 0.5
         ):
-            raise ReverseSamplerError(
-                "sampling_epsilon must satisfy "
-                "0 < epsilon < 0.5"
-            )
+            raise ReverseSamplerError("sampling_epsilon must satisfy 0 < epsilon < 0.5")
 
         self.vocab_size = vocab_size
-        self.sampling_epsilon = float(
-            sampling_epsilon
-        )
+        self.sampling_epsilon = float(sampling_epsilon)
 
         self.mask_id = self._validate_token_id(
             mask_id,
@@ -80,25 +67,15 @@ class MaskReverseSampler:
         )
 
         if self.mask_id == self.pad_id:
-            raise ReverseSamplerError(
-                "mask_id and pad_id must be different"
-            )
+            raise ReverseSamplerError("mask_id and pad_id must be different")
 
-        candidate_ids = tuple(
-            candidate_ids
-        )
+        candidate_ids = tuple(candidate_ids)
 
         if not candidate_ids:
-            raise ReverseSamplerError(
-                "candidate_ids cannot be empty"
-            )
+            raise ReverseSamplerError("candidate_ids cannot be empty")
 
-        if len(candidate_ids) != len(
-            set(candidate_ids)
-        ):
-            raise ReverseSamplerError(
-                "candidate_ids contain duplicates"
-            )
+        if len(candidate_ids) != len(set(candidate_ids)):
+            raise ReverseSamplerError("candidate_ids contain duplicates")
 
         for token_id in candidate_ids:
             self._validate_token_id(
@@ -107,14 +84,10 @@ class MaskReverseSampler:
             )
 
         if self.mask_id in candidate_ids:
-            raise ReverseSamplerError(
-                "MASK cannot be a clean candidate"
-            )
+            raise ReverseSamplerError("MASK cannot be a clean candidate")
 
         if self.pad_id in candidate_ids:
-            raise ReverseSamplerError(
-                "PAD cannot be a clean candidate"
-            )
+            raise ReverseSamplerError("PAD cannot be a clean candidate")
 
         self.schedule = schedule
         self.candidate_ids = candidate_ids
@@ -134,24 +107,14 @@ class MaskReverseSampler:
         generator: torch.Generator | None = None,
         return_trace: bool = False,
     ) -> ReverseSample:
-        self._validate_attention_mask(
-            attention_mask
-        )
+        self._validate_attention_mask(attention_mask)
 
-        if (
-            isinstance(steps, bool)
-            or not isinstance(steps, int)
-            or steps <= 0
-        ):
-            raise ReverseSamplerError(
-                "steps must be a positive integer"
-            )
+        if isinstance(steps, bool) or not isinstance(steps, int) or steps <= 0:
+            raise ReverseSamplerError("steps must be a positive integer")
 
         device = attention_mask.device
 
-        candidate_ids = self._candidate_ids.to(
-            device=device
-        )
+        candidate_ids = self._candidate_ids.to(device=device)
 
         x_t = torch.where(
             attention_mask,
@@ -182,9 +145,7 @@ class MaskReverseSampler:
             attention_mask,
         )
 
-        remaining_masks = [
-            initial_masks
-        ]
+        remaining_masks = [initial_masks]
 
         trace = []
 
@@ -192,9 +153,7 @@ class MaskReverseSampler:
             trace.append(
                 ReverseTraceStep(
                     step=0,
-                    time=float(
-                        times[0].item()
-                    ),
+                    time=float(times[0].item()),
                     x_t=x_t.clone(),
                     remaining_masks=initial_masks,
                 )
@@ -206,38 +165,23 @@ class MaskReverseSampler:
         model.eval()
 
         try:
-            for index in range(
-                steps
-            ):
-                current_t = times[
-                    index
-                ]
+            for index in range(steps):
+                current_t = times[index]
 
-                earlier_t = times[
-                    index + 1
-                ]
+                earlier_t = times[index + 1]
 
-                still_masked = (
-                    (x_t == self.mask_id)
-                    & attention_mask
-                )
+                still_masked = (x_t == self.mask_id) & attention_mask
 
-                if not torch.any(
-                    still_masked
-                ):
+                if not torch.any(still_masked):
                     remaining = 0
 
-                    remaining_masks.append(
-                        remaining
-                    )
+                    remaining_masks.append(remaining)
 
                     if return_trace:
                         trace.append(
                             ReverseTraceStep(
                                 step=index + 1,
-                                time=float(
-                                    earlier_t.item()
-                                ),
+                                time=float(earlier_t.item()),
                                 x_t=x_t.clone(),
                                 remaining_masks=remaining,
                             )
@@ -255,19 +199,11 @@ class MaskReverseSampler:
                     x_t=x_t,
                 )
 
-                masked_indices = (
-                    still_masked.nonzero(
-                        as_tuple=False
-                    )
-                )
+                masked_indices = still_masked.nonzero(as_tuple=False)
 
-                candidate_log_scores = (
-                    log_scores[
-                        still_masked
-                    ].index_select(
-                        dim=-1,
-                        index=candidate_ids,
-                    )
+                candidate_log_scores = log_scores[still_masked].index_select(
+                    dim=-1,
+                    index=candidate_ids,
                 )
 
                 if index == steps - 1:
@@ -278,44 +214,24 @@ class MaskReverseSampler:
                     )
 
                 else:
-                    scale = (
-                        self.schedule
-                        .reverse_score_scale(
-                            current_t=current_t,
-                            earlier_t=earlier_t,
-                        )
+                    scale = self.schedule.reverse_score_scale(
+                        current_t=current_t,
+                        earlier_t=earlier_t,
                     )
 
-                    log_score_sum = (
-                        torch.logsumexp(
-                            candidate_log_scores,
-                            dim=-1,
-                        )
+                    log_score_sum = torch.logsumexp(
+                        candidate_log_scores,
+                        dim=-1,
                     )
 
-                    log_reveal = (
-                        log_score_sum
-                        + torch.log(
-                            scale
-                        )
-                    )
+                    log_reveal = log_score_sum + torch.log(scale)
 
-                    clipped_count += int(
-                        (
-                            log_reveal > 0
-                        )
-                        .sum()
-                        .item()
-                    )
+                    clipped_count += int((log_reveal > 0).sum().item())
 
-                    reveal_probability = (
-                        torch.exp(
-                            torch.minimum(
-                                log_reveal,
-                                torch.zeros_like(
-                                    log_reveal
-                                ),
-                            )
+                    reveal_probability = torch.exp(
+                        torch.minimum(
+                            log_reveal,
+                            torch.zeros_like(log_reveal),
                         )
                     )
 
@@ -325,110 +241,63 @@ class MaskReverseSampler:
                         generator=generator,
                     )
 
-                    selected = (
-                        random_values
-                        < reveal_probability
+                    selected = random_values < reveal_probability
+
+                if torch.any(selected):
+                    selected_logits = candidate_log_scores[selected]
+
+                    probabilities = torch.softmax(
+                        selected_logits,
+                        dim=-1,
                     )
 
-                if torch.any(
-                    selected
-                ):
-                    selected_logits = (
-                        candidate_log_scores[
-                            selected
-                        ]
-                    )
+                    sampled_indices = torch.multinomial(
+                        probabilities,
+                        num_samples=1,
+                        replacement=True,
+                        generator=generator,
+                    ).squeeze(-1)
 
-                    probabilities = (
-                        torch.softmax(
-                            selected_logits,
-                            dim=-1,
-                        )
-                    )
+                    sampled_tokens = candidate_ids[sampled_indices]
 
-                    sampled_indices = (
-                        torch.multinomial(
-                            probabilities,
-                            num_samples=1,
-                            replacement=True,
-                            generator=generator,
-                        )
-                        .squeeze(-1)
-                    )
-
-                    sampled_tokens = (
-                        candidate_ids[
-                            sampled_indices
-                        ]
-                    )
-
-                    selected_positions = (
-                        masked_indices[
-                            selected
-                        ]
-                    )
+                    selected_positions = masked_indices[selected]
 
                     x_t[
                         selected_positions[:, 0],
                         selected_positions[:, 1],
                     ] = sampled_tokens
 
-                remaining = (
-                    self._remaining_masks(
-                        x_t,
-                        attention_mask,
-                    )
+                remaining = self._remaining_masks(
+                    x_t,
+                    attention_mask,
                 )
 
-                remaining_masks.append(
-                    remaining
-                )
+                remaining_masks.append(remaining)
 
                 if return_trace:
                     trace.append(
                         ReverseTraceStep(
                             step=index + 1,
-                            time=float(
-                                earlier_t.item()
-                            ),
+                            time=float(earlier_t.item()),
                             x_t=x_t.clone(),
                             remaining_masks=remaining,
                         )
                     )
 
         finally:
-            model.train(
-                was_training
-            )
+            model.train(was_training)
 
-        if torch.any(
-            (x_t == self.mask_id)
-            & attention_mask
-        ):
-            raise ReverseSamplerError(
-                "reverse process ended with "
-                "active MASK tokens"
-            )
+        if torch.any((x_t == self.mask_id) & attention_mask):
+            raise ReverseSamplerError("reverse process ended with active MASK tokens")
 
-        if torch.any(
-            (~attention_mask)
-            & (x_t != self.pad_id)
-        ):
-            raise ReverseSamplerError(
-                "reverse process modified PAD positions"
-            )
+        if torch.any((~attention_mask) & (x_t != self.pad_id)):
+            raise ReverseSamplerError("reverse process modified PAD positions")
 
         return ReverseSample(
             x0=x_t,
-            remaining_masks=tuple(
-                remaining_masks
-            ),
-            clipped_reveal_probabilities=(
-                clipped_count
-            ),
-            trace=tuple(
-                trace
-            ),
+            remaining_masks=tuple(remaining_masks),
+            clipped_reveal_probabilities=(clipped_count),
+            trace=tuple(trace),
         )
 
     def _remaining_masks(
@@ -436,14 +305,7 @@ class MaskReverseSampler:
         x: Tensor,
         attention_mask: Tensor,
     ) -> int:
-        return int(
-            (
-                (x == self.mask_id)
-                & attention_mask
-            )
-            .sum()
-            .item()
-        )
+        return int(((x == self.mask_id) & attention_mask).sum().item())
 
     def _validate_token_id(
         self,
@@ -457,9 +319,7 @@ class MaskReverseSampler:
             or token_id < 0
             or token_id >= self.vocab_size
         ):
-            raise ReverseSamplerError(
-                f"{name} must be a valid vocabulary id"
-            )
+            raise ReverseSamplerError(f"{name} must be a valid vocabulary id")
 
         return token_id
 
@@ -471,38 +331,19 @@ class MaskReverseSampler:
             attention_mask,
             Tensor,
         ):
-            raise ReverseSamplerError(
-                "attention_mask must be a torch.Tensor"
-            )
+            raise ReverseSamplerError("attention_mask must be a torch.Tensor")
 
         if attention_mask.dtype != torch.bool:
-            raise ReverseSamplerError(
-                "attention_mask must be boolean"
-            )
+            raise ReverseSamplerError("attention_mask must be boolean")
 
         if attention_mask.ndim != 2:
-            raise ReverseSamplerError(
-                "attention_mask must have shape "
-                "[batch, sequence]"
-            )
+            raise ReverseSamplerError("attention_mask must have shape [batch, sequence]")
 
-        if (
-            attention_mask.shape[0] == 0
-            or attention_mask.shape[1] == 0
-        ):
-            raise ReverseSamplerError(
-                "attention_mask cannot have empty dimensions"
-            )
+        if attention_mask.shape[0] == 0 or attention_mask.shape[1] == 0:
+            raise ReverseSamplerError("attention_mask cannot have empty dimensions")
 
-        if not torch.all(
-            attention_mask.any(
-                dim=1
-            )
-        ):
-            raise ReverseSamplerError(
-                "every example must contain "
-                "at least one active position"
-            )
+        if not torch.all(attention_mask.any(dim=1)):
+            raise ReverseSamplerError("every example must contain at least one active position")
 
     def _validate_log_scores(
         self,
@@ -514,29 +355,18 @@ class MaskReverseSampler:
             log_scores,
             Tensor,
         ):
-            raise ReverseSamplerError(
-                "model must return a torch.Tensor"
-            )
+            raise ReverseSamplerError("model must return a torch.Tensor")
 
         if not log_scores.is_floating_point():
-            raise ReverseSamplerError(
-                "model log_scores must be floating point"
-            )
+            raise ReverseSamplerError("model log_scores must be floating point")
 
         if log_scores.shape != (
             *x_t.shape,
             self.vocab_size,
         ):
             raise ReverseSamplerError(
-                "model must return log_scores with shape "
-                "[batch, sequence, vocabulary]"
+                "model must return log_scores with shape [batch, sequence, vocabulary]"
             )
 
-        if not torch.all(
-            torch.isfinite(
-                log_scores
-            )
-        ):
-            raise ReverseSamplerError(
-                "model returned non-finite log_scores"
-            )
+        if not torch.all(torch.isfinite(log_scores)):
+            raise ReverseSamplerError("model returned non-finite log_scores")

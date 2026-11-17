@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from src.domain import DomainKind
 from src.models.transformer import TransformerConfig
 from src.training.steps import EvaluationNoiseConfig
 from src.training.trainer import TrainerConfig
@@ -19,6 +20,7 @@ class DataConfig:
     valid_path: Path
     test_path: Path
     vocabulary_scope: str
+    primitive_matrix_path: Path | None = None
 
     def __post_init__(self) -> None:
         if self.vocabulary_scope != "corpus":
@@ -73,14 +75,10 @@ class OptimizerConfig:
                 or not math.isfinite(value)
                 or value < 0
             ):
-                raise ExperimentConfigError(
-                    f"{name} must be finite and non-negative"
-                )
+                raise ExperimentConfigError(f"{name} must be finite and non-negative")
 
         if self.learning_rate == 0:
-            raise ExperimentConfigError(
-                "learning_rate must be positive"
-            )
+            raise ExperimentConfigError("learning_rate must be positive")
 
 
 @dataclass(frozen=True)
@@ -104,14 +102,8 @@ class CheckpointConfig:
                 self.generation_batch_size,
             ),
         ):
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, int)
-                or value <= 0
-            ):
-                raise ExperimentConfigError(
-                    f"{name} must be a positive integer"
-                )
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ExperimentConfigError(f"{name} must be a positive integer")
 
 
 @dataclass(frozen=True)
@@ -121,27 +113,20 @@ class RunConfig:
     device: str
 
     def __post_init__(self) -> None:
-        if (
-            isinstance(self.seed, bool)
-            or not isinstance(self.seed, int)
-            or self.seed < 0
-        ):
-            raise ExperimentConfigError(
-                "run seed must be a non-negative integer"
-            )
+        if isinstance(self.seed, bool) or not isinstance(self.seed, int) or self.seed < 0:
+            raise ExperimentConfigError("run seed must be a non-negative integer")
 
         if self.device not in (
             "auto",
             "cpu",
             "cuda",
         ):
-            raise ExperimentConfigError(
-                "device must be 'auto', 'cpu', or 'cuda'"
-            )
+            raise ExperimentConfigError("device must be 'auto', 'cpu', or 'cuda'")
 
 
 @dataclass(frozen=True)
 class ExperimentConfig:
+    domain: DomainKind
     data: DataConfig
     model: ModelArchitectureConfig
     trainer: TrainerConfig
@@ -154,15 +139,25 @@ class ExperimentConfig:
 
 def load_experiment_config(
     path: str | Path,
+    *,
+    allow_legacy_swwc: bool = False,
 ) -> ExperimentConfig:
     path = Path(path)
 
     with path.open("rb") as file:
         data = tomllib.load(file)
 
+    if (
+        allow_legacy_swwc
+        and "domain" not in data
+    ):
+        data = dict(data)
+        data["domain"] = DomainKind.SWWC.value
+
     _expect_keys(
         data,
         {
+            "domain",
             "data",
             "model",
             "training",
@@ -174,6 +169,18 @@ def load_experiment_config(
         },
         "root",
     )
+
+    try:
+        domain = DomainKind(
+            data["domain"]
+        )
+    except (
+        TypeError,
+        ValueError,
+    ) as error:
+        raise ExperimentConfigError(
+            "domain must be 'swwc' or 'swpc'"
+        ) from error
 
     data_section = _section(
         data,
@@ -215,14 +222,21 @@ def load_experiment_config(
         "run",
     )
 
+    data_keys = {
+        "train_path",
+        "valid_path",
+        "test_path",
+        "vocabulary_scope",
+    }
+
+    if domain is DomainKind.SWPC:
+        data_keys.add(
+            "primitive_matrix_path"
+        )
+
     _expect_keys(
         data_section,
-        {
-            "train_path",
-            "valid_path",
-            "test_path",
-            "vocabulary_scope",
-        },
+        data_keys,
         "data",
     )
 
@@ -299,51 +313,25 @@ def load_experiment_config(
     )
 
     model = ModelArchitectureConfig(
-        max_len=model_section[
-            "max_len"
-        ],
-        d_model=model_section[
-            "d_model"
-        ],
-        n_heads=model_section[
-            "n_heads"
-        ],
-        n_layers=model_section[
-            "n_layers"
-        ],
-        ff_dim=model_section[
-            "ff_dim"
-        ],
-        dropout=model_section[
-            "dropout"
-        ],
-        time_scale=model_section[
-            "time_scale"
-        ],
+        max_len=model_section["max_len"],
+        d_model=model_section["d_model"],
+        n_heads=model_section["n_heads"],
+        n_layers=model_section["n_layers"],
+        ff_dim=model_section["ff_dim"],
+        dropout=model_section["dropout"],
+        time_scale=model_section["time_scale"],
     )
 
     trainer = TrainerConfig(
-        epochs=training_section[
-            "epochs"
-        ],
-        batch_size=training_section[
-            "batch_size"
-        ],
+        epochs=training_section["epochs"],
+        batch_size=training_section["batch_size"],
         max_len=model.max_len,
-        shuffle_seed=training_section[
-            "shuffle_seed"
-        ],
-        noise_seed=training_section[
-            "noise_seed"
-        ],
-        max_grad_norm=training_section[
-            "max_grad_norm"
-        ],
+        shuffle_seed=training_section["shuffle_seed"],
+        noise_seed=training_section["noise_seed"],
+        max_grad_norm=training_section["max_grad_norm"],
     )
 
-    epsilon = diffusion_section[
-        "epsilon"
-    ]
+    epsilon = diffusion_section["epsilon"]
 
     if (
         isinstance(epsilon, bool)
@@ -351,95 +339,49 @@ def load_experiment_config(
             epsilon,
             (int, float),
         )
-        or not math.isfinite(
-            epsilon
-        )
+        or not math.isfinite(epsilon)
         or not 0 < epsilon < 0.5
     ):
-        raise ExperimentConfigError(
-            "diffusion epsilon must satisfy "
-            "0 < epsilon < 0.5"
-        )
+        raise ExperimentConfigError("diffusion epsilon must satisfy 0 < epsilon < 0.5")
 
     return ExperimentConfig(
+        domain=domain,
         data=DataConfig(
-            train_path=Path(
-                data_section[
-                    "train_path"
-                ]
-            ),
-            valid_path=Path(
-                data_section[
-                    "valid_path"
-                ]
-            ),
-            test_path=Path(
-                data_section[
-                    "test_path"
-                ]
-            ),
-            vocabulary_scope=(
-                data_section[
-                    "vocabulary_scope"
-                ]
+            train_path=Path(data_section["train_path"]),
+            valid_path=Path(data_section["valid_path"]),
+            test_path=Path(data_section["test_path"]),
+            vocabulary_scope=(data_section["vocabulary_scope"]),
+            primitive_matrix_path=(
+                Path(
+                    data_section[
+                        "primitive_matrix_path"
+                    ]
+                )
+                if "primitive_matrix_path"
+                in data_section
+                else None
             ),
         ),
         model=model,
         trainer=trainer,
         optimizer=OptimizerConfig(
-            learning_rate=(
-                optimizer_section[
-                    "learning_rate"
-                ]
-            ),
-            weight_decay=(
-                optimizer_section[
-                    "weight_decay"
-                ]
-            ),
+            learning_rate=(optimizer_section["learning_rate"]),
+            weight_decay=(optimizer_section["weight_decay"]),
         ),
         checkpoint=CheckpointConfig(
-            generation_interval=(
-                checkpoint_section[
-                    "generation_interval"
-                ]
-            ),
-            generation_steps=(
-                checkpoint_section[
-                    "generation_steps"
-                ]
-            ),
-            generation_batch_size=(
-                checkpoint_section[
-                    "generation_batch_size"
-                ]
-            ),
+            generation_interval=(checkpoint_section["generation_interval"]),
+            generation_steps=(checkpoint_section["generation_steps"]),
+            generation_batch_size=(checkpoint_section["generation_batch_size"]),
         ),
         evaluation=EvaluationNoiseConfig(
-            times=tuple(
-                evaluation_section[
-                    "times"
-                ]
-            ),
-            seed=evaluation_section[
-                "seed"
-            ],
+            times=tuple(evaluation_section["times"]),
+            seed=evaluation_section["seed"],
         ),
-        time_epsilon=float(
-            epsilon
-        ),
+        time_epsilon=float(epsilon),
         run=RunConfig(
-            directory=Path(
-                run_section[
-                    "directory"
-                ]
-            ),
-            seed=run_section[
-                "seed"
-            ],
-            device=run_section[
-                "device"
-            ],
+            directory=Path(run_section["directory"]),
+            seed=run_section["seed"],
+            device=run_section["device"],
         ),
     )
 
@@ -448,17 +390,13 @@ def _section(
     data: dict[str, Any],
     name: str,
 ) -> dict[str, Any]:
-    value = data.get(
-        name
-    )
+    value = data.get(name)
 
     if not isinstance(
         value,
         dict,
     ):
-        raise ExperimentConfigError(
-            f"{name!r} must be a TOML table"
-        )
+        raise ExperimentConfigError(f"{name!r} must be a TOML table")
 
     return value
 
@@ -468,21 +406,13 @@ def _expect_keys(
     expected: set[str],
     section: str,
 ) -> None:
-    actual = set(
-        data
-    )
+    actual = set(data)
 
     missing = expected - actual
     extra = actual - expected
 
     if missing:
-        raise ExperimentConfigError(
-            f"{section} is missing keys: "
-            f"{sorted(missing)!r}"
-        )
+        raise ExperimentConfigError(f"{section} is missing keys: {sorted(missing)!r}")
 
     if extra:
-        raise ExperimentConfigError(
-            f"{section} has unknown keys: "
-            f"{sorted(extra)!r}"
-        )
+        raise ExperimentConfigError(f"{section} has unknown keys: {sorted(extra)!r}")

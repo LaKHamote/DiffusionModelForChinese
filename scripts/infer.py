@@ -5,9 +5,9 @@ from pathlib import Path
 
 import torch
 
-from src.data.dataset import load_gold_dataset
 from src.diffusion.sampler import MaskReverseSampler
 from src.diffusion.schedule import LinearMaskSchedule
+from src.domain import DomainKind
 from src.encoding.candidates import clean_candidate_ids
 from src.encoding.vocabulary import ModelVocabulary
 from src.inference.complete import (
@@ -33,9 +33,6 @@ from src.training.config import (
     ExperimentConfig,
     load_experiment_config,
 )
-from src.training.trainer import (
-    total_optimizer_steps,
-)
 
 
 @dataclass(frozen=True)
@@ -51,8 +48,8 @@ class Runtime:
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "Interactive-style inference "
-            "for SWWC diffusion checkpoints."
+            "Interactive-style inference for structural "
+            "diffusion checkpoints."
         )
     )
 
@@ -65,6 +62,19 @@ def main() -> None:
         "--config",
         type=Path,
         default=None,
+    )
+
+    parser.add_argument(
+        "--domain",
+        choices=tuple(
+            domain.value
+            for domain in DomainKind
+        ),
+        default=None,
+        help=(
+            "Assert the domain stored by the "
+            "checkpoint."
+        ),
     )
 
     parser.add_argument(
@@ -82,14 +92,12 @@ def main() -> None:
         required=True,
     )
 
-    complete_parser = (
-        subparsers.add_parser(
-            "complete",
-            help=(
-                "Complete a partially masked "
-                "SWWC sequence."
-            ),
-        )
+    complete_parser = subparsers.add_parser(
+        "complete",
+        help=(
+            "Complete a partially masked "
+            "structural sequence."
+        ),
     )
 
     complete_parser.add_argument(
@@ -130,14 +138,9 @@ def main() -> None:
         default=None,
     )
 
-    generate_parser = (
-        subparsers.add_parser(
-            "generate",
-            help=(
-                "Generate from all MASK "
-                "with a known active length."
-            ),
-        )
+    generate_parser = subparsers.add_parser(
+        "generate",
+        help=("Generate from all MASK with a known active length."),
     )
 
     generate_parser.add_argument(
@@ -181,11 +184,17 @@ def main() -> None:
         checkpoint=args.checkpoint,
         config_path=args.config,
         requested_device=args.device,
+        requested_domain=(
+            None
+            if args.domain is None
+            else DomainKind(args.domain)
+        ),
     )
 
     print(
         f"checkpoint={args.checkpoint} "
         f"epoch={runtime.epoch} "
+        f"domain={runtime.vocabulary.domain.value} "
         f"device={runtime.device}"
     )
 
@@ -197,11 +206,7 @@ def main() -> None:
             time_value=args.t,
             top_k=args.top_k,
             strategy=args.strategy,
-            seed=(
-                args.seed
-                if args.seed is not None
-                else runtime.config.evaluation.seed
-            ),
+            seed=(args.seed if args.seed is not None else runtime.config.evaluation.seed),
         )
 
         return
@@ -211,24 +216,10 @@ def main() -> None:
         length=args.length,
         samples=args.samples,
         steps=(
-            args.steps
-            if args.steps is not None
-            else (
-                runtime.config
-                .checkpoint
-                .generation_steps
-            )
+            args.steps if args.steps is not None else (runtime.config.checkpoint.generation_steps)
         ),
-        seed=(
-            args.seed
-            if args.seed is not None
-            else runtime.config.evaluation.seed
-        ),
-        trace=(
-            args.trace
-            or args.trace_every
-            is not None
-        ),
+        seed=(args.seed if args.seed is not None else runtime.config.evaluation.seed),
+        trace=(args.trace or args.trace_every is not None),
         trace_every=args.trace_every,
     )
 
@@ -243,77 +234,45 @@ def _run_complete(
     strategy: str,
     seed: int,
 ) -> None:
-    if (
-        expression is None
-        and file is None
-    ):
-        raise SystemExit(
-            "complete requires either "
-            "an expression or --file"
-        )
+    if expression is None and file is None:
+        raise SystemExit("complete requires either an expression or --file")
 
-    if (
-        expression is not None
-        and file is not None
-    ):
-        raise SystemExit(
-            "use either an expression "
-            "or --file, not both"
-        )
+    if expression is not None and file is not None:
+        raise SystemExit("use either an expression or --file, not both")
 
-    time = _parse_time(
-        time_value
-    )
+    time = _parse_time(time_value)
 
     if expression is not None:
-        expressions = (
-            expression,
-        )
+        expressions = (expression,)
     else:
-        expressions = _read_expressions(
-            file
-        )
+        expressions = _read_expressions(file)
 
     for index, text in enumerate(
         expressions,
         start=1,
     ):
-        tokens = tuple(
-            text.split()
-        )
+        tokens = tuple(text.split())
 
-        print(
-            f"\n[{index}]"
-        )
+        print(f"\n[{index}]")
 
         try:
             result = complete_sequence(
                 model=runtime.model,
                 tokens=tokens,
-                vocabulary=(
-                    runtime.vocabulary
-                ),
+                vocabulary=(runtime.vocabulary),
                 time=time,
                 top_k=top_k,
                 strategy=strategy,
-                seed=(
-                    seed
-                    + index
-                    - 1
-                ),
+                seed=(seed + index - 1),
             )
         except (
             CompletionError,
             ValueError,
         ) as error:
-            print(
-                f"error: {error}"
-            )
+            print(f"error: {error}")
             continue
 
-        _print_completion(
-            result
-        )
+        _print_completion(result)
 
 
 def _run_generate(
@@ -326,13 +285,8 @@ def _run_generate(
     trace: bool,
     trace_every: int | None,
 ) -> None:
-    if (
-        trace_every is not None
-        and trace_every <= 0
-    ):
-        raise SystemExit(
-            "--trace-every must be positive"
-        )
+    if trace_every is not None and trace_every <= 0:
+        raise SystemExit("--trace-every must be positive")
 
     result = generate_known_length(
         model=runtime.model,
@@ -366,83 +320,40 @@ def _run_generate(
             f"{sample.canonical_valid}"
         )
 
-        print(
-            _format_tokens(
-                sample.tokens
-            )
-        )
+        print(_format_tokens(sample.tokens))
 
     if trace:
-        print(
-            "\nTRACE "
-            "(sample 1)"
-        )
+        print("\nTRACE (sample 1)")
 
         for item in _select_trace(
             result,
             steps=steps,
             every=trace_every,
         ):
-            print(
-                f"\nstep={item.step:03d} "
-                f"t={item.time:.4f} "
-                f"masks="
-                f"{item.remaining_masks}"
-            )
+            print(f"\nstep={item.step:03d} t={item.time:.4f} masks={item.remaining_masks}")
 
-            print(
-                _format_tokens(
-                    item.tokens
-                )
-            )
+            print(_format_tokens(item.tokens))
 
 
 def _print_completion(
     result: CompletionResult,
 ) -> None:
-    print(
-        f"t={result.time:.4f} "
-        f"masks={result.mask_count}"
-    )
+    print(f"t={result.time:.4f} masks={result.mask_count}")
 
-    print(
-        "input: "
-        + _format_tokens(
-            result.input_tokens
-        )
-    )
+    print("input: " + _format_tokens(result.input_tokens))
 
-    print(
-        "pred : "
-        + _format_tokens(
-            result.predicted_tokens
-        )
-    )
+    print("pred : " + _format_tokens(result.predicted_tokens))
 
-    print(
-        f"supported_valid="
-        f"{result.supported_valid} "
-        f"canonical_valid="
-        f"{result.canonical_valid}"
-    )
+    print(f"supported_valid={result.supported_valid} canonical_valid={result.canonical_valid}")
 
-    for prediction in (
-        result.predictions
-    ):
-        print(
-            f"\nMASK position "
-            f"{prediction.position + 1}"
-        )
+    for prediction in result.predictions:
+        print(f"\nMASK position {prediction.position + 1}")
 
         for rank, candidate in enumerate(
             prediction.candidates,
             start=1,
         ):
-            print(
-                f"  {rank:>2}. "
-                f"{candidate.token:<12} "
-                f"{candidate.probability:.4f}"
-            )
+            print(f"  {rank:>2}. {candidate.token:<12} {candidate.probability:.4f}")
 
 
 def _select_trace(
@@ -453,30 +364,12 @@ def _select_trace(
 ):
     if every is not None:
         return tuple(
-            item
-            for item in result.trace
-            if (
-                item.step % every == 0
-                or item.step == steps
-            )
+            item for item in result.trace if (item.step % every == 0 or item.step == steps)
         )
 
-    wanted = {
-        round(
-            fraction
-            * steps
-            / 5
-        )
-        for fraction in range(
-            6
-        )
-    }
+    wanted = {round(fraction * steps / 5) for fraction in range(6)}
 
-    return tuple(
-        item
-        for item in result.trace
-        if item.step in wanted
-    )
+    return tuple(item for item in result.trace if item.step in wanted)
 
 
 def _read_expressions(
@@ -486,30 +379,16 @@ def _read_expressions(
         return ()
 
     if not path.is_file():
-        raise SystemExit(
-            f"file not found: {path}"
-        )
+        raise SystemExit(f"file not found: {path}")
 
     expressions = tuple(
         line
-        for raw_line in (
-            path.read_text(
-                encoding="utf-8"
-            )
-            .splitlines()
-        )
-        if (
-            (line := raw_line.strip())
-            and not line.startswith(
-                "#"
-            )
-        )
+        for raw_line in (path.read_text(encoding="utf-8").splitlines())
+        if ((line := raw_line.strip()) and not line.startswith("#"))
     )
 
     if not expressions:
-        raise SystemExit(
-            f"no expressions found in {path}"
-        )
+        raise SystemExit(f"no expressions found in {path}")
 
     return expressions
 
@@ -521,24 +400,12 @@ def _parse_time(
         return None
 
     try:
-        time = float(
-            value
-        )
+        time = float(value)
     except ValueError as error:
-        raise SystemExit(
-            "--t must be 'auto' "
-            "or a floating-point number"
-        ) from error
+        raise SystemExit("--t must be 'auto' or a floating-point number") from error
 
-    if (
-        not math.isfinite(
-            time
-        )
-        or not 0 < time < 1
-    ):
-        raise SystemExit(
-            "--t must satisfy 0 < t < 1"
-        )
+    if not math.isfinite(time) or not 0 < time < 1:
+        raise SystemExit("--t must satisfy 0 < t < 1")
 
     return time
 
@@ -548,26 +415,44 @@ def _load_runtime(
     checkpoint: Path,
     config_path: Path | None,
     requested_device: str | None,
+    requested_domain: DomainKind | None,
 ) -> Runtime:
     if not checkpoint.is_file():
-        raise FileNotFoundError(
-            checkpoint
-        )
+        raise FileNotFoundError(checkpoint)
 
     if config_path is None:
-        config_path = (
-            checkpoint.parent
-            / "config.toml"
-        )
+        config_path = checkpoint.parent / "config.toml"
 
     if not config_path.is_file():
-        raise FileNotFoundError(
-            config_path
-        )
+        raise FileNotFoundError(config_path)
 
     config = load_experiment_config(
-        config_path
+        config_path,
+        allow_legacy_swwc=True,
     )
+
+    vocabulary = checkpoint_vocabulary(
+        checkpoint
+    )
+
+    if config.domain is not vocabulary.domain:
+        raise RuntimeError(
+            "config domain does not match "
+            "checkpoint domain: "
+            f"config={config.domain.value!r}, "
+            f"checkpoint={vocabulary.domain.value!r}"
+        )
+
+    if (
+        requested_domain is not None
+        and requested_domain is not vocabulary.domain
+    ):
+        raise RuntimeError(
+            "requested domain does not match "
+            "checkpoint domain: "
+            f"requested={requested_domain.value!r}, "
+            f"checkpoint={vocabulary.domain.value!r}"
+        )
 
     device = _resolve_device(
         requested_device
@@ -575,118 +460,57 @@ def _load_runtime(
         else config.run.device
     )
 
-    vocabulary = checkpoint_vocabulary(
-        checkpoint
-    )
-
     candidate_ids = clean_candidate_ids(
         vocabulary
     )
 
-    model_config = (
-        config.model.build(
-            vocab_size=len(
-                vocabulary
-            ),
-            pad_id=(
-                vocabulary.pad_id
-            ),
-        )
+    schedule = LinearMaskSchedule(
+        epsilon=config.time_epsilon
     )
 
-    backbone = ScoreTransformer(
-        model_config
+    model_config = config.model.build(
+        vocab_size=len(vocabulary),
+        pad_id=(vocabulary.pad_id),
     )
+
+    backbone = ScoreTransformer(model_config)
 
     model = AbsorbingScoreModel(
         backbone=backbone,
         candidate_ids=candidate_ids,
+        schedule=schedule,
     ).to(device)
-
-    train_examples = load_gold_dataset(
-        config.data.train_path
-    )
-
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=(
-            config.optimizer
-            .learning_rate
-        ),
-        weight_decay=(
-            config.optimizer
-            .weight_decay
-        ),
-    )
-
-    scheduler = (
-        torch.optim.lr_scheduler
-        .CosineAnnealingLR(
-            optimizer,
-            T_max=(
-                total_optimizer_steps(
-                    example_count=len(
-                        train_examples
-                    ),
-                    config=(
-                        config.trainer
-                    ),
-                )
-            ),
-        )
-    )
 
     loaded = load_checkpoint(
         checkpoint,
         model=model,
-        optimizer=optimizer,
-        scheduler=scheduler,
         vocabulary=vocabulary,
+        restore_training_state=False,
         restore_rng=False,
         map_location=device,
     )
 
     if loaded.model_config != model_config:
-        raise RuntimeError(
-            "checkpoint model "
-            "configuration mismatch"
-        )
+        raise RuntimeError("checkpoint model configuration mismatch")
 
-    if (
-        loaded.trainer_config
-        != config.trainer
-    ):
-        raise RuntimeError(
-            "checkpoint trainer "
-            "configuration mismatch"
-        )
+    if loaded.trainer_config != config.trainer:
+        raise RuntimeError("checkpoint trainer configuration mismatch")
 
-    if (
-        loaded.evaluation_config
-        != config.evaluation
-    ):
-        raise RuntimeError(
-            "checkpoint evaluation "
-            "configuration mismatch"
-        )
+    if loaded.evaluation_config != config.evaluation:
+        raise RuntimeError("checkpoint evaluation configuration mismatch")
 
-    schedule = LinearMaskSchedule()
+    if loaded.time_epsilon != config.time_epsilon:
+        raise RuntimeError(
+            "checkpoint diffusion epsilon mismatch"
+        )
 
     sampler = MaskReverseSampler(
         schedule=schedule,
-        vocab_size=len(
-            vocabulary
-        ),
+        vocab_size=len(vocabulary),
         candidate_ids=candidate_ids,
-        mask_id=(
-            vocabulary.mask_id
-        ),
-        pad_id=(
-            vocabulary.pad_id
-        ),
-        sampling_epsilon=(
-            config.time_epsilon
-        ),
+        mask_id=(vocabulary.mask_id),
+        pad_id=(vocabulary.pad_id),
+        sampling_epsilon=(config.time_epsilon),
     )
 
     model.eval()
@@ -705,32 +529,18 @@ def _resolve_device(
     requested: str,
 ) -> torch.device:
     if requested == "auto":
-        return torch.device(
-            "cuda"
-            if torch.cuda.is_available()
-            else "cpu"
-        )
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    if (
-        requested == "cuda"
-        and not torch.cuda.is_available()
-    ):
-        raise RuntimeError(
-            "CUDA was requested "
-            "but is unavailable"
-        )
+    if requested == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is unavailable")
 
-    return torch.device(
-        requested
-    )
+    return torch.device(requested)
 
 
 def _format_tokens(
     tokens: tuple[str, ...],
 ) -> str:
-    return " ".join(
-        tokens
-    )
+    return " ".join(tokens)
 
 
 if __name__ == "__main__":
