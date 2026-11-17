@@ -37,7 +37,7 @@ runs/
 
 # Local data
 data/raw/
-data/processed/
+data/processed/swpc/corpus.parquet
 backup/
 
 # Experiment tracking

@@ -1,0 +1,8 @@
+{"hanzi_id": 1834, "char": "㕣", "freq": 0.0, "tokens": ["TB", "/", "<", "Mt", ",", "Kf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+
+
+
+{"hanzi_id": 52, "char": "地", "freq": 0.5375, "tokens": ["Fz", "END"], "depths": [0, 0]}
+
+
+{"word": "地理", "freq": 0.0048, "tokens": ["MH-CLS", "/", "<", "地", ",", "理", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}

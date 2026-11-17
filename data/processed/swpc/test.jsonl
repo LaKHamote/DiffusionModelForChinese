@@ -1,0 +1,384 @@
+{"hanzi_id": 2038, "char": "希", "freq": 0.0, "tokens": ["TB", "/", "<", "Rr", ",", "Mn", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3020, "char": "浅", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Ay", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2783, "char": "诞", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "DL", "/", "<", "Pb", ",", "Ge", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2334, "char": "彩", "freq": 0.0, "tokens": ["TB", "/", "<", "Em", ",", "Ed", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3299, "char": "宏", "freq": 0.0, "tokens": ["TB", "/", "<", "Pf", ",", "Dw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3072, "char": "洲", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Yh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2931, "char": "况", "freq": 0.0, "tokens": ["LR", "/", "<", "Uw", ",", "Kq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1763, "char": "莺", "freq": 0.0, "tokens": ["TB", "/", "<", "Lx", ",", "Ql", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1179, "char": "荠", "freq": 0.0, "tokens": ["TB", "/", "<", "As", ",", "Yt", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1903, "char": "牌", "freq": 0.0, "tokens": ["LR", "/", "<", "Tl", ",", "Ro", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3306, "char": "宪", "freq": 0.0, "tokens": ["TB", "/", "<", "Pf", ",", "Ok", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3302, "char": "宣", "freq": 0.0, "tokens": ["TMB", "/", "<", "Pf", ",", "Gz", ",", "Jg", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1097, "char": "楚", "freq": 0.0, "tokens": ["TB", "‡", "<", "LR", "/", "<", "Ss", ",", "Ss", ">", ",", "Ns", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1627, "char": "嘲", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "LR", "/", "<", "Bk", ",", "Ee", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 9, "char": "画", "freq": 0.0405, "tokens": ["Gl", "END"], "depths": [0, 0]}
+{"hanzi_id": 1577, "char": "哪", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "LR", "/", "<", "Ng", ",", "Bf", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 675, "char": "世", "freq": 0.0907, "tokens": ["Zx", "END"], "depths": [0, 0]}
+{"hanzi_id": 241, "char": "贝", "freq": 0.0084, "tokens": ["Mj", "END"], "depths": [0, 0]}
+{"hanzi_id": 1670, "char": "蹬", "freq": 0.0, "tokens": ["LR", "/", "<", "Kl", ",", "TB", "/", "<", "Wn", ",", "Zk", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 881, "char": "鳖", "freq": 0.0, "tokens": ["TB", "‡", "<", "Df", ",", "Pt", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2016, "char": "篱", "freq": 0.0, "tokens": ["TB", "/", "<", "Tp", ",", "Pm", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2034, "char": "杀", "freq": 0.0, "tokens": ["TB", "/", "<", "Rr", ",", "Ss", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1693, "char": "墨", "freq": 0.0, "tokens": ["TB", "/", "<", "Lf", ",", "Oy", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 682, "char": "顿", "freq": 0.0, "tokens": ["LR", "‡", "<", "Gj", ",", "Sh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 978, "char": "酵", "freq": 0.0, "tokens": ["LR", "/", "<", "Sl", ",", "Zj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3173, "char": "澈", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "LR", "/", "<", "TB", "‡", "<", "Fx", ",", "Ee", ">", ",", "To", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 383, "char": "夕丶", "freq": 0.0, "tokens": ["Qo", "END"], "depths": [0, 0]}
+{"hanzi_id": 61, "char": "灰", "freq": 0.0115, "tokens": ["Dl", "END"], "depths": [0, 0]}
+{"hanzi_id": 3518, "char": "怖", "freq": 0.0, "tokens": ["LR", "/", "<", "Nj", ",", "Mn", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2270, "char": "肛", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "Aa", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2739, "char": "糜", "freq": 0.0, "tokens": ["DT", "<", "Yf", ",", "TB", "/", "<", "LR", "/", "<", "Ss", ",", "Ss", ">", ",", "Oe", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 208, "char": "中", "freq": 0.546, "tokens": ["Kz", "END"], "depths": [0, 0]}
+{"hanzi_id": 402, "char": "义", "freq": 0.1978, "tokens": ["Yr", "END"], "depths": [0, 0]}
+{"hanzi_id": 2311, "char": "腥", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "TB", "/", "<", "Jj", ",", "Tg", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3402, "char": "迅", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "Nx", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1855, "char": "射", "freq": 0.0, "tokens": ["LR", "/", "<", "Tb", ",", "Fp", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 309, "char": "舞", "freq": 0.0338, "tokens": ["Rv", "END"], "depths": [0, 0]}
+{"hanzi_id": 1034, "char": "栈", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Ay", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1934, "char": "筑", "freq": 0.0, "tokens": ["TB", "/", "<", "Tp↓", ",", "LR", "/", "<", "Aa", ",", "Mu", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3627, "char": "朝", "freq": 0.0, "tokens": ["LR", "‡", "<", "Bk", ",", "Ee", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 752, "char": "圾", "freq": 0.0, "tokens": ["LR", "/", "<", "Ff", ",", "By", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3914, "char": "惙", "freq": 0.0, "tokens": ["LR", "/", "<", "Nj", ",", "Cc_4", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 575, "char": "隶", "freq": 0.0095, "tokens": ["Vd", "END"], "depths": [0, 0]}
+{"hanzi_id": 1877, "char": "征", "freq": 0.0, "tokens": ["LR", "/", "<", "Tj", ",", "Ge", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3866, "char": "瓤", "freq": 0.0, "tokens": ["LR", "‡", "<", "Zv", ",", "Rc", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3612, "char": "陪", "freq": 0.0, "tokens": ["LR", "/", "<", "Bf", ",", "TB", "/", "<", "Uu", ",", "Fk", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 785, "char": "嘉", "freq": 0.0033, "tokens": ["TMB", "/", "<", "Ff", ",", "Kf", ",", "LR", "/", "<", "En", ",", "Kf", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1029, "char": "枪", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Wo", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 448, "char": "小", "freq": 0.2456, "tokens": ["Ih", "END"], "depths": [0, 0]}
+{"hanzi_id": 3371, "char": "神", "freq": 0.0, "tokens": ["LR", "/", "<", "Py", ",", "Jh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1410, "char": "晰", "freq": 0.0, "tokens": ["LMR", "/", "<", "Jj", ",", "Ss", ",", "Sr", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3060, "char": "浊", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Jk", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1677, "char": "顺", "freq": 0.0, "tokens": ["LR", "‡", "<", "Kd", ",", "Sh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 249, "char": "见", "freq": 0.1206, "tokens": ["Mq", "END"], "depths": [0, 0]}
+{"hanzi_id": 404, "char": "六", "freq": 0.0488, "tokens": ["Yw", "END"], "depths": [0, 0]}
+{"hanzi_id": 2714, "char": "店", "freq": 0.0, "tokens": ["DT", "<", "Yf", ",", "Hk", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2745, "char": "评", "freq": 0.0, "tokens": ["LR", "/", "<", "Yf", ",", "Gu", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2831, "char": "旅", "freq": 0.0, "tokens": ["LR", "/", "<", "Yy", ",", "TB", "/", "<", "Wu", ",", "Qh", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 222, "char": "龹", "freq": 0.0, "tokens": ["Lw", "END"], "depths": [0, 0]}
+{"hanzi_id": 3818, "char": "绷", "freq": 0.0, "tokens": ["LR", "/", "<", "Xf", ",", "LR", "/", "<", "Ee", ",", "Ee", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1952, "char": "忽", "freq": 0.0, "tokens": ["TB", "‡", "<", "Tq", ",", "Ny", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1713, "char": "辑", "freq": 0.0, "tokens": ["LR", "/", "<", "Lg", ",", "TB", "/", "<", "Kf", ",", "Bs", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1765, "char": "否", "freq": 0.0, "tokens": ["TB", "/", "<", "Lz", ",", "Kf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1473, "char": "蝌", "freq": 0.0, "tokens": ["LR", "/", "<", "Jk", ",", "LR", "/", "<", "Ti", ",", "Uf", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1802, "char": "岸", "freq": 0.0, "tokens": ["TMB", "/", "<", "Mm", ",", "Ds", ",", "Fj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2771, "char": "许", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "Tx", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 398, "char": "京", "freq": 0.0313, "tokens": ["Yk", "END"], "depths": [0, 0]}
+{"hanzi_id": 387, "char": "争", "freq": 0.0688, "tokens": ["Qv", "END"], "depths": [0, 0]}
+{"hanzi_id": 780, "char": "堪", "freq": 0.0, "tokens": ["LR", "/", "<", "Ff", ",", "Jq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1696, "char": "轰", "freq": 0.0, "tokens": ["TB", "/", "<", "Lg", ",", "LR", "/", "<", "Cc", ",", "Cc", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3400, "char": "迈", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "Gq", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1981, "char": "秩", "freq": 0.0, "tokens": ["LR", "/", "<", "Ti", ",", "Rw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3304, "char": "室", "freq": 0.0, "tokens": ["TB", "/", "<", "Pf", ",", "Gc", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1006, "char": "林", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Ss", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1980, "char": "秧", "freq": 0.0, "tokens": ["LR", "/", "<", "Ti", ",", "Md", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2419, "char": "任", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "Tk", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2397, "char": "伟", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "Lo", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3040, "char": "泞", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Ps", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 542, "char": "丩", "freq": 0.0, "tokens": ["Nb", "END"], "depths": [0, 0]}
+{"hanzi_id": 3665, "char": "姐", "freq": 0.0, "tokens": ["LR", "/", "<", "Vv", ",", "Eg", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 883, "char": "耍", "freq": 0.0, "tokens": ["TB", "‡", "<", "Di", ",", "Vv", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2033, "char": "魁", "freq": 0.0, "tokens": ["DL", "<", "Rp", ",", "Uf", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2813, "char": "谤", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "TB", "/", "<", "Us", ",", "Yy", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1151, "char": "艺", "freq": 0.0, "tokens": ["TB", "/", "<", "As", ",", "Np", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 984, "char": "醉", "freq": 0.0, "tokens": ["LR", "/", "<", "Sl", ",", "Iu", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2152, "char": "捍", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "TB", "/", "<", "Jj", ",", "Fj", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3639, "char": "聘", "freq": 0.0, "tokens": ["LR", "/", "<", "Bs", ",", "TB", "/", "<", "Mh", ",", "Lj", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1374, "char": "肯", "freq": 0.0, "tokens": ["TB", "/", "<", "Hh", ",", "Ee", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3616, "char": "隙", "freq": 0.0, "tokens": ["LR", "/", "<", "Bf", ",", "TMB", "/", "<", "Ih", ",", "Jj", ",", "Ih", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 129, "char": "区", "freq": 0.0891, "tokens": ["Ax", "END"], "depths": [0, 0]}
+{"hanzi_id": 277, "char": "秉", "freq": 0.0012, "tokens": ["Tu", "END"], "depths": [0, 0]}
+{"hanzi_id": 946, "char": "愿", "freq": 0.0232, "tokens": ["DT", "<", "Ds", ",", "TMB", "‡", "<", "Qz", ",", "Li", ",", "Ny", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 242, "char": "册", "freq": 0.0032, "tokens": ["Mk", "END"], "depths": [0, 0]}
+{"hanzi_id": 2647, "char": "狡", "freq": 0.0, "tokens": ["LR", "/", "<", "Qt", ",", "Ky", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2977, "char": "癣", "freq": 0.0, "tokens": ["DT", "<", "Uc", ",", "LR", "/", "<", "Pt", ",", "Ug", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 291, "char": "兵", "freq": 0.0323, "tokens": ["Ra", "END"], "depths": [0, 0]}
+{"hanzi_id": 30, "char": "雨", "freq": 0.023, "tokens": ["Fs", "END"], "depths": [0, 0]}
+{"hanzi_id": 3898, "char": "㵘", "freq": 0.0, "tokens": ["TB", "/", "<", "LR", "/", "<", "Il", ",", "Il", ">", ",", "LR", "/", "<", "Il", ",", "Il", ">", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2469, "char": "货", "freq": 0.0, "tokens": ["TB", "/", "<", "LR", "/", "<", "Wd", ",", "Xx", ">", ",", "Mj", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 951, "char": "眷", "freq": 0.0, "tokens": ["TB", "/", "<", "Du", ",", "Hf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2326, "char": "臊", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "Ku", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2468, "char": "佩", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "ET", "<", "Mt", ",", "Cu", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 87, "char": "酉", "freq": 0.0003, "tokens": ["Sl", "END"], "depths": [0, 0]}
+{"hanzi_id": 1405, "char": "晓", "freq": 0.0, "tokens": ["LR", "/", "<", "Jj", ",", "Oh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 263, "char": "矢", "freq": 0.0012, "tokens": ["Td", "END"], "depths": [0, 0]}
+{"hanzi_id": 928, "char": "磴", "freq": 0.0, "tokens": ["LR", "/", "<", "Do", ",", "TB", "/", "<", "Wn", ",", "Zk", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1026, "char": "枚", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "To", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 496, "char": "宀", "freq": 0.0, "tokens": ["Pf", "END"], "depths": [0, 0]}
+{"hanzi_id": 1889, "char": "徘", "freq": 0.0, "tokens": ["LR", "/", "<", "Tj", ",", "Hd", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2166, "char": "措", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "TB", "/", "<", "Al", ",", "Fj", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1834, "char": "㕣", "freq": 0.0, "tokens": ["TB", "/", "<", "Mt", ",", "Kf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1553, "char": "吮", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "Cq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3902, "char": "啜", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "Cc_4", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2824, "char": "弈", "freq": 0.0, "tokens": ["TB", "/", "<", "Yu", ",", "Az", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1662, "char": "踱", "freq": 0.0, "tokens": ["LR", "/", "<", "Kl", ",", "Oa", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1296, "char": "鸦", "freq": 0.0, "tokens": ["LR", "‡", "<", "Ah", ",", "Ql", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2998, "char": "油", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Mh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 828, "char": "需", "freq": 0.0, "tokens": ["TB", "/", "<", "Fs", ",", "Di", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2900, "char": "童", "freq": 0.0, "tokens": ["TB", "/", "<", "Uu", ",", "Js", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3067, "char": "洽", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Jw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3180, "char": "濮", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "LR", "/", "<", "TMB", "/", "<", "Wd", ",", "Og", ",", "Dg", ">", ",", "Wz", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2264, "char": "脓", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "p", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 873, "char": "奇", "freq": 0.0, "tokens": ["TB", "/", "<", "Dd", ",", "Gm", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1764, "char": "鸭", "freq": 0.0, "tokens": ["LR", "‡", "<", "Ly", ",", "Ql", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2545, "char": "炙", "freq": 0.0, "tokens": ["TB", "/", "<", "Qo", ",", "Oo", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3668, "char": "姻", "freq": 0.0, "tokens": ["LR", "/", "<", "Vv", ",", "EF", "<", "La", ",", "Dd", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2212, "char": "搏", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "TB", "/", "<", "Hp", ",", "Fp", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1096, "char": "禁", "freq": 0.0, "tokens": ["TB", "‡", "<", "LR", "/", "<", "Ss", ",", "Ss", ">", ",", "Fi", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 677, "char": "吾", "freq": 0.0, "tokens": ["TB", "‡", "<", "Gg", ",", "Kf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2307, "char": "腔", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "TB", "/", "<", "Pw", ",", "Aa", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1991, "char": "程", "freq": 0.0, "tokens": ["LR", "/", "<", "Ti", ",", "TB", "/", "<", "Kf", ",", "Gp", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2774, "char": "讼", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "Wc", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 526, "char": "㠯", "freq": 0.0, "tokens": ["Nh", "END"], "depths": [0, 0]}
+{"hanzi_id": 516, "char": "廴", "freq": 0.0, "tokens": ["Pb", "END"], "depths": [0, 0]}
+{"hanzi_id": 3224, "char": "烂", "freq": 0.0, "tokens": ["LR", "/", "<", "Oo", ",", "Ui", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2233, "char": "撞", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "TB", "/", "<", "Uu", ",", "Js", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3202, "char": "焊", "freq": 0.0, "tokens": ["LR", "/", "<", "Oo", ",", "TB", "/", "<", "Jj", ",", "Fe", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 284, "char": "囱", "freq": 0.0008, "tokens": ["Tc", "END"], "depths": [0, 0]}
+{"hanzi_id": 3435, "char": "逞", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "TB", "/", "<", "Kf", ",", "Gp", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2035, "char": "刹", "freq": 0.0, "tokens": ["LR", "/", "<", "Rr", ",", "TB", "/", "<", "Ss", ",", "Je", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3078, "char": "涝", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Ap", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 351, "char": "㐱", "freq": 0.0, "tokens": ["We", "END"], "depths": [0, 0]}
+{"hanzi_id": 3863, "char": "教", "freq": 0.0, "tokens": ["LR", "‡", "<", "Zj", ",", "To", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3793, "char": "级", "freq": 0.0, "tokens": ["LR", "/", "<", "Xf", ",", "By", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 997, "char": "模", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Sa", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 238, "char": "臿", "freq": 0.0, "tokens": ["Ms", "END"], "depths": [0, 0]}
+{"hanzi_id": 991, "char": "棘", "freq": 0.0, "tokens": ["LR", "/", "<", "So", ",", "So", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1276, "char": "蔬", "freq": 0.0, "tokens": ["TB", "/", "<", "As", ",", "LR", "/", "<", "Ns", ",", "Yn", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3397, "char": "进", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "Fr", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3500, "char": "履", "freq": 0.0, "tokens": ["DT", "<", "Nd", ",", "LR", "/", "<", "Tj", ",", "Jb", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3694, "char": "娜", "freq": 0.0, "tokens": ["LR", "/", "<", "Vv", ",", "LR", "/", "<", "Ng", ",", "Bf", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1508, "char": "呈", "freq": 0.0, "tokens": ["TB", "/", "<", "Kf", ",", "Gp", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 459, "char": "卒", "freq": 0.001, "tokens": ["Iu", "END"], "depths": [0, 0]}
+{"hanzi_id": 80, "char": "票", "freq": 0.0091, "tokens": ["Sf", "END"], "depths": [0, 0]}
+{"hanzi_id": 2046, "char": "扎", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Nv", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1348, "char": "瞳", "freq": 0.0, "tokens": ["LR", "/", "<", "Hf", ",", "TB", "/", "<", "Uu", ",", "Js", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2514, "char": "僵", "freq": 0.0, "tokens": ["HC", "<", "Wd", ",", "Gz", ",", "Ll", ",", "Gz", ",", "Ll", ",", "GZ", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3, "char": "天", "freq": 0.2091, "tokens": ["Gd", "END"], "depths": [0, 0]}
+{"hanzi_id": 2223, "char": "撇", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Df", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3279, "char": "家", "freq": 0.0, "tokens": ["TB", "/", "<", "Pf", ",", "Ef", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2265, "char": "脚", "freq": 0.0, "tokens": ["LMR", "/", "<", "Ee", ",", "Fc", ",", "Bx", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 662, "char": "声", "freq": 0.0937, "tokens": ["Zr", "END"], "depths": [0, 0]}
+{"hanzi_id": 3211, "char": "煌", "freq": 0.0, "tokens": ["LR", "/", "<", "Oo", ",", "Jr", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1555, "char": "哎", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "TB", "/", "<", "As", ",", "Rr", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3759, "char": "鸳", "freq": 0.0, "tokens": ["TB", "‡", "<", "Cm", ",", "Ql", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3904, "char": "裰", "freq": 0.0, "tokens": ["LR", "/", "<", "Pu", ",", "Cc_4", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2556, "char": "钞", "freq": 0.0, "tokens": ["LR", "/", "<", "Qf", ",", "It", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3785, "char": "给", "freq": 0.0, "tokens": ["LR", "/", "<", "Xf", ",", "Jw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2680, "char": "饺", "freq": 0.0, "tokens": ["LR", "/", "<", "Qe", ",", "Ky", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3542, "char": "悴", "freq": 0.0, "tokens": ["LR", "/", "<", "Nj", ",", "Iu", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1235, "char": "萧", "freq": 0.0, "tokens": ["TB", "/", "<", "As", ",", "Vf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2623, "char": "勺", "freq": 0.0, "tokens": ["DB", "<", "Qr", ",", "Ys", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3660, "char": "姑", "freq": 0.0, "tokens": ["LR", "/", "<", "Vv", ",", "De", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 436, "char": "商", "freq": 0.0626, "tokens": ["Up", "END"], "depths": [0, 0]}
+{"hanzi_id": 2125, "char": "挂", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Bj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 732, "char": "列", "freq": 0.0, "tokens": ["LR", "‡", "<", "Gw", ",", "Je", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3207, "char": "灶", "freq": 0.0, "tokens": ["LR", "/", "<", "Oo", ",", "Ff", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2095, "char": "抖", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Uf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1089, "char": "棉", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "TB", "/", "<", "Bu", ",", "Mi", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3025, "char": "泄", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "An", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3682, "char": "努", "freq": 0.0, "tokens": ["TB", "‡", "<", "LR", "/", "<", "Vv", ",", "Cc", ">", ",", "En", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3035, "char": "泊", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Bu", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 14, "char": "歹", "freq": 0.0011, "tokens": ["Gw", "END"], "depths": [0, 0]}
+{"hanzi_id": 1898, "char": "德", "freq": 0.0, "tokens": ["LR", "/", "<", "Tj", ",", "TB", "/", "<", "TMB", "/", "<", "Fe", ",", "Ml", ",", "Rr", ">", ",", "Ny", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 648, "char": "旨", "freq": 0.0024, "tokens": ["Xc", "END"], "depths": [0, 0]}
+{"hanzi_id": 1819, "char": "峰", "freq": 0.0, "tokens": ["LR", "/", "<", "Mm", ",", "Dr", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1215, "char": "苞", "freq": 0.0, "tokens": ["TB", "/", "<", "As", ",", "DB", "/", "<", "Qr", ",", "Nc", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3929, "char": "逐", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "EF", "<", "Pi", ",", "Ef", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3886, "char": "辩", "freq": 0.0, "tokens": ["LMR", "/", "<", "Uq", ",", "Yg", ",", "Uq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2688, "char": "馏", "freq": 0.0, "tokens": ["LR", "/", "<", "Qe", ",", "TB", "/", "<", "Oq", ",", "Ll", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3237, "char": "尊", "freq": 0.0, "tokens": ["TB", "/", "<", "Os", ",", "Fp", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1103, "char": "概", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "LR", "/", "<", "Ve", ",", "Fq", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3161, "char": "漫", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Jo", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2255, "char": "胯", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "TB", "/", "<", "Dd", ",", "Lj", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3719, "char": "预", "freq": 0.0, "tokens": ["LR", "/", "<", "Cb", ",", "Sh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2867, "char": "辩", "freq": 0.0, "tokens": ["LMR", "/", "<", "Uq", ",", "Yg", ",", "Uq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 470, "char": "兽", "freq": 0.0047, "tokens": ["Of", "END"], "depths": [0, 0]}
+{"hanzi_id": 3030, "char": "治", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Ck", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2861, "char": "郑", "freq": 0.0, "tokens": ["LR", "‡", "<", "Uj", ",", "Bf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 48, "char": "耂", "freq": 0.0, "tokens": ["Fb", "END"], "depths": [0, 0]}
+{"hanzi_id": 3620, "char": "隋", "freq": 0.0, "tokens": ["LR", "/", "<", "Bf", ",", "TB", "/", "<", "Da", ",", "Ee", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2324, "char": "膳", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "TMB", "/", "<", "Ug", ",", "Gz", ",", "Kf", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1040, "char": "柏", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Bu", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2218, "char": "誓", "freq": 0.0, "tokens": ["TB", "‡", "<", "LR", "/", "<", "Rs", ",", "Sr", ">", ",", "Yi", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1959, "char": "牲", "freq": 0.0, "tokens": ["LR", "/", "<", "Tv", ",", "Tg", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2500, "char": "停", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "Kh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1588, "char": "唤", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "Rk", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1601, "char": "啥", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "TB", "/", "<", "Wz", ",", "Th", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 261, "char": "生", "freq": 0.4905, "tokens": ["Tg", "END"], "depths": [0, 0]}
+{"hanzi_id": 2503, "char": "傅", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "TB", "/", "<", "Hp", ",", "Fp", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1760, "char": "荤", "freq": 0.0, "tokens": ["TB", "/", "<", "Lx", ",", "Lg", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2862, "char": "剃", "freq": 0.0, "tokens": ["LR", "‡", "<", "Uk", ",", "Je", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3336, "char": "鲜", "freq": 0.0, "tokens": ["LR", "/", "<", "Pt", ",", "Ug", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 656, "char": "都", "freq": 0.2374, "tokens": ["Zh", "END"], "depths": [0, 0]}
+{"hanzi_id": 2633, "char": "够", "freq": 0.0, "tokens": ["DB", "<", "Qr", ",", "EF", "<", "Kf", ",", "Ek", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 627, "char": "贯", "freq": 0.0109, "tokens": ["Xd", "END"], "depths": [0, 0]}
+{"hanzi_id": 450, "char": "卓", "freq": 0.0025, "tokens": ["Ik", "END"], "depths": [0, 0]}
+{"hanzi_id": 3622, "char": "祟", "freq": 0.0, "tokens": ["TB", "/", "<", "Bm", ",", "Fi", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 193, "char": "乞", "freq": 0.0013, "tokens": ["Kt", "END"], "depths": [0, 0]}
+{"hanzi_id": 3182, "char": "辉", "freq": 0.0, "tokens": ["LR", "/", "<", "Ig", ",", "TB", "/", "<", "Pl", ",", "Lg", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 373, "char": "鸟", "freq": 0.0113, "tokens": ["Ql", "END"], "depths": [0, 0]}
+{"hanzi_id": 2066, "char": "拌", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Um", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2133, "char": "拴", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Wg", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 567, "char": "也", "freq": 0.3743, "tokens": ["Bn", "END"], "depths": [0, 0]}
+{"hanzi_id": 905, "char": "硬", "freq": 0.0, "tokens": ["LR", "/", "<", "Do", ",", "St", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1504, "char": "别", "freq": 0.0, "tokens": ["LR", "‡", "<", "Ke", ",", "Je", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1663, "char": "蹄", "freq": 0.0, "tokens": ["LR", "/", "<", "Kl", ",", "TB", "/", "<", "Us", ",", "Mi", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2449, "char": "低", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "LR", "/", "<", "Qh", ",", "Ys", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1790, "char": "盎", "freq": 0.0, "tokens": ["TB", "‡", "<", "Md", ",", "Ln", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2453, "char": "俱", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "Hw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3143, "char": "源", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "DT", "/", "<", "Ds", ",", "TB", "/", "<", "Qz", ",", "Li", ">", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 2, 2, 3, 2, 3, 2, 1, 0, 0]}
+{"hanzi_id": 1087, "char": "棍", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "TB", "/", "<", "Jj", ",", "LR", "/", "<", "Xx", ",", "Xx", ">", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 2, 2, 3, 2, 3, 2, 1, 0, 0]}
+{"hanzi_id": 2263, "char": "胶", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "Ky", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2358, "char": "盘", "freq": 0.0, "tokens": ["LR", "/", "<", "Eo", ",", "Ln", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3135, "char": "湃", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Ow", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1021, "char": "极", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "By", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3923, "char": "罬", "freq": 0.0, "tokens": ["TB", "/", "<", "Lk", ",", "Cc_4", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1095, "char": "椿", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "TB", "/", "<", "Du", ",", "Jj", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 586, "char": "彐", "freq": 0.0, "tokens": ["Vw", "END"], "depths": [0, 0]}
+{"hanzi_id": 1919, "char": "简", "freq": 0.0, "tokens": ["TMB", "/", "<", "Tp↓", ",", "Uy", ",", "Jj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2696, "char": "氓", "freq": 0.0, "tokens": ["LR", "/", "<", "Yd", ",", "Nz", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3718, "char": "素", "freq": 0.0, "tokens": ["TB", "‡", "<", "Dp", ",", "Xs", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1648, "char": "跌", "freq": 0.0, "tokens": ["LR", "/", "<", "Kl", ",", "Rw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2089, "char": "抡", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Wi", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2755, "char": "诚", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "Dn", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 876, "char": "故", "freq": 0.0, "tokens": ["LR", "‡", "<", "De", ",", "To", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1308, "char": "靴", "freq": 0.0, "tokens": ["LMR", "/", "<", "Aq", ",", "Wd", ",", "Xx", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3018, "char": "沉", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "TB", "/", "<", "Pl", ",", "Mt", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3684, "char": "婉", "freq": 0.0, "tokens": ["LR", "/", "<", "Vv", ",", "TB", "/", "<", "Pf", ",", "Cm", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2382, "char": "做", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "LR", "/", "<", "De", ",", "To", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 870, "char": "夺", "freq": 0.0, "tokens": ["TB", "/", "<", "Dd", ",", "Fp", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 272, "char": "丿", "freq": 0.0, "tokens": ["Tr", "END"], "depths": [0, 0]}
+{"hanzi_id": 1107, "char": "榴", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "TB", "‡", "<", "Oq", ",", "Ll", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1671, "char": "躁", "freq": 0.0, "tokens": ["LR", "/", "<", "Kl", ",", "Ku", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1312, "char": "匝", "freq": 0.0, "tokens": ["EL", "<", "Ar", ",", "Mi", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3389, "char": "褂", "freq": 0.0, "tokens": ["LR", "/", "<", "Pu", ",", "LR", "/", "<", "Bj", ",", "Hz", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 132, "char": "目", "freq": 0.0835, "tokens": ["Hf", "END"], "depths": [0, 0]}
+{"hanzi_id": 3460, "char": "建", "freq": 0.0, "tokens": ["DL", "<", "Pb", ",", "Gv", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 947, "char": "奏", "freq": 0.0, "tokens": ["TB", "/", "<", "Du", ",", "Gd", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 230, "char": "丽", "freq": 0.0149, "tokens": ["Lb", "END"], "depths": [0, 0]}
+{"hanzi_id": 3268, "char": "它", "freq": 0.0, "tokens": ["TB", "/", "<", "Pf", ",", "Xx", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3236, "char": "爆", "freq": 0.0, "tokens": ["LR", "/", "<", "Oo", ",", "Ja", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3547, "char": "愤", "freq": 0.0, "tokens": ["LR", "/", "<", "Nj", ",", "TB", "/", "<", "Sb", ",", "Mj", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1349, "char": "盼", "freq": 0.0, "tokens": ["LR", "/", "<", "Hf", ",", "Wv", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2879, "char": "闯", "freq": 0.0, "tokens": ["ET", "<", "Uy", ",", "Cg", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 906, "char": "硝", "freq": 0.0, "tokens": ["LR", "/", "<", "Do", ",", "Ie", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2339, "char": "奚", "freq": 0.0, "tokens": ["TMB", "/", "<", "Em", ",", "Xn", ",", "Dd", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2893, "char": "阔", "freq": 0.0, "tokens": ["ET", "<", "Uy", ",", "LR", "/", "<", "If", ",", "Th", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2684, "char": "馅", "freq": 0.0, "tokens": ["LR", "/", "<", "Qe", ",", "Px", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1116, "char": "橄", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Ba", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1579, "char": "哮", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "Zj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1933, "char": "箕", "freq": 0.0, "tokens": ["TB", "/", "<", "Tp↓", ",", "Ad", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 670, "char": "嚣", "freq": 0.0009, "tokens": ["Zp", "END"], "depths": [0, 0]}
+{"hanzi_id": 1013, "char": "杠", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Aa", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3064, "char": "活", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Th", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2241, "char": "攘", "freq": 0.0, "tokens": ["LR", "/", "<", "Rs", ",", "Zv", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 701, "char": "球", "freq": 0.0, "tokens": ["LR", "/", "<", "Gp", ",", "Gi", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2663, "char": "猫", "freq": 0.0, "tokens": ["LR", "/", "<", "Qt", ",", "TB", "/", "<", "As", ",", "Ll", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2557, "char": "钟", "freq": 0.0, "tokens": ["LR", "/", "<", "Qf", ",", "Kz", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 293, "char": "龵", "freq": 0.0, "tokens": ["Rj", "END"], "depths": [0, 0]}
+{"hanzi_id": 2722, "char": "库", "freq": 0.0, "tokens": ["DT", "<", "Yf", ",", "Lg", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2874, "char": "间", "freq": 0.0, "tokens": ["ET", "<", "Uy", ",", "Jj", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2952, "char": "疚", "freq": 0.0, "tokens": ["DT", "<", "Uc", ",", "Qy", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1104, "char": "楣", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Nf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2818, "char": "谭", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "TMB", "/", "<", "Se", ",", "Jj", ",", "Fe", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 864, "char": "奢", "freq": 0.0008, "tokens": ["TB", "/", "<", "Dd", ",", "TB", "/", "<", "Fb", ",", "Jj", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1477, "char": "螃", "freq": 0.0, "tokens": ["LR", "/", "<", "Jk", ",", "TB", "/", "<", "Us", ",", "Yy", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1538, "char": "啸", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "Vf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 667, "char": "弱", "freq": 0.0181, "tokens": ["Zu", "END"], "depths": [0, 0]}
+{"hanzi_id": 1516, "char": "喂", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "TB", "/", "<", "Ll", ",", "Ns", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3510, "char": "忙", "freq": 0.0, "tokens": ["LR", "/", "<", "Nj", ",", "Yd", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2666, "char": "猛", "freq": 0.0, "tokens": ["LR", "/", "<", "Qt", ",", "Bq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1897, "char": "微", "freq": 0.0, "tokens": ["LR", "/", "<", "Tj", ",", "LR", "/", "<", "TB", "/", "<", "Mm", ",", "Mt", ">", ",", "To", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3885, "char": "驘", "freq": 0.0, "tokens": ["TMB", "/", "<", "Yd", ",", "Kf", ",", "LMR", "/", "<", "Ee", ",", "Cg↑", ",", "Mu", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3878, "char": "櫂", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "TB", "‡", "<", "LR", "/", "<", "Ni", ",", "Ni", ">", ",", "Ws", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 414, "char": "充", "freq": 0.0348, "tokens": ["Yc", "END"], "depths": [0, 0]}
+{"hanzi_id": 3644, "char": "皂", "freq": 0.0, "tokens": ["TB", "‡", "<", "Bu", ",", "Ag", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 963, "char": "贲", "freq": 0.0, "tokens": ["TB", "‡", "<", "Sb", ",", "Mj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3598, "char": "陡", "freq": 0.0, "tokens": ["LR", "/", "<", "Bf", ",", "Fh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 327, "char": "匈", "freq": 0.0014, "tokens": ["Eq", "END"], "depths": [0, 0]}
+{"hanzi_id": 1196, "char": "芜", "freq": 0.0, "tokens": ["TB", "/", "<", "As", ",", "Fq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3255, "char": "糙", "freq": 0.0, "tokens": ["LR", "/", "<", "Oe", ",", "DL", "<", "Pi", ",", "Ze", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 941, "char": "励", "freq": 0.0073, "tokens": ["DT", "<", "LR", "/", "<", "Ds", ",", "Gq", ">", ",", "En", ">", "END"], "depths": [0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2780, "char": "试", "freq": 0.0, "tokens": ["LR", "/", "<", "Yg", ",", "Ab", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 188, "char": "亭", "freq": 0.0033, "tokens": ["Kh", "END"], "depths": [0, 0]}
+{"hanzi_id": 285, "char": "午", "freq": 0.0148, "tokens": ["Tx", "END"], "depths": [0, 0]}
+{"hanzi_id": 2963, "char": "痹", "freq": 0.0, "tokens": ["DT", "<", "Uc", ",", "TB", "/", "<", "Ll", ",", "Az", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 788, "char": "塘", "freq": 0.0042, "tokens": ["LR", "/", "<", "Ff", ",", "DT", "<", "TB", "/", "<", "Yf", ",", "Vu", ">", ",", "Kf", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2423, "char": "份", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "Wv", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1503, "char": "副", "freq": 0.0, "tokens": ["LR", "‡", "<", "TMB", "/", "<", "Gz", ",", "Kf", ",", "Ll", ">", ",", "Je", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3624, "char": "封", "freq": 0.0, "tokens": ["LR", "‡", "<", "Bj", ",", "Fp", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3721, "char": "邓", "freq": 0.0, "tokens": ["LR", "/", "<", "Cc", ",", "Bf", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2595, "char": "锤", "freq": 0.0, "tokens": ["LR", "/", "<", "Qf", ",", "Ht", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2637, "char": "凫", "freq": 0.0, "tokens": ["TB", "/", "<", "Ql", ",", "Mt", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3491, "char": "壁", "freq": 0.0, "tokens": ["TB", "/", "<", "LR", "/", "<", "DT", "<", "Nd", ",", "Kf", ">", ",", "Uq", ">", ",", "Ff", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1213, "char": "英", "freq": 0.0, "tokens": ["TB", "/", "<", "As", ",", "Md", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2319, "char": "膊", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "TB", "/", "<", "Hp", ",", "Fp", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 323, "char": "豸", "freq": 0.0, "tokens": ["Et", "END"], "depths": [0, 0]}
+{"hanzi_id": 1575, "char": "咳", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "Yp", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 512, "char": "辶", "freq": 0.0, "tokens": ["Pi", "END"], "depths": [0, 0]}
+{"hanzi_id": 2252, "char": "臭", "freq": 0.0, "tokens": ["HC", "<", "Ec", ",", "Dd", ",", "Ys", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1921, "char": "竿", "freq": 0.0, "tokens": ["TB", "/", "<", "Tp↓", ",", "Fj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3066, "char": "漱", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "LR", "/", "<", "Lr", ",", "Qw", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 178, "char": "复", "freq": 0.0514, "tokens": ["Jb", "END"], "depths": [0, 0]}
+{"hanzi_id": 3398, "char": "过", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "Fp", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1094, "char": "楔", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "TB", "‡", "<", "LR", "/", "<", "Dp", ",", "Vn", ">", ",", "Dd", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 2, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2533, "char": "创", "freq": 0.0, "tokens": ["LR", "‡", "<", "Wo", ",", "Je", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1429, "char": "景", "freq": 0.0, "tokens": ["TB", "/", "<", "Jj", ",", "Yk", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3566, "char": "懦", "freq": 0.0, "tokens": ["LR", "/", "<", "Nj", ",", "TB", "/", "<", "Fs", ",", "Di", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1492, "char": "贤", "freq": 0.0, "tokens": ["TB", "/", "<", "Jv", ",", "Mj", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 397, "char": "文", "freq": 0.1434, "tokens": ["Yj", "END"], "depths": [0, 0]}
+{"hanzi_id": 1581, "char": "哺", "freq": 0.0, "tokens": ["LR", "/", "<", "Kf", ",", "Hp", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 380, "char": "久", "freq": 0.0269, "tokens": ["Qy", "END"], "depths": [0, 0]}
+{"hanzi_id": 419, "char": "头", "freq": 0.1484, "tokens": ["Ud", "END"], "depths": [0, 0]}
+{"hanzi_id": 1399, "char": "晚", "freq": 0.0, "tokens": ["LR", "/", "<", "Jj", ",", "Br", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3215, "char": "炊", "freq": 0.0, "tokens": ["LR", "/", "<", "Oo", ",", "Qw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 888, "char": "码", "freq": 0.0, "tokens": ["LR", "/", "<", "Do", ",", "Cg", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 637, "char": "尞", "freq": 0.0, "tokens": ["Xe", "END"], "depths": [0, 0]}
+{"hanzi_id": 1149, "char": "鞍", "freq": 0.0, "tokens": ["LR", "/", "<", "TB", "/", "<", "Ag", ",", "Pf", ">", ",", "Vv", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1414, "char": "暇", "freq": 0.0, "tokens": ["LMR", "/", "<", "Jj", ",", "TB", "/", "<", "Nd", ",", "Fg", ">", ",", "Cc", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1762, "char": "莹", "freq": 0.0, "tokens": ["TB", "/", "<", "Lx", ",", "Gy", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2937, "char": "资", "freq": 0.0, "tokens": ["TB", "‡", "<", "LR", "/", "<", "Uw", ",", "Qw", ">", ",", "Mj", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 654, "char": "夷", "freq": 0.0018, "tokens": ["Zs", "END"], "depths": [0, 0]}
+{"hanzi_id": 3393, "char": "迁", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "Te", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3195, "char": "孰", "freq": 0.0, "tokens": ["LR", "‡", "<", "Oc", ",", "Vq", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 27, "char": "二", "freq": 0.1538, "tokens": ["Fg", "END"], "depths": [0, 0]}
+{"hanzi_id": 3655, "char": "杂", "freq": 0.0, "tokens": ["TB", "/", "<", "Vt", ",", "Ss", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3408, "char": "边", "freq": 0.0, "tokens": ["DL", "<", "Pi", ",", "En", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1150, "char": "鞠", "freq": 0.0, "tokens": ["LR", "/", "<", "DB", "/", "<", "Ag", ",", "Qr", ">", ",", "Oe", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2472, "char": "便", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "St", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1879, "char": "彼", "freq": 0.0, "tokens": ["LR", "/", "<", "Tj", ",", "Hc", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 910, "char": "碍", "freq": 0.0084, "tokens": ["LR", "/", "<", "Do", ",", "TB", "/", "<", "Jj", ",", "Fp", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1749, "char": "韧", "freq": 0.0, "tokens": ["LR", "/", "<", "Lo", ",", "Vy", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2288, "char": "朋", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "Ee", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2950, "char": "疙", "freq": 0.0, "tokens": ["DT", "<", "Uc", ",", "Kt", ">", "END"], "depths": [0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2729, "char": "唐", "freq": 0.0, "tokens": ["DT", "<", "Yf", ",", "TB", "/", "<", "Vu", ",", "Kf", ">", ">", "END"], "depths": [0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 3010, "char": "沃", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Ej", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 819, "char": "霜", "freq": 0.0029, "tokens": ["TB", "/", "<", "Fs", ",", "LR", "/", "<", "Ss", ",", "Hf", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 2357, "char": "艘", "freq": 0.0, "tokens": ["LR", "/", "<", "Eo", ",", "Vh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 109, "char": "工", "freq": 0.2585, "tokens": ["Aa", "END"], "depths": [0, 0]}
+{"hanzi_id": 2526, "char": "癸", "freq": 0.0, "tokens": ["TB", "/", "<", "Wn", ",", "Gd", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2115, "char": "势", "freq": 0.0, "tokens": ["TB", "‡", "<", "LR", "/", "<", "Rs", ",", "Vq", ">", ",", "En", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 962, "char": "垄", "freq": 0.0, "tokens": ["TB", "‡", "<", "Dx", ",", "Ff", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 902, "char": "破", "freq": 0.0, "tokens": ["LR", "/", "<", "Do", ",", "Hc", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 384, "char": "龟", "freq": 0.0022, "tokens": ["Qp", "END"], "depths": [0, 0]}
+{"hanzi_id": 123, "char": "庶", "freq": 0.0007, "tokens": ["Ao", "END"], "depths": [0, 0]}
+{"hanzi_id": 131, "char": "上", "freq": 0.6031, "tokens": ["Hg", "END"], "depths": [0, 0]}
+{"hanzi_id": 1759, "char": "荣", "freq": 0.0, "tokens": ["TB", "/", "<", "Lx", ",", "Ss", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2477, "char": "俏", "freq": 0.0, "tokens": ["LR", "/", "<", "Wd", ",", "Le", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 357, "char": "仓", "freq": 0.0043, "tokens": ["Wo", "END"], "depths": [0, 0]}
+{"hanzi_id": 2289, "char": "股", "freq": 0.0, "tokens": ["LR", "/", "<", "Ee", ",", "Mv", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3749, "char": "骏", "freq": 0.0, "tokens": ["LR", "/", "<", "Cg", ",", "Cr", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3114, "char": "淳", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Oc", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 2846, "char": "装", "freq": 0.0, "tokens": ["TB", "‡", "<", "LR", "/", "<", "Ub", ",", "Fn", ">", ",", "Ye", ">", "END"], "depths": [0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 0]}
+{"hanzi_id": 420, "char": "帝", "freq": 0.0266, "tokens": ["Us", "END"], "depths": [0, 0]}
+{"hanzi_id": 3097, "char": "涌", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Cw", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 572, "char": "了", "freq": 0.9517, "tokens": ["Bz", "END"], "depths": [0, 0]}
+{"hanzi_id": 922, "char": "磕", "freq": 0.001, "tokens": ["LR", "/", "<", "Do", ",", "TMB", "/", "<", "Ff", ",", "Cv", ",", "Ln", ">", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 1, 1, 2, 1, 2, 1, 2, 1, 0, 0]}
+{"hanzi_id": 1014, "char": "杜", "freq": 0.0, "tokens": ["LR", "/", "<", "Ss", ",", "Ff", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 1137, "char": "项", "freq": 0.0, "tokens": ["LR", "/", "<", "Aa", ",", "Sh", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 3120, "char": "涵", "freq": 0.0, "tokens": ["LR", "/", "<", "If", ",", "Bi", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
+{"hanzi_id": 103, "char": "皆", "freq": 0.0056, "tokens": ["Sx", "END"], "depths": [0, 0]}
+{"hanzi_id": 457, "char": "兆", "freq": 0.002, "tokens": ["Iq", "END"], "depths": [0, 0]}
+{"hanzi_id": 2682, "char": "饿", "freq": 0.0, "tokens": ["LR", "/", "<", "Qe", ",", "Qz", ">", "END"], "depths": [0, 0, 0, 1, 0, 1, 0, 0]}
