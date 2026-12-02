@@ -1,0 +1,103 @@
+STRUCTURAL DIFFUSION EVALUATION — SWWC
+checkpoint=saved_runs/swwc-4x/last.pt
+epoch=100 best_loss_epoch=3 best_valid_loss=14.7554
+device=cuda vocab=1513 content_tokens=1470
+parameters=136,559,593
+train_examples=2400 train_max_depth=2
+
+TEST examples=300
+
+OFFICIAL STAGE 9 — SWWC
+
+SA — Structural Accuracy
+definition=exact token-sequence match against paired gold
+operationalization=paired reconstruction at configured corruption levels
+protocol_target=>0.80 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+SA@0.2=0.607 (182/300)
+SA@0.5=0.233 (70/300)
+SA@0.8=0.080 (24/300)
+
+SG — Structural Generalization
+definition=exact match restricted to unseen depth or structural composition
+operationalization=paired reconstruction on eligible generalization examples
+protocol_target=>0.60 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+candidates=1
+inference_note=only one eligible example; estimate is not stable
+SG@0.2=0.000 (0/1)
+SG@0.5=0.000 (0/1)
+SG@0.8=0.000 (0/1)
+
+SVR — Structural Validity Rate
+SVR=0.940 (282/300) target=>0.95 FAIL
+operationalization=canonical SWWC validity after all-MASK reverse diffusion with known target length
+
+TDR — Trap Detection Rate
+TDR=N/A reason=official Stage-7 trap annotations are unavailable
+
+Semantic Similarity
+SemanticSimilarity=N/A reason=out of scope for this implementation; handled by separate LLM evaluation workstream
+
+DIAGNOSTICS
+
+RECONSTRUCTION
+time  masked   token   exact   struct   supported   canonical
+ 0.2    0.210   0.674   0.607    0.907      0.997      0.973
+ 0.5    0.508   0.662   0.233    0.733      0.997      0.977
+ 0.8    0.805   0.665   0.080    0.600      0.997      0.993
+
+RECONSTRUCTION ERROR BREAKDOWN
+
+t=0.2 non_exact=118 token_errors=136 structural_mismatch=28 supported_invalid=1 canonical_invalid=8
+category      token_errors  share   affected_examples
+operator               29  0.213     28/118  (0.237)
+direction               0  0.000      0/118  (0.000)
+delimiter               0  0.000      0/118  (0.000)
+morpheme              107  0.787     99/118  (0.839)
+reliability             0  0.000      0/118  (0.000)
+END                     0  0.000      0/118  (0.000)
+other                   0  0.000      0/118  (0.000)
+
+t=0.5 non_exact=230 token_errors=341 structural_mismatch=80 supported_invalid=1 canonical_invalid=7
+category      token_errors  share   affected_examples
+operator               80  0.235     80/230  (0.348)
+direction               1  0.003      1/230  (0.004)
+delimiter               1  0.003      1/230  (0.004)
+morpheme              258  0.757    207/230  (0.900)
+reliability             0  0.000      0/230  (0.000)
+END                     1  0.003      1/230  (0.004)
+other                   0  0.000      0/230  (0.000)
+
+t=0.8 non_exact=276 token_errors=535 structural_mismatch=120 supported_invalid=1 canonical_invalid=2
+category      token_errors  share   affected_examples
+operator              120  0.224    120/276  (0.435)
+direction               0  0.000      0/276  (0.000)
+delimiter               3  0.006      1/276  (0.004)
+morpheme              411  0.768    271/276  (0.982)
+reliability             0  0.000      0/276  (0.000)
+END                     1  0.002      1/276  (0.004)
+other                   0  0.000      0/276  (0.000)
+
+KNOWN-LENGTH GENERATION
+steps=50 samples=300 supported_valid=294 SV-supported=0.980 canonical_valid=282 SV-canonical=0.940 supported_only=12 clipped=0
+canonical_failures=18 parse_invalid=6 supported_noncanonical=12
+
+OPERATORS IN SUPPORTED-VALID GENERATIONS
+operator       count    share
+CO-SYN            59     0.253
+MH                40     0.172
+SUF               28     0.120
+LEX               18     0.077
+MH-ADV            17     0.073
+MH-ATT            13     0.056
+VO                13     0.056
+VC                12     0.052
+MH-CLS            11     0.047
+MH-LOC             8     0.034
+RC                 5     0.021
+CO                 2     0.009
+CO-ANT             2     0.009
+PRE                2     0.009
+RED-KIN            2     0.009
+CO-CAT             1     0.004
+operator_nodes=233 noncanonical_nodes=12
+noncanonical=VC=12
