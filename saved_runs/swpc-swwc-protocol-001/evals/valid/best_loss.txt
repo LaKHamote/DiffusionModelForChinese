@@ -1,0 +1,142 @@
+STRUCTURAL DIFFUSION EVALUATION — SWPC_SWWC
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt
+epoch=99 best_loss_epoch=99 best_valid_loss=19.1418
+device=cuda vocab=623 content_tokens=567
+parameters=34,817,135
+train_examples=2351 train_max_depth=5
+
+VALID examples=290
+
+COMBINED STRUCTURAL METRICS — SWPC-SWWC
+
+SA — Structural Accuracy
+definition=exact token-sequence match against paired gold
+operationalization=paired reconstruction at configured corruption levels
+protocol_target=>0.80 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+SA@0.2=0.524 (152/290)
+SA@0.5=0.155 (45/290)
+SA@0.8=0.028 (8/290)
+
+SG — Structural Generalization
+definition=exact match restricted to unseen depth or structural composition
+operationalization=paired reconstruction on eligible generalization examples
+protocol_target=>0.60 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+candidates=5
+SG@0.2=0.400 (2/5)
+SG@0.5=0.000 (0/5)
+SG@0.8=0.000 (0/5)
+
+SVR — Structural Validity Rate
+SVR=0.734 (213/290) target=>0.95 FAIL
+operationalization=canonical combined SWPC-SWWC validity after all-MASK reverse diffusion with known target length
+canonical_note=SWPC operators and MSEQ are neutral; only noncanonical SWWC operators affect canonical validity
+
+TDR — Trap Detection Rate
+TDR=N/A reason=official Stage-7 trap annotations are unavailable
+
+Semantic Similarity
+SemanticSimilarity=N/A reason=out of scope for this implementation; handled by separate LLM evaluation workstream
+
+DIAGNOSTICS
+
+HIERARCHICAL COMPOSITION — GOLD VS GENERATED
+gold_total=290 generated_total=290 generated_valid=221 generated_invalid=69
+category             gold              generated
+only_swpc            64 ( 22.1%)     67 ( 30.3%)
+only_swwc            45 ( 15.5%)     34 ( 15.4%)
+both                155 ( 53.4%)     94 ( 42.5%)
+neither              26 (  9.0%)     26 ( 11.8%)
+with_mseq             6 (  2.1%)      1 (  0.5%)
+mseq_occurrences gold=7 generated=1
+note=percentages use structurally valid sequences as denominator
+
+OPERATOR DEPTH — GOLD VS GENERATED
+gold_total=290 generated_valid=221
+depth    gold             generated
+    0    26 (  9.0%)      26 ( 11.8%)
+    1    89 ( 30.7%)      88 ( 39.8%)
+    2   120 ( 41.4%)      94 ( 42.5%)
+    3    47 ( 16.2%)      13 (  5.9%)
+    4     8 (  2.8%)       0 (  0.0%)
+depth_ge_3 gold=55/290 generated=13/221
+note=generated percentages exclude invalid samples
+
+RECONSTRUCTION
+time  masked   token   exact   struct   supported   canonical
+ 0.2    0.201   0.763   0.524    0.845      0.997      0.969
+ 0.5    0.500   0.742   0.155    0.638      0.979      0.966
+ 0.8    0.806   0.707   0.028    0.379      0.852      0.834
+
+RECONSTRUCTION ERROR BREAKDOWN
+
+t=0.2 non_exact=138 token_errors=184 structural_mismatch=45 supported_invalid=1 canonical_invalid=9
+category      token_errors  share   affected_examples
+operator               44  0.239     43/138  (0.312)
+direction               3  0.016      3/138  (0.022)
+delimiter               0  0.000      0/138  (0.000)
+morpheme              137  0.745    115/138  (0.833)
+reliability             0  0.000      0/138  (0.000)
+END                     0  0.000      0/138  (0.000)
+other                   0  0.000      0/138  (0.000)
+
+t=0.5 non_exact=245 token_errors=498 structural_mismatch=105 supported_invalid=6 canonical_invalid=10
+category      token_errors  share   affected_examples
+operator              114  0.229     97/245  (0.396)
+direction              16  0.032     16/245  (0.065)
+delimiter               5  0.010      3/245  (0.012)
+morpheme              363  0.729    229/245  (0.935)
+reliability             0  0.000      0/245  (0.000)
+END                     0  0.000      0/245  (0.000)
+other                   0  0.000      0/245  (0.000)
+
+t=0.8 non_exact=282 token_errors=911 structural_mismatch=180 supported_invalid=43 canonical_invalid=48
+category      token_errors  share   affected_examples
+operator              212  0.233    167/282  (0.592)
+direction              37  0.041     36/282  (0.128)
+delimiter              43  0.047     24/282  (0.085)
+morpheme              619  0.679    277/282  (0.982)
+reliability             0  0.000      0/282  (0.000)
+END                     0  0.000      0/282  (0.000)
+other                   0  0.000      0/282  (0.000)
+
+MSEQ RECONSTRUCTION DIAGNOSTICS
+time  gold  masked  recovered  false_positive  word_exact
+ 0.2     7       2        0/2               1         0/6
+ 0.5     7       4        1/4               3         1/6
+ 0.8     7       7        1/7               0         0/6
+
+KNOWN-LENGTH GENERATION
+steps=50 samples=290 supported_valid=221 SV-supported=0.762 canonical_valid=213 SV-canonical=0.734 supported_only=8 clipped=0
+canonical_failures=77 parse_invalid=69 supported_noncanonical=8
+
+OPERATORS IN SUPPORTED-VALID GENERATIONS
+operator       count    share
+LR               142     0.413
+TB                41     0.119
+CO-SYN            30     0.087
+MH                24     0.070
+MH-ADV            14     0.041
+LEX               11     0.032
+SUF               11     0.032
+VO                11     0.032
+DL                 8     0.023
+VC                 8     0.023
+CO                 6     0.017
+MH-ATT             5     0.015
+MH-CLS             5     0.015
+DT                 4     0.012
+EF                 3     0.009
+ET                 3     0.009
+MH-LOC             3     0.009
+CO-ANT             2     0.006
+CO-CAT             2     0.006
+MH-SIM             2     0.006
+RED-DEG            2     0.006
+TMB                2     0.006
+DB                 1     0.003
+DC                 1     0.003
+MSEQ               1     0.003
+RC                 1     0.003
+RED-DIST           1     0.003
+operator_nodes=344 noncanonical_nodes=8
+noncanonical=VC=8

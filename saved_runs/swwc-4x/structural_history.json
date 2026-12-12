@@ -1,0 +1,142 @@
+[
+  {
+    "epoch": 5,
+    "sample_count": 300,
+    "valid_count": 239,
+    "valid_sv": 0.7966666666666666,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 10,
+    "sample_count": 300,
+    "valid_count": 278,
+    "valid_sv": 0.9266666666666666,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 15,
+    "sample_count": 300,
+    "valid_count": 271,
+    "valid_sv": 0.9033333333333333,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 20,
+    "sample_count": 300,
+    "valid_count": 282,
+    "valid_sv": 0.94,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 25,
+    "sample_count": 300,
+    "valid_count": 283,
+    "valid_sv": 0.9433333333333334,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 30,
+    "sample_count": 300,
+    "valid_count": 286,
+    "valid_sv": 0.9533333333333334,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 35,
+    "sample_count": 300,
+    "valid_count": 292,
+    "valid_sv": 0.9733333333333334,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 40,
+    "sample_count": 300,
+    "valid_count": 289,
+    "valid_sv": 0.9633333333333334,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 45,
+    "sample_count": 300,
+    "valid_count": 292,
+    "valid_sv": 0.9733333333333334,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 50,
+    "sample_count": 300,
+    "valid_count": 287,
+    "valid_sv": 0.9566666666666667,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 55,
+    "sample_count": 300,
+    "valid_count": 292,
+    "valid_sv": 0.9733333333333334,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 60,
+    "sample_count": 300,
+    "valid_count": 294,
+    "valid_sv": 0.98,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 65,
+    "sample_count": 300,
+    "valid_count": 296,
+    "valid_sv": 0.9866666666666667,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 70,
+    "sample_count": 300,
+    "valid_count": 295,
+    "valid_sv": 0.9833333333333333,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 75,
+    "sample_count": 300,
+    "valid_count": 294,
+    "valid_sv": 0.98,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 80,
+    "sample_count": 300,
+    "valid_count": 294,
+    "valid_sv": 0.98,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 85,
+    "sample_count": 300,
+    "valid_count": 293,
+    "valid_sv": 0.9766666666666667,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 90,
+    "sample_count": 300,
+    "valid_count": 295,
+    "valid_sv": 0.9833333333333333,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 95,
+    "sample_count": 300,
+    "valid_count": 293,
+    "valid_sv": 0.9766666666666667,
+    "clipped_reveal_probabilities": 0
+  },
+  {
+    "epoch": 100,
+    "sample_count": 300,
+    "valid_count": 293,
+    "valid_sv": 0.9766666666666667,
+    "clipped_reveal_probabilities": 0
+  }
+]

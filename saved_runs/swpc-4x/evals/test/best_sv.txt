@@ -1,0 +1,93 @@
+STRUCTURAL DIFFUSION EVALUATION — SWPC
+checkpoint=saved_runs/swpc-4x/best_sv.pt
+epoch=70 best_loss_epoch=61 best_valid_loss=13.5509
+device=cuda vocab=707 content_tokens=685
+parameters=135,733,443
+train_examples=3010 train_max_depth=4
+
+TEST examples=379
+
+SWWC-ALIGNED STRUCTURAL METRICS — SWPC
+
+SA — Structural Accuracy
+definition=exact token-sequence match against paired gold
+operationalization=paired reconstruction at configured corruption levels
+protocol_target=>0.80 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+SA@0.2=0.620 (235/379)
+SA@0.5=0.235 (89/379)
+SA@0.8=0.069 (26/379)
+
+SG — Structural Generalization
+definition=exact match restricted to unseen depth or structural composition
+operationalization=paired reconstruction on eligible generalization examples
+protocol_target=>0.60 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+candidates=2
+SG@0.2=0.500 (1/2)
+SG@0.5=0.000 (0/2)
+SG@0.8=0.000 (0/2)
+
+SVR — Structural Validity Rate
+SVR=0.884 (335/379) target=>0.95 FAIL
+operationalization=SWPC grammar validity after all-MASK reverse diffusion with known target length
+canonical_note=SWPC v1 has no narrower canonical subset; compatibility canonical values equal supported validity
+
+TDR — Trap Detection Rate
+TDR=N/A reason=official Stage-7 trap annotations are unavailable
+
+Semantic Similarity
+SemanticSimilarity=N/A reason=out of scope for this implementation; handled by separate LLM evaluation workstream
+
+DIAGNOSTICS
+
+RECONSTRUCTION
+time  masked   token   exact   struct   supported   canonical
+ 0.2    0.211   0.738   0.620    0.939      0.992      0.992
+ 0.5    0.501   0.723   0.235    0.831      0.974      0.974
+ 0.8    0.811   0.683   0.069    0.694      0.910      0.910
+
+RECONSTRUCTION ERROR BREAKDOWN
+
+t=0.2 non_exact=144 token_errors=181 structural_mismatch=23 supported_invalid=3 canonical_invalid=3
+category      token_errors  share   affected_examples
+operator               15  0.083     15/144  (0.104)
+direction               7  0.039      7/144  (0.049)
+delimiter               2  0.011      1/144  (0.007)
+content               157  0.867    136/144  (0.944)
+END                     0  0.000      0/144  (0.000)
+other                   0  0.000      0/144  (0.000)
+
+t=0.5 non_exact=290 token_errors=453 structural_mismatch=64 supported_invalid=10 canonical_invalid=10
+category      token_errors  share   affected_examples
+operator               53  0.117     47/290  (0.162)
+direction              22  0.049     22/290  (0.076)
+delimiter               4  0.009      3/290  (0.010)
+content               374  0.826    283/290  (0.976)
+END                     0  0.000      0/290  (0.000)
+other                   0  0.000      0/290  (0.000)
+
+t=0.8 non_exact=353 token_errors=841 structural_mismatch=116 supported_invalid=34 canonical_invalid=34
+category      token_errors  share   affected_examples
+operator              119  0.141     96/353  (0.272)
+direction              46  0.055     42/353  (0.119)
+delimiter              33  0.039     15/353  (0.042)
+content               643  0.765    353/353  (1.000)
+END                     0  0.000      0/353  (0.000)
+other                   0  0.000      0/353  (0.000)
+
+KNOWN-LENGTH GENERATION
+steps=50 samples=379 supported_valid=335 SV-supported=0.884 canonical_valid=335 SV-canonical=0.884 supported_only=0 clipped=0
+canonical_failures=44 parse_invalid=44 supported_noncanonical=0
+
+OPERATORS IN SUPPORTED-VALID GENERATIONS
+operator       count    share
+LR               193     0.615
+TB                76     0.242
+DL                10     0.032
+DT                 8     0.025
+ET                 8     0.025
+TMB                7     0.022
+DB                 5     0.016
+EL                 3     0.010
+EF                 2     0.006
+LMR                2     0.006
+operator_nodes=314 canonical_operator_subset=N/A
