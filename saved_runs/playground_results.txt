@@ -1,0 +1,764 @@
+=========================================
+SWWC — COMPLETION
+=========================================
+
+GOLD: VO / < 希 , 望 > END
+MASKED: VO / < 希 , MASK > END
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+[1]
+t=0.1250 masks=1
+input: VO / < 希 , MASK > END
+pred : VO / < 希 , 国 > END
+supported_valid=True canonical_valid=True
+
+MASK position 6
+   1. 国            0.0181
+   2. 体            0.0177
+   3. 制            0.0136
+   4. 业            0.0126
+   5. 心            0.0109
+
+GOLD: CO-SYN / < 卫 , 生 > END
+MASKED: MASK / < 卫 , 生 > END
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+[1]
+t=0.1250 masks=1
+input: MASK / < 卫 , 生 > END
+pred : CO-SYN / < 卫 , 生 > END
+supported_valid=True canonical_valid=True
+
+MASK position 1
+   1. CO-SYN       0.3157
+   2. MH           0.1672
+   3. SUF          0.0871
+   4. VO           0.0751
+   5. VC           0.0693
+
+GOLD: PRE / < 第 , 一 > END
+MASKED: PRE / < MASK , MASK > END
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+[1]
+t=0.2500 masks=2
+input: PRE / < MASK , MASK > END
+pred : PRE / < 大 , 到 > END
+supported_valid=True canonical_valid=True
+
+MASK position 4
+   1. 大            0.0408
+   2. 不            0.0201
+   3. 第            0.0110
+   4. 相            0.0106
+   5. 走            0.0099
+
+MASK position 6
+   1. 到            0.0281
+   2. 有            0.0210
+   3. 出            0.0188
+   4. 来            0.0183
+   5. 上            0.0157
+
+GOLD: LEX [ MH / < 否 , 则 > ] END
+MASKED: LEX MASK MH / < 否 , 则 > MASK END
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+[1]
+t=0.1818 masks=2
+input: LEX MASK MH / < 否 , 则 > MASK END
+pred : LEX [ MH / < 否 , 则 > ] END
+supported_valid=True canonical_valid=True
+
+MASK position 2
+   1. [            0.9929
+   2. /            0.0013
+   3. END          0.0006
+   4. LEX          0.0006
+   5. ]            0.0001
+
+MASK position 10
+   1. ]            0.9934
+   2. >            0.0003
+   3. /            0.0003
+   4. END          0.0003
+   5. LEX          0.0002
+
+GOLD: SUF / < 妻 , 子 > END
+MASKED: MASK MASK < 妻 , MASK > END
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+[1]
+t=0.3750 masks=3
+input: MASK MASK < 妻 , MASK > END
+pred : CO-SYN / < 妻 , 动 > END
+supported_valid=True canonical_valid=True
+
+MASK position 1
+   1. CO-SYN       0.3159
+   2. MH           0.1697
+   3. SUF          0.0973
+   4. VO           0.0742
+   5. MH-CLS       0.0640
+
+MASK position 2
+   1. /            0.9971
+   2. ‡            0.0005
+   3. END          0.0001
+   4. >            0.0001
+   5. ,            0.0001
+
+MASK position 6
+   1. 动            0.0126
+   2. 有            0.0111
+   3. 体            0.0103
+   4. 面            0.0096
+   5. 到            0.0086
+=========================================
+SWPC — COMPLETION
+=========================================
+
+GOLD: LR / < Wd , Vt > END
+MASKED: LR / < Wd , MASK > END
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+[1]
+t=0.1250 masks=1
+input: LR / < Wd , MASK > END
+pred : LR / < Wd , Cc_4 > END
+supported_valid=True canonical_valid=True
+
+MASK position 6
+   1. Cc_4         0.0107
+   2. Sn           0.0087
+   3. Qw           0.0087
+   4. It           0.0082
+   5. Xe           0.0081
+
+GOLD: TB / < Ov , Wt > END
+MASKED: MASK / < Ov , Wt > END
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+[1]
+t=0.1250 masks=1
+input: MASK / < Ov , Wt > END
+pred : LR / < Ov , Wt > END
+supported_valid=True canonical_valid=True
+
+MASK position 1
+   1. LR           0.8435
+   2. TB           0.1537
+   3. ET           0.0007
+   4. DT           0.0002
+   5. DL           0.0001
+
+GOLD: LR / < Wd , Jg > END
+MASKED: LR / < MASK , MASK > END
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+[1]
+t=0.2500 masks=2
+input: LR / < MASK , MASK > END
+pred : LR / < If , Cc_4 > END
+supported_valid=True canonical_valid=True
+
+MASK position 4
+   1. If           0.1003
+   2. Rs           0.0933
+   3. Wd           0.0752
+   4. Ss           0.0605
+   5. Kf           0.0551
+
+MASK position 6
+   1. Cc_4         0.0115
+   2. Qw           0.0095
+   3. Sn           0.0085
+   4. Ws           0.0082
+   5. It           0.0078
+
+GOLD: TB / < Wz , LR / < Wz , Wz > > END
+MASKED: TB / < Wz , MASK / < Wz , Wz > > END
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+[1]
+t=0.0714 masks=1
+input: TB / < Wz , MASK / < Wz , Wz > > END
+pred : TB / < Wz , TB / < Wz , Wz > > END
+supported_valid=True canonical_valid=True
+
+MASK position 6
+   1. TB           0.6545
+   2. LR           0.1996
+   3. DB           0.0545
+   4. ET           0.0337
+   5. DT           0.0307
+
+GOLD: LR / < Wd , Rl > END
+MASKED: LR MASK MASK Wd , Rl MASK END
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+[1]
+t=0.3750 masks=3
+input: LR MASK MASK Wd , Rl MASK END
+pred : LR / < Wd , Rl > END
+supported_valid=True canonical_valid=True
+
+MASK position 2
+   1. /            0.9879
+   2. ‡            0.0106
+   3. END          0.0001
+   4. <            0.0001
+   5. ,            0.0000
+
+MASK position 3
+   1. <            0.9986
+   2. ,            0.0001
+   3. /            0.0001
+   4. END          0.0001
+   5. LR           0.0001
+
+MASK position 7
+   1. >            0.9986
+   2. /            0.0001
+   3. ‡            0.0001
+   4. END          0.0001
+   5. LR           0.0001
+=========================================
+SWPC-SWWC — COMPLETION
+=========================================
+
+GOLD: LR / < Wd , Bn > END
+MASKED: LR / < Wd , MASK > END
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+[1]
+t=0.1250 masks=1
+input: LR / < Wd , MASK > END
+pred : LR / < Wd , Je > END
+supported_valid=True canonical_valid=True
+
+MASK position 6
+   1. Je           0.0340
+   2. Mv           0.0272
+   3. To           0.0232
+   4. Fp           0.0222
+   5. Sh           0.0153
+
+GOLD: SUF / < Wv , Pp > END
+MASKED: MASK / < Wv , Pp > END
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+[1]
+t=0.1250 masks=1
+input: MASK / < Wv , Pp > END
+pred : LR / < Wv , Pp > END
+supported_valid=True canonical_valid=True
+
+MASK position 1
+   1. LR           0.3985
+   2. MH           0.1457
+   3. SUF          0.0910
+   4. MH-ADV       0.0699
+   5. CO-SYN       0.0698
+
+GOLD: PRE / < TB / < Tp↓ , Uk > , Gz > END
+MASKED: PRE / < TB / < Tp↓ , MASK > , Gz > END
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+[1]
+t=0.0714 masks=1
+input: PRE / < TB / < Tp↓ , MASK > , Gz > END
+pred : PRE / < TB / < Tp↓ , Kf > , Gz > END
+supported_valid=True canonical_valid=True
+
+MASK position 9
+   1. Kf           0.0823
+   2. Ss           0.0610
+   3. Ff           0.0451
+   4. Ee           0.0378
+   5. Vv           0.0356
+
+GOLD: SUF / < TB ‡ < Gv , Vv > , Bb > END
+MASKED: SUF / < MASK ‡ < Gv , Vv > , Bb > END
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+[1]
+t=0.0714 masks=1
+input: SUF / < MASK ‡ < Gv , Vv > , Bb > END
+pred : SUF / < LR ‡ < Gv , Vv > , Bb > END
+supported_valid=True canonical_valid=True
+
+MASK position 4
+   1. LR           0.7296
+   2. TB           0.2326
+   3. MSEQ         0.0290
+   4. MH           0.0034
+   5. SUF          0.0006
+
+GOLD: LEX [ MH-ADV / < Pp , MSEQ / < LR / < Ry , Sr > , Cz > > ] END
+MASKED: LEX [ MH-ADV / < Pp , MASK / < LR / < Ry , Sr > , Cz > > ] END
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+[1]
+t=0.0435 masks=1
+input: LEX [ MH-ADV / < Pp , MASK / < LR / < Ry , Sr > , Cz > > ] END
+pred : LEX [ MH-ADV / < Pp , LR / < LR / < Ry , Sr > , Cz > > ] END
+supported_valid=True canonical_valid=True
+
+MASK position 8
+   1. LR           0.7640
+   2. TB           0.1881
+   3. MSEQ         0.0421
+   4. TMB          0.0005
+   5. MH           0.0005
+=========================================
+SWWC — GENERATION
+=========================================
+
+GENERATE LENGTH=2
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+length=2 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+须 END
+
+[2] supported_valid=True canonical_valid=True
+切 END
+
+[3] supported_valid=True canonical_valid=True
+球 END
+
+[4] supported_valid=True canonical_valid=True
+座 END
+
+[5] supported_valid=True canonical_valid=True
+岁 END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=10
+MASK MASK
+
+step=010 t=0.7999 masks=8
+MASK END
+
+step=020 t=0.5999 masks=6
+MASK END
+
+step=030 t=0.4000 masks=3
+MASK END
+
+step=040 t=0.2000 masks=1
+须 END
+
+step=050 t=0.0000 masks=0
+须 END
+
+GENERATE LENGTH=8
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+length=8 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+CO-SYN / < 天 , 亲 > END
+
+[2] supported_valid=True canonical_valid=True
+CO-CAT / < 制 , 化 > END
+
+[3] supported_valid=True canonical_valid=True
+MH-ADV / < 不 , 示 > END
+
+[4] supported_valid=False canonical_valid=False
+MH-ADV / < RED-DIST , 道 > END
+
+[5] supported_valid=True canonical_valid=True
+VO / < 保 , 止 > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=40
+MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=28
+MASK / < MASK MASK MASK MASK END
+
+step=020 t=0.5999 masks=23
+MASK / < MASK , MASK MASK END
+
+step=030 t=0.4000 masks=14
+CO-SYN / < 天 , MASK > END
+
+step=040 t=0.2000 masks=5
+CO-SYN / < 天 , MASK > END
+
+step=050 t=0.0000 masks=0
+CO-SYN / < 天 , 亲 > END
+
+GENERATE LENGTH=11
+checkpoint=saved_runs/protocol-v22-001/last.pt epoch=100 domain=swwc device=cuda
+
+length=11 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+LEX [ SUF / < 多 , 然 > ] END
+
+[2] supported_valid=True canonical_valid=True
+LEX [ MH-ADV / < 而 , 大 > ] END
+
+[3] supported_valid=True canonical_valid=True
+LEX [ SUF / < 然 , 道 > ] END
+
+[4] supported_valid=True canonical_valid=True
+LEX [ MH / < 只 , 主义 > ] END
+
+[5] supported_valid=True canonical_valid=True
+LEX [ MH-ADV / < 之 , 就是说 > ] END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=55
+MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=40
+MASK [ SUF MASK MASK MASK MASK 然 > MASK MASK
+
+step=020 t=0.5999 masks=28
+MASK [ SUF MASK MASK 多 MASK 然 > MASK MASK
+
+step=030 t=0.4000 masks=20
+LEX [ SUF / MASK 多 MASK 然 > MASK MASK
+
+step=040 t=0.2000 masks=9
+LEX [ SUF / < 多 MASK 然 > ] MASK
+
+step=050 t=0.0000 masks=0
+LEX [ SUF / < 多 , 然 > ] END
+=========================================
+SWPC — GENERATION
+=========================================
+
+GENERATE LENGTH=2
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+length=2 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+Fn END
+
+[2] supported_valid=True canonical_valid=True
+Jw END
+
+[3] supported_valid=True canonical_valid=True
+Si END
+
+[4] supported_valid=True canonical_valid=True
+Am END
+
+[5] supported_valid=True canonical_valid=True
+Ny END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=10
+MASK MASK
+
+step=010 t=0.7999 masks=8
+MASK END
+
+step=020 t=0.5999 masks=6
+MASK END
+
+step=030 t=0.4000 masks=3
+MASK END
+
+step=040 t=0.2000 masks=1
+Fn END
+
+step=050 t=0.0000 masks=0
+Fn END
+
+GENERATE LENGTH=8
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+length=8 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+TB ‡ < Jw , Ny > END
+
+[2] supported_valid=True canonical_valid=True
+LR / < Th , Qc > END
+
+[3] supported_valid=True canonical_valid=True
+TB / < Pf , Lg > END
+
+[4] supported_valid=True canonical_valid=True
+LR / < Gp , Eg > END
+
+[5] supported_valid=True canonical_valid=True
+LR / < Ss , Yz > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=40
+MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=28
+MASK ‡ < MASK MASK MASK MASK END
+
+step=020 t=0.5999 masks=23
+MASK ‡ < MASK , MASK MASK END
+
+step=030 t=0.4000 masks=13
+TB ‡ < Jw , Ny > END
+
+step=040 t=0.2000 masks=6
+TB ‡ < Jw , Ny > END
+
+step=050 t=0.0000 masks=0
+TB ‡ < Jw , Ny > END
+
+GENERATE LENGTH=14
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+length=14 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+TB ‡ < LR / < Aa , Hz > , Fi > END
+
+[2] supported_valid=True canonical_valid=True
+LR / < If , DB / < Oo , Fk > > END
+
+[3] supported_valid=True canonical_valid=True
+LR / < Ff , LR / < Mt , Cc > > END
+
+[4] supported_valid=False canonical_valid=False
+TB / < LR , TB / < Pf , Lg > > END
+
+[5] supported_valid=False canonical_valid=False
+LR / < If / LR ‡ < Uz , Ee > > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=70
+MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=52
+MASK ‡ < MASK MASK MASK MASK , Hz MASK MASK MASK > MASK
+
+step=020 t=0.5999 masks=37
+MASK ‡ < MASK / MASK Aa , Hz MASK MASK MASK > MASK
+
+step=030 t=0.4000 masks=23
+TB ‡ < LR / MASK Aa , Hz MASK MASK Fi > MASK
+
+step=040 t=0.2000 masks=10
+TB ‡ < LR / < Aa , Hz MASK , Fi > MASK
+
+step=050 t=0.0000 masks=0
+TB ‡ < LR / < Aa , Hz > , Fi > END
+
+GENERATE LENGTH=20
+checkpoint=saved_runs/swpc-protocol/last.pt epoch=100 domain=swpc device=cuda
+
+length=20 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=False canonical_valid=False
+LR / < Nj , TB / < Ny / < Ni , Cc > , > > > END
+
+[2] supported_valid=False canonical_valid=False
+LR / < Oo , LR / < Ub ‡ < Nd < Fg , Ln Dd > > END
+
+[3] supported_valid=False canonical_valid=False
+TB / < As , TB / < Wz / < Tj < Ni , Uz > > > END
+
+[4] supported_valid=False canonical_valid=False
+LR / < Tj , TB Ss < Ju , LR / < Cc , Ni Dd > > END
+
+[5] supported_valid=True canonical_valid=True
+LR / < If , LR ‡ < Ub , TB / < Xx , Tg > > > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=100
+MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=71
+MASK / < MASK MASK MASK MASK < Ny MASK MASK MASK , MASK MASK MASK > MASK MASK MASK
+
+step=020 t=0.5999 masks=53
+MASK / < MASK , MASK / < Ny MASK MASK MASK , MASK MASK MASK > MASK > MASK
+
+step=030 t=0.4000 masks=32
+LR / < Nj , MASK / < Ny MASK MASK Ni , MASK > MASK > > > MASK
+
+step=040 t=0.2000 masks=16
+LR / < Nj , MASK / < Ny MASK MASK Ni , Cc > , > > > END
+
+step=050 t=0.0000 masks=0
+LR / < Nj , TB / < Ny / < Ni , Cc > , > > > END
+=========================================
+SWPC-SWWC — GENERATION
+=========================================
+
+GENERATE LENGTH=8
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+length=8 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+LR / < Jw , Nq > END
+
+[2] supported_valid=True canonical_valid=True
+CO-ANT / < Xf , Kz > END
+
+[3] supported_valid=True canonical_valid=True
+MH-ADV / < Fe , Lh > END
+
+[4] supported_valid=True canonical_valid=True
+LR ‡ < On , Dm > END
+
+[5] supported_valid=True canonical_valid=True
+SUF / < Qf , Wm > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=40
+MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=28
+MASK / < MASK MASK MASK MASK END
+
+step=020 t=0.5999 masks=23
+MASK / < MASK , MASK MASK END
+
+step=030 t=0.4000 masks=14
+LR / < Jw , MASK > END
+
+step=040 t=0.2000 masks=5
+LR / < Jw , MASK > END
+
+step=050 t=0.0000 masks=0
+LR / < Jw , Nq > END
+
+GENERATE LENGTH=14
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+length=14 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+CO-SYN / < Jw , LR ‡ < Bs , En > > END
+
+[2] supported_valid=True canonical_valid=True
+TB ‡ < LR / < Wd , Av > , Qw > END
+
+[3] supported_valid=False canonical_valid=False
+MH-ADV / < LMR , LR / < If , Rl > > END
+
+[4] supported_valid=True canonical_valid=True
+SUF / < LR / < Ry , Sf > , Hs > END
+
+[5] supported_valid=True canonical_valid=True
+CO-SYN / < Ky , LR / < Hx , Yc > > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=70
+MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=52
+MASK / < MASK MASK MASK MASK < Bs MASK MASK MASK > MASK
+
+step=020 t=0.5999 masks=38
+MASK / < MASK , MASK ‡ < Bs MASK MASK MASK > MASK
+
+step=030 t=0.4000 masks=21
+CO-SYN / < Jw , MASK ‡ < Bs MASK MASK > > MASK
+
+step=040 t=0.2000 masks=9
+CO-SYN / < Jw , LR ‡ < Bs MASK En > > MASK
+
+step=050 t=0.0000 masks=0
+CO-SYN / < Jw , LR ‡ < Bs , En > > END
+
+GENERATE LENGTH=20
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+length=20 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=True canonical_valid=True
+CO-SYN / < LR / < Gt , Tk > , LR / < Bs , Iz > > END
+
+[2] supported_valid=True canonical_valid=True
+CO-SYN / < LR / < Lg , Ls > , LR / < If , Ls > > END
+
+[3] supported_valid=True canonical_valid=True
+MH-CLS / < LR / < Jj , Yg > , LR / < Rs , Yd > > END
+
+[4] supported_valid=False canonical_valid=False
+CO-SYN / < LR / < Xf , Nn > , LR / < Ss , Tq Cu > END
+
+[5] supported_valid=True canonical_valid=True
+CO-SYN / < TB / < Pf , Ew > , TB / < Pf , Xs > > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=100
+MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=71
+MASK / < MASK MASK MASK MASK , Tk MASK MASK MASK / MASK MASK MASK Iz MASK MASK MASK
+
+step=020 t=0.5999 masks=51
+MASK / < MASK / MASK Gt , Tk MASK MASK MASK / MASK MASK MASK Iz MASK > MASK
+
+step=030 t=0.4000 masks=30
+CO-SYN / < LR / < Gt , Tk MASK MASK LR / MASK Bs MASK Iz MASK > END
+
+step=040 t=0.2000 masks=16
+CO-SYN / < LR / < Gt , Tk MASK MASK LR / MASK Bs , Iz > > END
+
+step=050 t=0.0000 masks=0
+CO-SYN / < LR / < Gt , Tk > , LR / < Bs , Iz > > END
+
+GENERATE LENGTH=26
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt epoch=99 domain=swpc_swwc device=cuda
+
+length=26 samples=5 steps=50 seed=42 clipped=0
+
+[1] supported_valid=False canonical_valid=False
+MH / < TB / < LR / < Ti , TB / , Xl > , LR / < Wd , Wv > > END
+
+[2] supported_valid=True canonical_valid=False
+VC / < LR / < Rs , TB / < Xf , Kf > > , LR / < Ug , Yz > > END
+
+[3] supported_valid=False canonical_valid=False
+MH / < LR / < Wd , LR / < TB / Ss > > , TB / < Ke , Ss > > END
+
+[4] supported_valid=False canonical_valid=False
+MH-ADV / < MSEQ , < / < TB / < Gw , Oo > > , TB / < Pt , Mf > > END
+
+[5] supported_valid=True canonical_valid=True
+MH-CLS / < LR / < Wd , TB / < De , Fp > > , TB ‡ < Pt , En > > END
+
+TRACE (sample 1)
+
+step=000 t=0.9999 masks=130
+MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK MASK
+
+step=010 t=0.7999 masks=97
+MASK / < MASK MASK MASK MASK / < MASK MASK MASK / MASK MASK MASK , MASK MASK MASK Wd MASK Wv > MASK MASK
+
+step=020 t=0.5999 masks=75
+MASK / < MASK / MASK MASK / < MASK MASK MASK / MASK MASK MASK , MASK / MASK Wd MASK Wv > MASK END
+
+step=030 t=0.4000 masks=49
+MASK / < MASK / MASK LR / < Ti MASK TB / MASK MASK MASK , MASK / < Wd , Wv > MASK END
+
+step=040 t=0.2000 masks=25
+MASK / < MASK / MASK LR / < Ti , TB / , MASK > , LR / < Wd , Wv > > END
+
+step=050 t=0.0000 masks=0
+MH / < TB / < LR / < Ti , TB / , Xl > , LR / < Wd , Wv > > END
+
+PLAYGROUND EXAMPLES FINISHED

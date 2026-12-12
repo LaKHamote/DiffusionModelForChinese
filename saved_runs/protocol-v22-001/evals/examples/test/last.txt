@@ -1,0 +1,189 @@
+STRUCTURAL DIFFUSION EVALUATION — SWWC
+checkpoint=saved_runs/protocol-v22-001/last.pt
+epoch=100 best_loss_epoch=4 best_valid_loss=14.6553
+device=cuda vocab=1513 content_tokens=1470
+parameters=35,711,977
+train_examples=2400 train_max_depth=2
+
+TEST examples=300
+
+OFFICIAL STAGE 9 — SWWC
+
+SA — Structural Accuracy
+definition=exact token-sequence match against paired gold
+operationalization=paired reconstruction at configured corruption levels
+protocol_target=>0.80 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+SA@0.2=0.610 (183/300)
+SA@0.5=0.240 (72/300)
+SA@0.8=0.083 (25/300)
+
+SG — Structural Generalization
+definition=exact match restricted to unseen depth or structural composition
+operationalization=paired reconstruction on eligible generalization examples
+protocol_target=>0.60 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+candidates=1
+inference_note=only one eligible example; estimate is not stable
+SG@0.2=0.000 (0/1)
+SG@0.5=0.000 (0/1)
+SG@0.8=0.000 (0/1)
+
+SVR — Structural Validity Rate
+SVR=0.950 (285/300) target=>0.95 FAIL
+operationalization=canonical SWWC validity after all-MASK reverse diffusion with known target length
+
+TDR — Trap Detection Rate
+TDR=N/A reason=official Stage-7 trap annotations are unavailable
+
+Semantic Similarity
+SemanticSimilarity=N/A reason=out of scope for this implementation; handled by separate LLM evaluation workstream
+
+DIAGNOSTICS
+
+RECONSTRUCTION
+time  masked   token   exact   struct   supported   canonical
+ 0.2    0.210   0.676   0.610    0.907      0.997      0.973
+ 0.5    0.508   0.665   0.240    0.733      0.997      0.977
+ 0.8    0.805   0.667   0.083    0.600      0.997      0.993
+
+RECONSTRUCTION ERROR BREAKDOWN
+
+t=0.2 non_exact=117 token_errors=135 structural_mismatch=28 supported_invalid=1 canonical_invalid=8
+category      token_errors  share   affected_examples
+operator               29  0.215     28/117  (0.239)
+direction               0  0.000      0/117  (0.000)
+delimiter               0  0.000      0/117  (0.000)
+morpheme              106  0.785     98/117  (0.838)
+reliability             0  0.000      0/117  (0.000)
+END                     0  0.000      0/117  (0.000)
+other                   0  0.000      0/117  (0.000)
+
+t=0.5 non_exact=228 token_errors=338 structural_mismatch=80 supported_invalid=1 canonical_invalid=7
+category      token_errors  share   affected_examples
+operator               80  0.237     80/228  (0.351)
+direction               1  0.003      1/228  (0.004)
+delimiter               1  0.003      1/228  (0.004)
+morpheme              255  0.754    205/228  (0.899)
+reliability             0  0.000      0/228  (0.000)
+END                     1  0.003      1/228  (0.004)
+other                   0  0.000      0/228  (0.000)
+
+t=0.8 non_exact=275 token_errors=532 structural_mismatch=120 supported_invalid=1 canonical_invalid=2
+category      token_errors  share   affected_examples
+operator              120  0.226    120/275  (0.436)
+direction               0  0.000      0/275  (0.000)
+delimiter               3  0.006      1/275  (0.004)
+morpheme              408  0.767    271/275  (0.985)
+reliability             0  0.000      0/275  (0.000)
+END                     1  0.002      1/275  (0.004)
+other                   0  0.000      0/275  (0.000)
+
+KNOWN-LENGTH GENERATION
+steps=50 samples=300 supported_valid=294 SV-supported=0.980 canonical_valid=285 SV-canonical=0.950 supported_only=9 clipped=0
+canonical_failures=15 parse_invalid=6 supported_noncanonical=9
+
+OPERATORS IN SUPPORTED-VALID GENERATIONS
+operator       count    share
+CO-SYN            62     0.266
+SUF               32     0.137
+MH                31     0.133
+MH-ADV            20     0.086
+LEX               18     0.077
+MH-ATT            11     0.047
+VO                11     0.047
+MH-CLS            10     0.043
+VC                 9     0.039
+MH-LOC             8     0.034
+RC                 5     0.021
+PRE                4     0.017
+CO                 3     0.013
+CO-ANT             3     0.013
+CO-CAT             3     0.013
+DC                 1     0.004
+RED-KIN            1     0.004
+RED-TRY            1     0.004
+operator_nodes=233 noncanonical_nodes=9
+noncanonical=VC=9
+
+RECONSTRUCTION ERROR EXAMPLES t=0.5
+
+[1] word=他 exact=False struct=True supported=True canonical=True
+gold : 他 END
+noisy: MASK MASK
+pred : 母 END
+
+[2] word=彻底 exact=False struct=False supported=True canonical=True
+gold : MH-ADV / < 彻 , 底 > END
+noisy: MASK MASK MASK MASK , 底 MASK MASK
+pred : CO-SYN / < 不 , 底 > END
+
+[3] word=希望 exact=False struct=True supported=True canonical=True
+gold : VO / < 希 , 望 > END
+noisy: VO MASK MASK MASK MASK MASK MASK MASK
+pred : VO / < 有 , 制 > END
+
+[4] word=第一 exact=False struct=True supported=True canonical=True
+gold : PRE / < 第 , 一 > END
+noisy: PRE / MASK MASK MASK MASK > MASK
+pred : PRE / < 大 , 来 > END
+
+[5] word=否则 exact=False struct=True supported=True canonical=True
+gold : LEX [ MH / < 否 , 则 > ] END
+noisy: LEX MASK MH MASK MASK MASK , 则 > MASK MASK
+pred : LEX [ MH / < 一 , 则 > ] END
+
+[6] word=卫生 exact=False struct=True supported=True canonical=True
+gold : CO-SYN / < 卫 , 生 > END
+noisy: MASK MASK < 卫 MASK MASK MASK END
+pred : CO-SYN / < 卫 , 动 > END
+
+[7] word=歌 exact=False struct=True supported=True canonical=True
+gold : 歌 END
+noisy: MASK MASK
+pred : 母 END
+
+[8] word=妻子 exact=False struct=False supported=True canonical=True
+gold : SUF / < 妻 , 子 > END
+noisy: MASK MASK MASK MASK , 子 MASK MASK
+pred : CO-SYN / < 不 , 子 > END
+
+[9] word=合理 exact=False struct=False supported=True canonical=True
+gold : LEX [ CO-SYN / < 合 , 理 > ] END
+noisy: LEX [ MASK MASK < MASK , MASK MASK MASK END
+pred : LEX [ MH-ADV / < 不 , 于 > ] END
+
+[10] word=具体 exact=False struct=False supported=True canonical=True
+gold : MH-ATT / < 具 , 体 > END
+noisy: MASK MASK < 具 MASK MASK > END
+pred : CO-SYN / < 具 , 动 > END
+
+KNOWN-LENGTH GENERATION EXAMPLES
+
+[1] length=11 supported=True canonical=True
+pred : LEX [ MH / < 由 , 是 > ] END
+
+[2] length=2 supported=True canonical=True
+pred : 辆 END
+
+[3] length=8 supported=True canonical=True
+pred : MH-ADV / < 层 , 到 > END
+
+[4] length=8 supported=True canonical=True
+pred : MH-ATT / < 操 , 够 > END
+
+[5] length=2 supported=True canonical=True
+pred : 国 END
+
+[6] length=8 supported=True canonical=True
+pred : CO-SYN / < 大 , 通 > END
+
+[7] length=8 supported=True canonical=True
+pred : MH / < 良 , 为 > END
+
+[8] length=2 supported=True canonical=True
+pred : 煤 END
+
+[9] length=8 supported=True canonical=True
+pred : VO / < 相 , 象 > END
+
+[10] length=8 supported=True canonical=False
+pred : VC / < 音 , 作 > END

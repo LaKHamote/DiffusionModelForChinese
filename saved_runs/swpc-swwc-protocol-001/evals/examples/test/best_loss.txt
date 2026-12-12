@@ -1,0 +1,226 @@
+STRUCTURAL DIFFUSION EVALUATION — SWPC_SWWC
+checkpoint=saved_runs/swpc-swwc-protocol-001/best_loss.pt
+epoch=99 best_loss_epoch=99 best_valid_loss=19.1418
+device=cuda vocab=623 content_tokens=567
+parameters=34,817,135
+train_examples=2351 train_max_depth=5
+
+TEST examples=293
+
+COMBINED STRUCTURAL METRICS — SWPC-SWWC
+
+SA — Structural Accuracy
+definition=exact token-sequence match against paired gold
+operationalization=paired reconstruction at configured corruption levels
+protocol_target=>0.80 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+SA@0.2=0.536 (157/293)
+SA@0.5=0.154 (45/293)
+SA@0.8=0.020 (6/293)
+
+SG — Structural Generalization
+definition=exact match restricted to unseen depth or structural composition
+operationalization=paired reconstruction on eligible generalization examples
+protocol_target=>0.60 official_single_value=N/A reason=protocol does not specify a unique reconstruction level
+candidates=3
+SG@0.2=0.667 (2/3)
+SG@0.5=0.000 (0/3)
+SG@0.8=0.000 (0/3)
+
+SVR — Structural Validity Rate
+SVR=0.747 (219/293) target=>0.95 FAIL
+operationalization=canonical combined SWPC-SWWC validity after all-MASK reverse diffusion with known target length
+canonical_note=SWPC operators and MSEQ are neutral; only noncanonical SWWC operators affect canonical validity
+
+TDR — Trap Detection Rate
+TDR=N/A reason=official Stage-7 trap annotations are unavailable
+
+Semantic Similarity
+SemanticSimilarity=N/A reason=out of scope for this implementation; handled by separate LLM evaluation workstream
+
+DIAGNOSTICS
+
+HIERARCHICAL COMPOSITION — GOLD VS GENERATED
+gold_total=293 generated_total=293 generated_valid=224 generated_invalid=69
+category             gold              generated
+only_swpc            50 ( 17.1%)     57 ( 25.4%)
+only_swwc            52 ( 17.7%)     39 ( 17.4%)
+both                164 ( 56.0%)    101 ( 45.1%)
+neither              27 (  9.2%)     27 ( 12.1%)
+with_mseq             9 (  3.1%)      2 (  0.9%)
+mseq_occurrences gold=11 generated=3
+note=percentages use structurally valid sequences as denominator
+
+OPERATOR DEPTH — GOLD VS GENERATED
+gold_total=293 generated_valid=224
+depth    gold             generated
+    0    27 (  9.2%)      27 ( 12.1%)
+    1    81 ( 27.6%)      81 ( 36.2%)
+    2   124 ( 42.3%)      93 ( 41.5%)
+    3    56 ( 19.1%)      23 ( 10.3%)
+    4     5 (  1.7%)       0 (  0.0%)
+depth_ge_3 gold=61/293 generated=23/224
+note=generated percentages exclude invalid samples
+
+RECONSTRUCTION
+time  masked   token   exact   struct   supported   canonical
+ 0.2    0.201   0.783   0.536    0.887      0.997      0.973
+ 0.5    0.510   0.742   0.154    0.608      0.962      0.939
+ 0.8    0.805   0.711   0.020    0.386      0.863      0.853
+
+RECONSTRUCTION ERROR BREAKDOWN
+
+t=0.2 non_exact=136 token_errors=181 structural_mismatch=33 supported_invalid=1 canonical_invalid=8
+category      token_errors  share   affected_examples
+operator               32  0.177     29/136  (0.213)
+direction               3  0.017      3/136  (0.022)
+delimiter               0  0.000      0/136  (0.000)
+morpheme              146  0.807    117/136  (0.860)
+reliability             0  0.000      0/136  (0.000)
+END                     0  0.000      0/136  (0.000)
+other                   0  0.000      0/136  (0.000)
+
+t=0.5 non_exact=248 token_errors=546 structural_mismatch=115 supported_invalid=11 canonical_invalid=18
+category      token_errors  share   affected_examples
+operator              127  0.233    108/248  (0.435)
+direction              11  0.020     11/248  (0.044)
+delimiter               5  0.009      4/248  (0.016)
+morpheme              403  0.738    235/248  (0.948)
+reliability             0  0.000      0/248  (0.000)
+END                     0  0.000      0/248  (0.000)
+other                   0  0.000      0/248  (0.000)
+
+t=0.8 non_exact=287 token_errors=964 structural_mismatch=180 supported_invalid=40 canonical_invalid=43
+category      token_errors  share   affected_examples
+operator              216  0.224    164/287  (0.571)
+direction              35  0.036     34/287  (0.118)
+delimiter              51  0.053     21/287  (0.073)
+morpheme              662  0.687    285/287  (0.993)
+reliability             0  0.000      0/287  (0.000)
+END                     0  0.000      0/287  (0.000)
+other                   0  0.000      0/287  (0.000)
+
+MSEQ RECONSTRUCTION DIAGNOSTICS
+time  gold  masked  recovered  false_positive  word_exact
+ 0.2    11       2        1/2               0         4/9
+ 0.5    11       9        3/9               2         0/9
+ 0.8    11       9        3/9               1         0/9
+
+KNOWN-LENGTH GENERATION
+steps=50 samples=293 supported_valid=224 SV-supported=0.765 canonical_valid=219 SV-canonical=0.747 supported_only=5 clipped=0
+canonical_failures=74 parse_invalid=69 supported_noncanonical=5
+
+OPERATORS IN SUPPORTED-VALID GENERATIONS
+operator       count    share
+LR               150     0.386
+TB                70     0.180
+CO-SYN            48     0.123
+MH                22     0.057
+MH-ADV            13     0.033
+LEX               12     0.031
+SUF               11     0.028
+VO                10     0.026
+MH-CLS             9     0.023
+CO                 6     0.015
+DL                 5     0.013
+VC                 5     0.013
+MH-ATT             4     0.010
+EF                 3     0.008
+MH-LOC             3     0.008
+MSEQ               3     0.008
+CO-ANT             2     0.005
+CO-CAT             2     0.005
+PRE                2     0.005
+RC                 2     0.005
+CO-SEQ             1     0.003
+DB                 1     0.003
+DC                 1     0.003
+DT                 1     0.003
+EL                 1     0.003
+ET                 1     0.003
+TMB                1     0.003
+operator_nodes=389 noncanonical_nodes=5
+noncanonical=VC=5
+
+RECONSTRUCTION ERROR EXAMPLES t=0.5
+
+[1] word=他 exact=False struct=True supported=True canonical=True
+gold : LR / < Wd , Bn > END
+noisy: MASK MASK MASK MASK MASK MASK MASK MASK
+pred : LR / < Wd , Dm > END
+
+[2] word=彻底 exact=False struct=False supported=True canonical=True
+gold : MH-ADV / < LR / < Tj , LR / < Ag , Vn > > , DT < Yf , TB / < Qh , Ys > > > END
+noisy: MASK MASK MASK MASK MASK < Tj MASK MASK MASK MASK MASK MASK MASK > > , MASK MASK Yf MASK MASK / MASK MASK MASK Ys > MASK MASK MASK
+pred : CO-SYN / < LR / < Tj , LR / < Zk , Fv > > , DT < Yf , TB / < Ym , Ys > > > END
+
+[3] word=希望 exact=False struct=False supported=True canonical=True
+gold : VO / < TB / < Rr , Mn > , TB ‡ < LR / < Yd , Ee > , Gp > > END
+noisy: VO MASK MASK MASK MASK < MASK MASK Mn > , TB MASK < LR / < Yd MASK Ee > MASK Gp > MASK END
+pred : VO / < LR / < Xn , Mn > , TB ‡ < LR / < Yd , Ee > , Gp > > END
+
+[4] word=第一 exact=False struct=True supported=True canonical=True
+gold : PRE / < TB / < Tp↓ , Uk > , Gz > END
+noisy: PRE / MASK TB / MASK Tp↓ , MASK MASK , Gz MASK MASK
+pred : PRE / < TB / < Tp↓ , Ff > , Gz > END
+
+[5] word=否则 exact=False struct=False supported=True canonical=True
+gold : LEX [ MH / < TB / < Lz , Kf > , LR / < Mj , Je > > ] END
+noisy: LEX MASK MASK MASK < MASK MASK MASK MASK MASK MASK > MASK LR / < MASK MASK Je MASK > MASK MASK
+pred : LEX [ CO-SYN / < LR / < Vv , Hc > , LR / < Vv , Je > > ] END
+
+[6] word=分之 exact=False struct=True supported=True canonical=True
+gold : SUF / < Wv , Pp > END
+noisy: SUF / < Wv , MASK MASK MASK
+pred : SUF / < Wv , Fe > END
+
+[7] word=歌 exact=False struct=False supported=True canonical=True
+gold : LR ‡ < Pk , Qw > END
+noisy: MASK MASK < MASK , Qw > MASK
+pred : LR / < Wd , Qw > END
+
+[8] word=妻子 exact=False struct=False supported=True canonical=True
+gold : SUF / < TB ‡ < Gv , Vv > , Bb > END
+noisy: SUF / < MASK ‡ < Gv MASK Vv MASK MASK MASK > END
+pred : SUF / < LR ‡ < Gv , Vv > , Bb > END
+
+[9] word=合理 exact=False struct=False supported=True canonical=True
+gold : LEX [ CO-SYN / < Jw , LR / < Gp , Js > > ] END
+noisy: LEX MASK MASK / MASK MASK , MASK MASK < Gp , Js > > MASK END
+pred : LEX [ MH-ADV / < Gz , LR / < Gp , Js > > ] END
+
+[10] word=无论 exact=False struct=False supported=False canonical=False
+gold : LEX [ VO / < Fq , LR / < Yg , TB / < Wz , Xx > > > ] END
+noisy: MASK [ VO / MASK MASK MASK LR MASK MASK Yg MASK MASK MASK MASK MASK , MASK MASK > > ] MASK
+pred : LEX [ VO / < Iz , LR / < Yg > , / < Ve , Fq > > > ] END
+
+KNOWN-LENGTH GENERATION EXAMPLES
+
+[1] length=8 supported=True canonical=True
+pred : LR ‡ < Pf , Ga > END
+
+[2] length=2 supported=True canonical=True
+pred : Zw END
+
+[3] length=20 supported=True canonical=True
+pred : SUF / < LR / < Pf , Bb > , LR / < Jl , By > > END
+
+[4] length=14 supported=True canonical=True
+pred : LR / < Qn , TB / < To , Fu > > END
+
+[5] length=26 supported=True canonical=True
+pred : MH-CLS / < LR / < Yg , TB / < Ff , Ee > > , LR ‡ < Uw , Ss > > END
+
+[6] length=20 supported=True canonical=True
+pred : CO-SYN / < LR / < Wd , Sr > , TB / < Nc , Je > > END
+
+[7] length=8 supported=True canonical=True
+pred : SUF / < Gk , Ef > END
+
+[8] length=8 supported=True canonical=True
+pred : LR / < Ga , Xx > END
+
+[9] length=26 supported=False canonical=False
+pred : MH / < LR / < Nj , Og > , Sr / < As , LR / < Yf , Fp > > > END
+
+[10] length=19 supported=True canonical=True
+pred : MH-ATT / < DT < Aj , De > , LR / < Uw , Xs > > END
