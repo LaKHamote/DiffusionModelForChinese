@@ -1,382 +1,52 @@
-# Data
+# Data and structural encodings
 
-## Dataset
+## Three domains: reported dataset/model characteristics
 
-The current gold dataset contains 3,000 human-verified Chinese compound examples.
+| Attribute | SWWC | SWPC | Joint SWPC–SWWC |
+| --- | ---: | ---: | ---: |
+| Train | 2,400 | 3,010 | 2,351 |
+| Validation | 300 | 378 | 290 |
+| Test | 300 | 379 | 293 |
+| Total | 3,000 | 3,767 | 2,934 |
+| Domain vocabulary size | 1,513 | 707 | 623 |
+| Maximum **training** operator depth | 2 | 4 | 5 |
 
-```text
-train   2,400
-valid     300
-test      300
-total    3,000
-```
+Total annotated records across all domain datasets: **9,701**. The paper reports parser–serializer consistency on all 9,701 records; this is a **data integrity / encoding result**, not a generation accuracy score. These counts are reported in the shared paper/PR materials, not independently recomputed from the checkout here.
 
-The split is fixed and reused across experiments.
-
----
-
-## Example format
-
-Each example contains:
-
-* the original word;
-* frequency metadata;
-* the flat SWWC token sequence;
-* structural depth for each token.
-
-Example:
+Data files are JSONL in the existing SWWC workflow. A prior example:
 
 ```json
-{
-  "word": "各国",
-  "freq": 1.0,
-  "tokens": ["MH", "/", "<", "各", ",", "国", ">", "END"],
-  "depths": [0, 0, 0, 1, 0, 1, 0, 0]
-}
+{"word":"各国","freq":1.0,"tokens":["MH","/","<","各",",","国",">","END"],"depths":[0,0,0,1,0,1,0,0]}
 ```
 
-Processed files use JSONL.
+Different domain corpora may carry different identifiers and metadata. **Verify concrete filenames and schemas for SWPC and joint** rather than assuming every record has a `word` field.
 
-Default paths:
+## Serialization and domains
+
+- `swwc`: word-level operators, morphemes, direction/lexicalization markers, delimiters.
+- `swpc`: character layout operators, graphical primitives, orientation/variant markers, delimiters.
+- `swpc_swwc`: a single sequence containing word operators and nested character sub-expressions; permits `MSEQ` for groups of character structures corresponding to a multi-character morphological unit.
+
+Example reported in the PR:
 
 ```text
-data/processed/train.jsonl
-data/processed/valid.jsonl
-data/processed/test.jsonl
+SWWC: LEX [ MH-ADV / < 之 , 所以 > ] END
+Joint: LEX [ MH-ADV / < Pp , MSEQ / < LR / < Ry , Sr > , Cz > > ] END
 ```
 
----
+`MSEQ` is an **operator**, not an evaluation metric. Its precise permitted arity/context should be formalized from the actual grammar implementation. See [Domains](DOMAINS.md).
 
-## Sequence representation
+## SWWC legacy inventory: do not extrapolate to other domains
 
-A word is represented as a flat SWWC expression.
+The original SWWC-specific documentation reports 1,470 corpus morphemes, 1,351 observed in train, a complete-corpus vocabulary of 1,513 tokens and 31 supported operators (29 canonical plus legacy `VC` and `PRA`). In that original split, `‡` occurred once, several operators were absent from training, and train maximum depth was 2. These **SWWC-specific** properties must not be stated as if they applied to SWPC or joint.
 
-Example:
+The historical SWWC representation includes composite/multi-character leaves; never assume word text is simply a concatenation of single-character leaf tokens.
 
-```text
-各国
+## Integrity and leakage considerations
 
-MH / < 各 , 国 > END
-```
-
-The sequence may contain:
-
-* structural operators;
-* direction markers;
-* delimiters;
-* morphemes;
-* `END`.
-
-`END` is part of the model sequence.
-
----
-
-## Length
-
-The configured model maximum is:
-
-```text
-30 tokens
-```
-
-Observed maximum lengths:
-
-```text
-train   14
-valid   12
-test    18
-```
-
-Examples longer than the configured maximum are rejected.
-
-They are never silently truncated.
-
----
-
-## Structural depth
-
-Observed maximum depth:
-
-```text
-train   2
-valid   2
-test    3
-```
-
-Only one test example reaches depth 3:
-
-```text
-越来越
-
-PRA / < REP / < 越 , CO / < 来 , 越 > > >
-```
-
-The current baseline does not use depth embeddings.
-
-Depth information is preserved in the processed dataset for analysis and future ablations.
-
----
-
-## Morphemes
-
-The complete corpus contains:
-
-```text
-1,470 unique morphemes
-```
-
-Training alone contains:
-
-```text
-1,351 unique morphemes
-```
-
-Therefore:
-
-```text
-119 morphemes
-```
-
-appear only in validation or test.
-
-The current baseline vocabulary is built from the complete corpus.
-
-This means the baseline is not a strict lexical-OOV experiment.
-
-Lexical generalization should be evaluated separately.
-
----
-
-## Vocabulary
-
-The current model vocabulary contains:
-
-```text
-5       special tokens
-31      supported operators
-2       directions
-5       delimiters
-1,470   morphemes
------
-1,513   tokens
-```
-
-Special tokens:
-
-```text
-PAD
-MASK
-END
-SUBST
-UNK
-```
-
-Reliability tags are part of the SWWC language definition but are not included in the current model vocabulary because they do not occur in the dataset.
-
----
-
-## Structural operators
-
-The implementation supports:
-
-```text
-29 canonical operators
-+ VC
-+ PRA
-```
-
-### `VC`
-
-`VC` is considered legacy in the canonical specification, but it occurs in the observed corpus.
-
-The dataset contains:
-
-```text
-109 VC occurrences
-```
-
-It is therefore preserved instead of being automatically remapped.
-
-### `PRA`
-
-`PRA` is preserved as an observed annotation wrapper.
-
-It appears only in evaluation data.
-
----
-
-## Directions
-
-The corpus uses two direction markers:
-
-```text
-/
-‡
-```
-
-Observed `/` occurrences:
-
-```text
-train   1,728
-valid     207
-test      223
-```
-
-`‡` occurs only once in the complete dataset and only in training.
-
----
-
-## Structural signatures
-
-A structural signature removes lexical leaf identity while preserving structural form.
-
-Example:
-
-```text
-MH / < 很 , 多 > END
-```
-
-and:
-
-```text
-MH / < 一 , 十 > END
-```
-
-share the same structural signature.
-
-Observed unique structural signatures:
-
-```text
-train   45
-valid   26
-test    26
-```
-
-Most validation and test signatures are already represented in training.
-
-The current random split is therefore mostly structurally IID.
-
----
-
-## Unseen structural patterns
-
-Validation contains one structural signature unseen in training:
-
-```text
-PRA / DISJ
-```
-
-Test contains one unseen structural composition involving:
-
-```text
-PRA / REP / CO
-```
-
-Some operators also appear only in evaluation.
-
-Operators absent from training include:
-
-```text
-SP
-RED2
-TRY
-REP
-DISJ
-UNF
-ALT
-PRA
-```
-
-Not all of them necessarily occur in both validation and test.
-
----
-
-## Validation-only and test-only structures
-
-Observed evaluation-specific structures include:
-
-Validation:
-
-```text
-是不是
-PRA / DISJ
-```
-
-Test:
-
-```text
-越来越
-PRA / REP / CO
-```
-
-These examples combine operator novelty with other factors such as lexical novelty and structural depth.
-
-They should not be interpreted as isolated zero-shot operator tests.
-
----
-
-## Composite leaves
-
-Leaves are not required to correspond to single Chinese characters.
-
-Composite lexical leaves occur in the corpus and are preserved as provided.
-
-The loader does not assume:
-
-```text
-word == concatenation of leaves
-```
-
-The SWWC annotation is treated as the structural gold source.
-
----
-
-## Dataset validation
-
-Every processed example is checked before training.
-
-Validation includes:
-
-* valid token/depth lengths;
-* valid structural symbols;
-* parser success;
-* grammar validation;
-* exact parse/serialization round-trip;
-* valid terminal `END`;
-* no silent truncation.
-
-Invalid examples cause an explicit error.
-
----
-
-## Split integrity
-
-The current 3,000-example split has been audited for:
-
-* duplicate examples;
-* overlap between splits;
-* token/depth mismatches.
-
-No duplicate or cross-split overlap was found in the current processed gold split.
-
----
-
-## Important limitations
-
-The current dataset is useful for baseline development, but it does not cleanly isolate every type of generalization.
-
-In particular:
-
-* lexical OOV and structural novelty can be confounded;
-* validation and test are mostly structurally IID;
-* depth 3 is represented by only one example;
-* several operators have little or no training coverage;
-* the current test set has been inspected during development.
-
-Future confirmatory experiments should use dedicated challenge sets for:
-
-* lexical OOV;
-* unseen operators;
-* unseen structural signatures;
-* deeper recursion;
-* strict canonical grammar evaluation.
+- Preserve per-domain train/valid/test partitions and version metadata.
+- Verify token IDs and depth annotations round-trip through the appropriate parser/serializer.
+- Record vocabulary construction policy (complete corpus vs train only) for each domain. The original SWWC vocabulary includes validation/test morphemes, so its tests are **not strict lexical OOV** tests.
+- Structural novelty and rare operators may be entangled with word identity, length, and depth.
+- No automatic truncation or silent semantic cleanup should occur.
+- Exact dataset and data conversion commands for SWPC/joint need to be added after inspecting the current source tree.

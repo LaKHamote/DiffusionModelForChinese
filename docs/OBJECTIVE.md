@@ -1,28 +1,31 @@
-# Objective
+# Research objectives and measurable claims
 
-O foco atual deste repositório é o componente **SWWC-Diffusion**: aprender e gerar representações estruturais SWWC com discrete absorbing diffusion.
+## Primary goal
 
-A avaliação de Stage 9 distingue a definição das métricas do protocolo da operacionalização usada pelo modelo atual.
+Create an operational **grammar-guided structural tokenization and evaluation** framework for three formal representations—SWWC word morphology, SWPC character composition, and their nested joint SWPC–SWWC form—and test whether discrete diffusion models learn to generate valid symbolic expressions.
 
-| Métrica | Definição do protocolo | Meta | Estado atual |
-| --- | --- | ---: | --- |
-| **SA — Structural Accuracy** | expressão predita exatamente igual ao gold | > 80% | fórmula implementada; operacionalizada por paired reconstruction em múltiplos níveis de ruído |
-| **SG — Structural Generalization** | exact match em profundidade ou composição estrutural não vista no treino | > 60% | implementada; amostra atual de generalização é insuficiente para uma estimativa estável |
-| **TDR — Trap Detection Rate** | detecção correta de estruturas semanticamente implausíveis | > 70% | fórmula implementada; resultado indisponível sem as anotações oficiais de traps |
-| **SVR — Structural Validity Rate** | geração sintaticamente válida sob o inventário canônico SWWC | > 95% | implementada em known-length all-MASK generation |
-| **Semantic Similarity** | cosine similarity entre embeddings da geração e do target | > 0.85 | fora do escopo atual desta implementação; tratado na frente de avaliação com LLM |
+## Research questions
 
-## Scope
+1. Can a domain-specific structural tokenizer serialize and parse annotated grammatical trees consistently?
+2. Can small absorbing-state discrete diffusion models generate syntax accepted by the corresponding formal grammar, without grammar-constrained sampling?
+3. How do exact reconstruction, structural validity, hierarchy depth and cross-domain composition vary by domain?
+4. Does increasing Transformer depth from 8 to 16 or 32 layers systematically improve canonical SVR?
 
-Este repositório não assume que todos os componentes descritos no protocolo serão implementados nesta mesma frente de trabalho.
+## What the implementation currently measures
 
-O escopo atual inclui:
+| Measure | Operational meaning | Current interpretation |
+| --- | --- | --- |
+| Parser–serializer consistency | Encoded annotation can be parsed/serialized without changing its structure | Data pipeline integrity. |
+| SA | Exact paired reconstruction at specified corruption `t` | Much stricter than validity. |
+| SV-supported | Generated sequence accepted by full supported grammar | Domain-specific syntactic well-formedness. |
+| SVR / SV-canonical | Generated sequence satisfies canonical grammar | Primary reported generation validity. |
+| SG | Exact reconstruction on structurally novel subset | Exploratory; limited eligible sample. |
+| Hierarchical composition | Depth and operator-family mix | Distributional diagnostics, not semantic correctness. |
+| TDR | Detect semantically implausible traps | Not currently estimable without labels. |
+| Semantic similarity | Compare lexical/semantic meaning | Not measured by small-model evaluator. |
 
-- representação e parsing SWWC;
-- discrete absorbing diffusion;
-- Transformer de score;
-- treinamento por Score Entropy;
-- reverse sampling;
-- métricas estruturais e diagnósticos de Stage 9.
+The early SWWC Stage 9 document suggested target thresholds (SA >80%, SG >60%, TDR >70%, SVR >95%, semantic similarity >0.85). They are **historical protocol targets, not achieved experimental results**, and may require revision for different grammars and tasks.
 
-Componentes dependentes de avaliação por LLM são tratados separadamente.
+## Scope split with pretrained LLM studies
+
+The LLaDA and other pretrained LLM probes/LoRA adapters discussed in the paper are not the same trained model as these small diffusion Transformers. Small-model validity cannot be presented as evidence that learned representations were transferred into LLaDA. State explicitly when discussing a separate model family or fine-tuning process.

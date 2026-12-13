@@ -1,428 +1,50 @@
 # Reproducibility
 
-## Goal
+## Snapshot provenance
 
-Experiments should be reproducible from:
+Documentation supplied for review at Git commit **`285b91f`** (merge of PR #3). The current artifact is a proposed docs refresh only. A result is reproducible when the **exact code version, dataset, config, vocabulary mapping, checkpoint, sampler and seed** are known.
 
-```text
-config
-checkpoint
-dataset
-code version
-seed
-```
+## Required metadata
 
-The project therefore stores experiment state explicitly instead of relying only on command history.
+| Category | Record |
+| --- | --- |
+| Code | Git commit, `pyproject.toml`, `uv.lock`, Python/PyTorch/CUDA versions, GPU model. |
+| Data | Domain (`swwc`, `swpc`, `swpc_swwc`), dataset version, train/valid/test paths, split sizes and hashes where available. |
+| Encoding | Grammar version, vocabulary size, deterministic ordering, vocabulary fingerprint, serialization/parser version. |
+| Model | Full TOML, actual parameter count, layer count, width, attention heads, max length, optimizer/schedule. |
+| Train | Training seed, data shuffle seed, diffusion noise seed, history, optimizer/scheduler state. |
+| Evaluation | Split, evaluation seed, checkpoint selection rule, corruption `t`, reverse steps, known-length source, count/denominator. |
+| Inference | Explicit input/length, reverse steps, seed, sampling strategy, trace options. |
 
----
+## Checkpoint categories
 
-## Seeds
+- `last.pt`: final training state.
+- `best_loss.pt`: lowest validation score entropy.
+- `best_sv.pt`: best periodic structural validity under the run's monitored definition; **confirm whether this uses supported or canonical validity**.
 
-Randomness is controlled through explicit seeds.
+For the results summarized in the PR, **select among the available candidates using validation SVR**, then report held-out test results. Do not use test performance to select a checkpoint. Retain checkpoint epochs with results.
 
-Main sources of randomness:
+## Domain safety
 
-```text
-global seed
-training shuffle seed
-training diffusion noise seed
-evaluation seed
-generation seed
-```
+Do not load a SWWC model with an SWPC/joint config or vice versa. Validate domain key, grammar version, maximum length, vocabulary fingerprint and token-ID mapping. The PR reports domain consistency checking and compatibility support for legacy SWWC checkpoints.
 
-These should remain fixed when comparing model variants.
+## Training and generation seeds
 
----
+Use fixed seeds in comparisons wherever possible. Track global, shuffle, time/noise, evaluation and generation RNG states separately when the implementation supports them. Exact bit-level GPU determinism can depend on CUDA kernels even if seeds match.
 
-## Training randomness
+## Report organization
 
-During training, randomness affects:
+The PR describes nine model configurations (3 domains × 3 depth settings), three candidate checkpoints for each and two splits, producing 54 TXT evaluations. Preserve the exact TXT result files, plus the config and selected checkpoint for each model. Do not confuse qualitative playground samples with the full test evaluation.
 
-* batch ordering;
-* sampled diffusion time `t`;
-* token masking;
-* stochastic optimization;
-* GPU operations.
+## Minimal reproduction sketch
 
-The training noise generator has its own seed.
-
-This makes diffusion corruption reproducible independently from other random operations.
-
----
-
-## Validation
-
-Validation uses fixed evaluation seeds.
-
-For a fixed:
-
-```text
-checkpoint
-dataset
-evaluation seed
-```
-
-the same masking pattern is reused.
-
-This allows validation metrics from different epochs to be compared fairly.
-
----
-
-## Generation
-
-Generation is stochastic.
-
-A generation result is determined by:
-
-```text
-checkpoint
-length
-reverse steps
-seed
-```
-
-Example:
-
-```text
-checkpoint = best_sv.pt
-length     = 8
-steps      = 50
-seed       = 42
-```
-
-Using the same values should reproduce the same sampled sequence.
-
----
-
-## Configuration
-
-Each run is defined by a TOML configuration.
-
-Example:
-
-```text
-configs/protocol.toml
-```
-
-Configuration includes:
-
-* dataset paths;
-* model architecture;
-* training parameters;
-* optimizer settings;
-* diffusion settings;
-* checkpoint evaluation settings;
-* seeds;
-* device configuration.
-
-A copy of the configuration is stored inside the run directory.
-
----
-
-## Run directory
-
-Typical run:
-
-```text
-runs/RUN_NAME/
-├── config.toml
-├── history.json
-├── structural_history.json
-├── last.pt
-├── best_loss.pt
-└── best_sv.pt
-```
-
-The run directory should not be reused for unrelated experiments.
-
----
-
-## Training history
-
-`history.json` records training and validation loss by epoch.
-
-It also records:
-
-```text
-best epoch
-best validation loss
-```
-
-This allows the training trajectory to be inspected without loading every checkpoint.
-
----
-
-## Structural history
-
-`structural_history.json` stores periodic generation evaluation on validation.
-
-Example:
-
-```json
-{
-  "epoch": 20,
-  "sample_count": 300,
-  "valid_count": 250,
-  "valid_sv": 0.8333333333,
-  "clipped_reveal_probabilities": 0
-}
-```
-
-Structural evaluation uses the same validation set and deterministic seed across checkpoints.
-
----
-
-## Checkpoints
-
-A checkpoint stores enough state to continue training.
-
-It includes:
-
-* model parameters;
-* optimizer state;
-* learning-rate scheduler state;
-* training history;
-* model configuration;
-* trainer configuration;
-* evaluation configuration;
-* diffusion epsilon;
-* vocabulary information;
-* random-generator state.
-
----
-
-## Resume
-
-Training can resume from `last.pt`.
-
-Resume restores:
-
-* model state;
-* optimizer state;
-* scheduler state;
-* Python RNG;
-* PyTorch RNG;
-* CUDA RNG when available;
-* diffusion noise generator state.
-
-The next epoch continues from the stored training history.
-
----
-
-## Vocabulary fingerprint
-
-The vocabulary has a deterministic fingerprint.
-
-The fingerprint depends on:
-
-* vocabulary version;
-* operators;
-* morphemes;
-* token ordering.
-
-This prevents accidentally loading a checkpoint with a different token-to-ID mapping.
-
-A vocabulary mismatch is treated as an error.
-
----
-
-## Deterministic vocabulary
-
-Vocabulary construction is deterministic.
-
-Given the same corpus and vocabulary rules, token IDs should remain stable.
-
-This is essential because checkpoint output dimensions and token meanings depend directly on vocabulary ordering.
-
----
-
-## Checkpoint selection
-
-Different checkpoints represent different objectives.
-
-### `last.pt`
-
-Latest training state.
-
-### `best_loss.pt`
-
-Lowest validation Score Entropy loss.
-
-### `best_sv.pt`
-
-Highest validation known-length structural validity.
-
-Test metrics are not used for checkpoint selection.
-
----
-
-## Comparing experiments
-
-When comparing two model variants, keep constant whenever possible:
-
-```text
-dataset split
-vocabulary
-training seed
-evaluation seed
-batch size
-number of epochs
-reverse steps
-generation seed
-checkpoint-selection rule
-```
-
-Only the experimental variable being studied should change.
-
----
-
-## Evaluation reproducibility
-
-Reconstruction should record:
-
-```text
-checkpoint
-split
-t
-evaluation seed
-```
-
-Generation should record:
-
-```text
-checkpoint
-split
-length source
-steps
-seed
-```
-
-Reported results should identify the exact checkpoint used.
-
----
-
-## Code version
-
-For final experiments, record the Git commit.
-
-Example:
-
-```text
-git commit
-abc123...
-```
-
-This allows the exact implementation used for a result to be recovered later.
-
----
-
-## Environment
-
-For reproducibility, preserve:
-
-```text
-pyproject.toml
-uv.lock
-```
-
-Install dependencies with:
-
-```text
+```bash
 uv sync
+uv run pytest
+uv run python -m scripts.train ACTUAL_DOMAIN_CONFIG.toml --dry-run
+uv run python -m scripts.evaluate PATH/TO/checkpoint.pt --split valid
+uv run python -m scripts.evaluate PATH/TO/checkpoint.pt --split test
+uv run python -m scripts.infer PATH/TO/checkpoint.pt generate --length 8 --steps 50 --seed 42
 ```
 
-`uv.lock` should be committed to the repository.
-
----
-
-## GPU environment
-
-GPU results can depend on:
-
-* PyTorch version;
-* CUDA version;
-* GPU architecture;
-* deterministic kernel availability.
-
-For important final experiments, record basic environment information such as:
-
-```text
-Python version
-PyTorch version
-CUDA version
-GPU model
-```
-
----
-
-## Data integrity
-
-The processed dataset should remain unchanged between comparable experiments.
-
-Important properties include:
-
-```text
-train size = 2400
-valid size = 300
-test size  = 300
-morphemes  = 1470
-```
-
-If the dataset changes, it should be treated as a new experiment condition.
-
----
-
-## No silent behavior changes
-
-Reproducibility depends on avoiding hidden transformations.
-
-The current design therefore avoids:
-
-* silent sequence truncation;
-* automatic grammar repair;
-* implicit vocabulary remapping;
-* test-based checkpoint selection.
-
-Unexpected data or configuration mismatches should fail explicitly.
-
----
-
-## Recommended experiment record
-
-For each important run, record at least:
-
-```text
-run name
-Git commit
-config file
-dataset version
-checkpoint
-epoch
-model parameters
-training seed
-evaluation seed
-generation seed
-reverse steps
-validation metrics
-test metrics
-```
-
----
-
-## Minimum reproducible result
-
-A result should ideally be reproducible from:
-
-```text
-Git commit
-+
-uv.lock
-+
-processed dataset
-+
-config.toml
-+
-checkpoint
-+
-evaluation command
-```
+Replace placeholders with **verified** paths and flags. Run `--help` after code checkout to confirm the CLI signature. Do not report claimed deterministic resume without a restart equivalence test.
